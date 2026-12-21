@@ -313,3 +313,14 @@ dialog #toast{position:absolute;bottom:12px;max-width:95%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+.channelbox{padding:14px 15px;border:1px solid var(--line);border-radius:14px;margin:12px 0;background:var(--surface)}
+.channelbox h3{margin:0 0 2px}
+.channelbox small{display:block}
+.profiles{margin-top:10px}
+.profiles .wrap,.searchweb .wrap{gap:7px;margin-top:7px}
+.profiles .soft,.searchweb .soft{font-size:.86rem;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:6px 11px;text-decoration:none;font-weight:650}
+.profiles .soft .i,.searchweb .soft .i{height:14px;width:14px}
+.searchweb{margin:12px 0 18px}
+.posts{border-inline-start:4px solid var(--teal)}
+.story a bdi{overflow-wrap:anywhere}
+.story p{line-height:1.58}

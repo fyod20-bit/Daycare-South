@@ -12,7 +12,7 @@ const navs=[['search','search','חיפוש'],['map','map','מפה'],['saved','he
 const modes=[['list','רשימה'],['split','משולב'],['map','מפה']]
 const stages=['טרם בדקתי','התקשרתי','נקבע ביקור','מעוניין','לא מתאים']
 const questions=['ביררתי שיש מקום לקבוצת הגיל ולמועד הכניסה שלנו','ראיתי את הכיתה, החצר ואזורי השינה','שאלתי כמה אנשי צוות נמצאים עם הילדים בכל משמרת','בדקתי את הרישיון ואת פרטי המפעיל','שאלתי על מרחב מוגן ועל פינוי כל הילדים בשעת הצורך','ביררתי על הכשרת הצוות ועזרה ראשונה','שאלתי על הסתגלות, שינה, תזונה ואלרגיות','ביררתי איך מתקבלים דיווחים ועדכונים מהצוות','וידאתי שעות, ימי שישי, חופשות ועלויות']
-const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['reviews','חוות דעת'],['media','כתבות'],['all','כל פרסום נוסף']]
+const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['reviews','חוות דעת ודירוגים'],['media','כתבות'],['posts','פוסטים וסרטונים'],['channels','עמודים רשמיים ברשתות'],['operator','פרסומי מפעילים ורשויות'],['testimonials','עדויות באתרי המפעילים'],['all','כל פרסום נוסף']]
 const sizeSmall=()=>matchMedia('(max-width: 800px)').matches
 const storage='maon-karov-27:', homeURL=new URL('./',location.href).href
 const query=$('#query'),opts=$('#options'),modal=$('#modal'),mb=$('#modalBody')
@@ -24,7 +24,7 @@ function save(k,x){try{localStorage.setItem(storage+k,JSON.stringify(x));return 
 function drop(k){try{localStorage.removeItem(storage+k)}catch{}}
 let prefs={...defaults,...read('prefs',{})},age=prefs.age,mode=prefs.mode||(sizeSmall()?'list':'split')
 let page='search',ready=false,centers=[],visible=[],geo,config,facts,notes,cityData,mapView,origin=null,originLabel='',originHint='',radius=0,area=null,keyword='',dob=''
-let records=read('records',{}),compare=read('compare',[]),recent=read('recent',[]),historyList=read('history',[]),lastCheck=read('lastCheck',0)
+let records=read('records',{}),compare=read('compare',[]),recent=read('recent',[]),historyList=read('history',[]),lastCheck=read('lastOnlineCheck',0),lastFailed=0
 let savedView='all',stageFilter='',eventFilter=false,shareKeys=[],shared=[],selectedKey='',tab='details',suggested=[],cursor=-1
 let previous='',currentModal='',timer,installPrompt,offlineReady=false,manualCheck=false,locationRequest=0
 const item=k=>centers.find(x=>key(x)===k)
@@ -35,6 +35,16 @@ const trackKeys=()=>centers.filter(d=>tracked(key(d))).map(key)
 const updateRec=(k,v)=>{records[k]={...entry(k),...v};save('records',records)}
 const remember=()=>save('prefs',prefs)
 const stories=d=>notes.stories[key(d)]||[]
+const networks=d=>notes.networks?.filter(o=>o.ids.includes(key(d)))||[]
+const isReview=s=>['חוות דעת','דירוג גולשים','ביקורת היסטורית'].includes(s.kind)
+const isPost=s=>['פוסט בארכיון','יוטיוב','טלגרם','פייסבוק','אינסטגרם','X','טיקטוק'].includes(s.kind)
+const isOrg=s=>['מידע מהמפעיל','פרסום הרשות','פרסום המפעיל','מידע מהיישוב','פרסום עמותה','מידע קהילתי','עלון הקיבוץ'].includes(s.kind)
+function hasSource(d,type){
+ if(!type)return true
+ if(type==='channels')return networks(d).length>0
+ const filter={reviews:isReview,media:s=>s.kind==='כתבה',posts:isPost,operator:isOrg,testimonials:s=>s.kind==='עדות באתר הרשת',all:()=>true}
+ return stories(d).some(filter[type]||(()=>true))
+}
 const latest=list=>Math.max(...list.map(d=>stamp(d.date)))
 const day=t=>new Date(t).toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric'})
 const when=t=>day(t)+' · '+new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})
@@ -83,7 +93,7 @@ function calc(){
   if(keyword&&!normalize([d.name,d.city,d.addr,d.id,d.owner].join(' ')).includes(normalize(keyword)))return false
   if(origin&&radius&&d.distance>radius*1000)return false
   if(area&&(d.pos[0]<area[0]||d.pos[1]<area[1]||d.pos[0]>area[2]||d.pos[1]>area[3]))return false
-  return !prefs.source||stories(d).some(s=>prefs.source==='all'||s.kind===(prefs.source==='media'?'כתבה':'חוות דעת'))
+  return hasSource(d,prefs.source)
  })
  visible.sort((a,b)=>(prefs.order==='free'?(b.free??-1)-(a.free??-1):origin&&prefs.order==='auto'?a.distance-b.distance:0)||Number(!a.available)-Number(!b.available)||a.name.localeCompare(b.name,'he'))
  visible.forEach((d,i)=>d.rank=i+1)
@@ -109,8 +119,8 @@ function syncControls(){
 }
 function card(d,tracking=false){
  const k=key(d),r=entry(k),fav=isSaved(k),com=compare.includes(k)
- const news=stories(d).some(s=>s.kind==='כתבה'),review=stories(d).some(s=>s.kind==='חוות דעת')
- const details=review?'חוות דעת':news?'כתבות':'פרטים וביקורות'
+ const news=stories(d).some(s=>s.kind==='כתבה'),review=stories(d).some(isReview)
+ const details=review?'חוות דעת':news?'כתבות ומידע':stories(d).some(isPost)?'פוסטים ומידע':'מידע וביקורות'
  const counts=d.available?`<div class="stats">${ages.map((a,i)=>`<div class="${age===i?'chosen':''}"><span>${a}</span><strong class="${d.available[i]?'':'zero'}">${available(d,i)}</strong></div>`).join('')}</div>`:`<div class="warn">אין נתוני זמינות מאומתים לתשפ״ז</div>`
  const sample=[r.visit?'ביקור ב־'+day(r.visit+'T12:00:00'):'',r.checks?.length?r.checks.length+' מתוך '+questions.length+' נבדקו':''].filter(Boolean).join(' · ')
  return `<article data-k="${h(k)}" class="card ${d.state}">
@@ -252,36 +262,52 @@ function ageStats(d){
 }
 function details(d){
  const yr=notes.years[key(d)]
- const details=[['מפעיל',h(d.owner||'לא ידוע')],['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],['שנת פתיחה',yr?link(yr[1],h(yr[0])+' · eduGO'):'אין מידע'],...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type)])]
+ const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],['שנת פתיחה',yr?link(yr[1],h(yr[0])+' · eduGO'):'אין מידע'],...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type)])]
  return `<p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p>
  ${approx(d)||d.note?'<p class="warn">'+h([approx(d),d.note].filter(Boolean).join(' · '))+'</p>':''}
  ${ageStats(d)}${navigation(d)}${button('locate',icon('pin')+'הצגה על המפה','linkbtn',key(d))}
  <dl>${details.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
  <p class="help">נתוני הרישוי מופיעים כפי שדווחו במאגר. לפני הרשמה מומלץ לאמת זמינות, רישיון ופיקוח מול המעון ובאתר ${link('https://daycareclasssearch.labor.gov.il/','משרד העבודה')}.</p>`
 }
+function publicText(txt){
+ return txt.split(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|0[2-9]\d?-\d{3}-?\d{4})/ig).map((part,i)=>{
+  if(i%2===0)return h(part)
+  const url=part.includes('@')?'mailto:'+part:'tel:'+part.replace(/\D/g,'')
+  return '<a href="'+h(url)+'"><bdi>'+h(part)+'</bdi></a>'
+ }).join('')
+}
 function evidence(d){
- const k=key(d),q=encodeURIComponent((d.name.startsWith('מעון')?'':'מעון ')+d.name+(d.name.includes(d.city)?'':' '+d.city))
+ const k=key(d),term=(d.name.startsWith('מעון')?'':'מעון ')+d.name+(d.name.includes(d.city)?'':' '+d.city)
+ const q=encodeURIComponent(term), google=extra=>'https://www.google.com/search?q='+encodeURIComponent(extra+' '+term)
  const refs=(notes.refs[k]||[]).map(u=>link(u,u.includes('baderechlagan')?'בדרך לגן':u.includes('edudata')?'מפתח החינוך':u.includes('edugo')?'eduGO':'Israel.com','soft'))
- const groups={positive:[],critical:[],news:[],other:[]}
+ const groups={positive:[],critical:[],reviews:[],news:[],posts:[],official:[],testimonials:[],other:[]}
  for(const s of stories(d)){
   if(s.kind==='חוות דעת'&&k==='8171'){
    groups.positive.push({...s,txt:'אם אחת שיבחה את היחס החם ואת תחושת הביטחון של הילד.'})
    groups.critical.push({...s,txt:'באותה חוות דעת ציינה האם שיש לשפר את הסדר במעון ואת ניקיון החצר.'})
-  }else if(s.kind==='חוות דעת')groups.positive.push(s)
+  }else if(isReview(s))groups.reviews.push(s)
+  else if(isPost(s))groups.posts.push(s)
   else if(s.kind==='כתבה'||s.kind==='מידע לבדיקה')groups.news.push(s)
+  else if(isOrg(s))groups.official.push(s)
+  else if(s.kind==='עדות באתר הרשת')groups.testimonials.push(s)
   else groups.other.push(s)
  }
  function section(arr,title,x){
   if(!arr.length)return ''
-  return `<h3>${title}</h3>`+arr.map(s=>`<article class="story ${x}"><small>${h(s.kind)} · ${h(s.date||'ללא תאריך פרסום')}</small><p>${h(s.txt)}</p>${link(s.url,h(s.by)+icon('ext'))}</article>`).join('')
+  return `<h3>${title}</h3>`+arr.map(s=>`<article class="story ${x}"><small>${h(s.kind)} · ${h(s.date||'ללא תאריך פרסום')}</small><p>${publicText(s.txt)}</p>${link(s.url,h(s.by)+icon('ext'))}</article>`).join('')
  }
- const urls=[['https://www.google.com/maps/search/?api=1&query='+q,'Google Maps'],['https://www.google.com/search?tbm=nws&q='+q,'חדשות'],['https://www.google.com/search?q=site%3Afacebook.com+'+q,'פוסטים בפייסבוק'],['https://www.google.com/search?q='+q+'+ביקורות','חוות דעת']]
- return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+d.id:'סמל לא מאומת'}</p>
- ${!groups.positive.length&&!groups.critical.length?'<p class="callout">לא נמצאה חוות דעת עצמאית שניתן לייחס בביטחון למעון. אין בכך עדות לאיכות הטיפול.</p>':''}
- ${section(groups.positive,'מה ההורים אהבו','positive')+section(groups.critical,'מה כדאי לשפר','critical')+section(groups.news,'כתבות ודיווחים','press')+section(groups.other,'פרסומי מפעילים ורשויות','')}
+ const urls=[['https://www.facebook.com/search/posts/?q='+q,'פייסבוק'],[google('site:instagram.com'),'אינסטגרם'],['https://x.com/search?q='+q+'&src=typed_query&f=live','X'],['https://www.tiktok.com/search?q='+q,'טיקטוק'],['https://www.youtube.com/results?search_query='+q,'יוטיוב'],[google('site:t.me'),'טלגרם'],['https://www.google.com/maps/search/?api=1&query='+q,'Google Maps'],['https://www.google.com/search?tbm=nws&q='+q,'חדשות'],[google('חוות דעת'),'ביקורות']]
+ const channels=networks(d).map(o=>`<div class="profiles"><div>${link(o.url,h(o.name)+icon('ext'))}</div><div class="wrap">${Object.entries(o.social).map(([label,url])=>link(url,h(label)+icon('ext'),'soft')).join('')}</div></div>`).join('')
+ const social=channels?`<section class="channelbox"><h3>עמודים רשמיים ברשתות</h3><small>העמודים שייכים למפעיל או לרשות ומכסים גם מסגרות אחרות.</small>${channels}</section>`:''
+ const search=`<details class="searchweb"><summary>חיפוש נוסף ברשתות ובחדשות</summary><p class="help">חיפוש חיצוני לפי ״${h(term)}״. ייתכן שתידרש כניסה לחשבון. כדאי לבדוק את הכתובת ואת שם המפעיל בכל תוצאה.</p><div class="wrap">${urls.map(([url,t])=>link(url,t+icon('ext'),'soft')).join('')}</div></details>`
+ return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+h(d.id):'סמל לא מאומת'}<br>${h(addr(d))} · נבדק ב־${h(notes.reviewed||'21.12.2026')}</p>
+ ${social}${search}
+ ${section(groups.posts,'פוסטים וסרטונים','posts')}
+ ${section(groups.positive,'מה ההורים אהבו','positive')+section(groups.critical,'מה כדאי לשפר','critical')+section(groups.reviews,'חוות דעת ודירוגים','reviews')}
+ ${!groups.positive.length&&!groups.critical.length&&!groups.reviews.length?'<p class="callout">לא נמצאה חוות דעת עצמאית שניתן לשייך בביטחון למעון. אין בכך עדות לאיכות הטיפול.</p>':''}
+ ${section(groups.news,'כתבות ודיווחים','press')+section(groups.testimonials,'עדויות שפרסם המפעיל','')+section(groups.official,'פרסומי מפעילים, יישובים ורשויות','')+section(groups.other,'מדריכים ומקורות נוספים','')}
  ${refs.length?'<h3>פרטי המסגרת במאגרים</h3><div class="wrap">'+refs.join('')+'</div>':''}
- <h3>חיפוש נוסף לפי שם ויישוב</h3><div class="wrap">${urls.map(([url,t])=>link(url,t,'soft')).join('')}</div>
- <p class="help">החיפוש נערך ב־21.12.2026. פרסומים ישנים עשויים להתייחס לצוותים קודמים. בחיפוש חיצוני כדאי לוודא התאמה לכתובת ולסמל.</p>`
+ <p class="help">המידע מבוסס על מקורות פומביים. פרסומים ישנים עשויים להתייחס לצוותים קודמים. כיסוי הרשתות חלקי ואינו כולל קבוצות פרטיות. עדכון הזמינות אינו מרענן את הפרסומים.</p>`
 }
 function track(d){
  const k=key(d),r=entry(k),checked=r.checks||[]
@@ -329,10 +355,10 @@ function compareTable(list){
  const rows=[
  ['מרחק אווירי',d=>dist(d)||'חסר מיקום מוצא'],['כתובת',d=>h(addr(d))+'<small>'+approx(d)+'</small>'],
  ...ages.map((a,i)=>[a,d=>td(d,i)]),
- ['מפעיל',d=>h(d.owner||'לא ידוע')],['רישיון מדווח',d=>h(d.license||'אין מידע')+(d.date?'<small>'+h(d.date)+'</small>':'')],
+ ['מפעיל',d=>h(d.owner||'לא ידוע')],['סוג מעון',d=>h(d.program||'אין מידע')],['רישיון מדווח',d=>h(d.license||'אין מידע')+(d.date?'<small>'+h(d.date)+'</small>':'')],
  ...Object.entries(factLabels).map(([type,label])=>[label,d=>fact(d,type)]),
- ['חוות דעת',d=>{const reviews=stories(d).filter(s=>s.kind==='חוות דעת');return reviews.length?reviews.map(s=>h(s.txt)).join(' '):'לא נמצאו חוות דעת משויכות'}],
- ['מידע ומקורות',d=>button('review',icon('book')+'פתיחה','linkbtn',key(d))],
+ ['חוות דעת',d=>{const reviews=stories(d).filter(isReview);return reviews.length?reviews.map(s=>h(s.txt)).join(' '):'לא נמצאו חוות דעת משויכות'}],
+ ['מידע ומקורות',d=>button('review',icon('book')+(stories(d).length?'מידע ('+stories(d).length+')':'פתיחה'),'linkbtn',key(d))],
  ['המעקב שלי',d=>button('track',stages[entry(key(d)).stage||0],'linkbtn',key(d))+'<div class="own">'+h(entry(key(d)).notes)+'</div>'],
  ['טלפון',d=>phone(d)||'אין מידע']
  ]
@@ -440,10 +466,11 @@ function updatePage(){
   return relevant.length?`<h3>${when(log.at)} · ${relevant.length} שינויים</h3>`+relevant.map(c=>`<article class="story">${item(c.key)?button('open',h(c.name)+' · '+h(c.city),'linkbtn',c.key):h(c.name)+' · '+h(c.city)}<div>${delta(c)}</div></article>`).join(''):''
  }).join('')
  return `<div class="box stack">
- <p><strong>נתוני המקור מ־${day(latest(centers))}</strong><br><small>${lastCheck?'נבדק במכשיר ב־'+when(lastCheck):'טרם בוצעה בדיקה במכשיר'}</small></p>
- ${check('auto','בדיקה אוטומטית כשהאתר פתוח',prefs.auto)}
+ <p><strong>נתוני המקור מ־${day(latest(centers))}</strong><br><small>${checkStatus()}</small></p>
+ <div class="callout">בפתיחה הראשונה בכל יום לפי שעון ישראל האתר בודק אם פורסמה זמינות חדשה. אחרי פתיחה ללא חיבור, הבדיקה תתבצע כשהרשת תחזור.</div>
+ ${check('auto','בדיקה נוספת כל ארבע שעות כשהאתר פתוח',prefs.auto)}
  ${check('notify','התראות במכשיר על מקומות שהתפנו במועדפים',prefs.notify)}
- <small>בדיקה אחת לארבע שעות כשהאתר פתוח ובחזרה אליו. התראות דורשות הרשאה ודפדפן תומך. אין צורך להשאיר את פרטי המשפחה באתר.</small>
+ <small>הבדיקות הנוספות מתבצעות כשהאתר גלוי או כשחוזרים אליו. התראות אישיות דורשות הרשאה ודפדפן תומך. אין בדיקות אישיות כשהאתר סגור.</small>
  ${button('about','מקורות וטעינה מקובץ','linkbtn')}</div>
  <div class="toolstrip"><strong>היסטוריה במכשיר</strong>${check('chgfilter','רק מועדפים',eventFilter)}</div>
  ${events||empty('bell','טרם נצפו שינויים'+(eventFilter?' במועדפים':''),'כשיתפרסמו נתונים חדשים, כאן יופיעו מקומות שהתפנו, כיתות שהתמלאו ומעונות שנוספו.') }`
@@ -457,39 +484,81 @@ function logChanges(changes){
  if(!changes.length)return
  historyList.unshift({at:Date.now(),changes});historyList=historyList.slice(0,20);save('history',historyList);notify(changes)
 }
+function checkStatus(){
+ const info=lastCheck?'בדיקה מוצלחת אחרונה מול המקור ב־'+when(lastCheck):'טרם הושלמה בדיקה מול המקור במכשיר'
+ return '<span class="lastcheck">'+(manualCheck?'בודקים את המקור… ':lastFailed?'הבדיקה האחרונה נכשלה. הנתונים הקודמים נשמרו. ':'')+info+'</span>'
+}
+function refreshControls(){
+ const waiting=manualCheck
+ for(const b of $$('[data-a="refresh"]')){b.disabled=waiting||!ready;b.classList.toggle('busy',waiting)}
+ for(const s of $$('.lastcheck'))s.outerHTML=checkStatus()
+}
 function snapshot(data){
- save('snapshot',data.map(({distance,rank,free,state,...d})=>d))
+ const rows=data.map(({distance,rank,free,state,...d})=>d)
+ save('snapshot',rows)
+}
+function useRefresh(data,changes){
+ const changed=JSON.stringify(centers.map(({distance,rank,free,state,...d})=>d))!==JSON.stringify(data)
+ // A background check with no changes should leave the map, selection and scroll alone.
+ if(!changed)return
+ centers=data;snapshot(data);logChanges(changes);reconcile()
+ draw(!area)
+ if(currentModal==='center'&&tab==='details'&&item(selectedKey)){
+  const y=mb.scrollTop;openCenter(selectedKey,tab);mb.scrollTop=y
+ }
 }
 async function refresh(file=null,quiet=false){
  if(manualCheck||!ready)return
- manualCheck=true
- const r=$('#refresh');r.disabled=true;r.classList.add('busy')
- if(!quiet)toast('בודקים את פרסום הזמינות האחרון…',25000)
+ manualCheck=true;refreshControls()
+ if(!quiet)toast('בודקים את פרסום הזמינות האחרון…',30000)
  try{
-  const res=file||await fetch(csvUrl,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(25000)})
+  const res=file||await fetch(csvUrl,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)})
   if(!file&&!res.ok)throw Error('network')
   const csv=await res.text()
   if(csv.includes('�')||csv.length>12000000)throw Error('file')
   const data=validateVacancySnapshot(centers,makeData(csv,geo.towns,config))
   if(latest(data)>Date.now()+86400000)throw Error('future')
   const changes=vacancyChanges(centers,data)
-  centers=data;snapshot(data);lastCheck=Date.now();save('lastCheck',lastCheck);logChanges(changes);reconcile()
-  draw(!area)
+  useRefresh(data,changes)
+  if(!file){
+   lastCheck=Date.now();lastFailed=0;save('lastOnlineCheck',lastCheck)
+  }
   if(!quiet||changes.length)toast((changes.length?changes.length+' שינויים · ראו עדכונים':'לא נמצאו שינויים בזמינות')+' · מקור '+day(latest(data)),5700)
  }catch(e){
+  if(!file)lastFailed=Date.now()
   const msg=e.message==='old'?'הקובץ ישן יותר.':file?'הקובץ חסר או אינו מתאים לתשפ״ז.':'הרענון לא הושלם. אפשר לנסות שוב או לטעון קובץ דרך התפריט.'
   if(!quiet)toast(msg+' נשארו נתוני '+day(latest(centers)),7200)
- }finally{r.disabled=false;r.classList.remove('busy');manualCheck=false}
+ }finally{manualCheck=false;refreshControls()}
 }
-let lastAttempt=0
-function maybeRefresh(){
- if(prefs.auto&&ready&&document.visibilityState==='visible'&&navigator.onLine&&!modal.open&&Date.now()-Math.max(lastAttempt,lastCheck)>14400000){
-  lastAttempt=Date.now();refresh(null,true)
+function syncFromTab(){
+ const checked=read('lastOnlineCheck',0)
+ if(!checked||checked<=lastCheck)return
+ try{
+  const data=validateVacancySnapshot(centers,read('snapshot',[]))
+  lastCheck=checked;lastFailed=0
+  historyList=read('history',historyList)
+  useRefresh(data,[]);refreshControls()
+ }catch{}
+}
+async function maybeRefresh(){
+ if(!ready||manualCheck||document.visibilityState!=='visible'||!navigator.onLine)return
+ const task=async()=>{
+  syncFromTab()
+  if(manualCheck||!checkDue(lastCheck,prefs.auto))return
+  if(lastFailed&&Date.now()-lastFailed<60000)return
+  await refresh(null,true)
  }
+ // Only one visible tab needs to download today's CSV.
+ if(navigator.locks){
+  try{return await navigator.locks.request(storage+'daily',task)}catch{}
+ }
+ await task()
 }
 document.addEventListener('visibilitychange',maybeRefresh)
+window.addEventListener('pageshow',maybeRefresh)
+window.addEventListener('storage',e=>{if(ready&&e.key===storage+'lastOnlineCheck')syncFromTab()})
 setInterval(maybeRefresh,300000)
-function online(){$('#network').hidden=navigator.onLine;if(navigator.onLine)maybeRefresh()}
+function online(){$('#network').hidden=navigator.onLine;if(navigator.onLine){lastFailed=0;maybeRefresh()}}
 window.addEventListener('online',online);window.addEventListener('offline',online)
 function menu(){
  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone
@@ -501,10 +570,10 @@ function menu(){
  ${installed?'<p>האפליקציה מותקנת במכשיר.</p>':button('install',icon('install')+'התקנה במסך הבית','primary')}
  <small>${offlineReady?'הגרסה זמינה גם ללא אינטרנט. רענון, ניווט ומקורות חיצוניים דורשים חיבור.':'הורדת קובצי המפה לשימוש ללא אינטרנט תלויה בתמיכת הדפדפן ובמקום הפנוי.'}</small>
  ${button('wipe','מחיקת הנתונים האישיים במכשיר','danger')}
- <small>מעון קרוב · גרסה 2 · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
+ <small>מעון קרוב · גרסה 2.1 · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
 }
 function about(){
- dialog('about','מקורות ועדכונים',`<div class="stack"><div class="box">נתוני המקור מ־${day(latest(centers))}<br><small>${lastCheck?'בדיקה במכשיר ב־'+when(lastCheck):'ניתן לרענן ידנית בכל עת'}</small>
+ dialog('about','מקורות ועדכונים',`<div class="stack"><div class="box">נתוני המקור מ־${day(latest(centers))}<br><small>${checkStatus()}</small>
  <div class="wrap">${link(csvUrl,'הורדת CSV','soft')+button('import','טעינת CSV','soft')}</div></div></div>
  ${$('#aboutText').innerHTML}<p>הצעת קבוצת הגיל היא אומדן ליום 1.9.2026. היא אינה קובעת זכאות. ${link('https://www.gov.il/he/pages/tashpav-qa','מידע להורים')}</p>
  <p>מועדפים, מעקב והיסטוריית שינויים נשמרים בדפדפן בלבד. שיתוף רשימה מעביר מזהי מעונות בקישור. מי שמחזיק בקישור יכול לצפות ברשימה.</p>`)
@@ -621,7 +690,7 @@ async function init(){
  centers=data
  if(saved?.length){
   try{
-   if(latest(saved)>=latest(data))centers=validateVacancySnapshot(data,saved)
+   if(latest(saved)>latest(data)||latest(saved)===latest(data)&&lastCheck)centers=validateVacancySnapshot(data,saved)
    else{validateVacancySnapshot(saved,data);logChanges(vacancyChanges(saved,data))}
   }catch{}
  }

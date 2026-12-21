@@ -41,9 +41,9 @@ function makeData(text,towns,config){
   }
   if(/מקלט|^\d+$| 0$/.test(addr)){addr='';level='town';pos=t}
   if(!addr)addr='כתובת לא מאומתת'
-  result.push({id,moe:r.symbol_moe,city,addr,level,pos,name:r.name,available:vals('available'),total:vals('total'),date:r.last_updated,year:r.school_year,phone:fix.phone||(/^0[0-9]{8,9}$/.test(r.phone_main.replace(/[^0-9]/g,''))?r.phone_main.replace(/[^0-9+-]/g,''):''),owner:r.owner_legal,license:r.license_status,note:fix.note||''})
+  result.push({id,moe:r.symbol_moe,city,addr,level,pos,name:r.name,available:vals('available'),total:vals('total'),date:r.last_updated,year:r.school_year,phone:fix.phone||(/^0[0-9]{8,9}$/.test(r.phone_main.replace(/[^0-9]/g,''))?r.phone_main.replace(/[^0-9+-]/g,''):''),owner:r.owner_legal,program:r.daycare_type||'',committee:r.admission_committee==='True'?true:r.admission_committee==='False'?false:null,license:r.license_status,note:fix.note||''})
  }
  if(result.length<75||['אשקלון','שדרות','נתיבות'].some(c=>result.filter(d=>d.city===c).length<12))throw Error('Partial file')
- return [...result,...config.extra.filter(x=>!seen.has(x.id)&&!result.some(d=>d.name===x.name&&d.city===x.city&&d.addr===x.addr&&!x.id))]
+ return [...result,...config.extra.filter(x=>!seen.has(x.id)&&!result.some(d=>!x.id&&d.city===x.city&&((x.moe&&d.moe===x.moe)||(d.name===x.name&&d.addr===x.addr))))]
 }
 if(typeof module!=='undefined')module.exports={makeData,stamp,csvUrl,readCSV}

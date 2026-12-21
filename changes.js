@@ -53,4 +53,13 @@ function validateVacancySnapshot(before, after) {
   return after
 }
 
-if (typeof module !== 'undefined') module.exports = { vacancyChanges, validateVacancySnapshot }
+// Compare civil days in Israel, including daylight-saving transitions.
+const ilCalendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' })
+function needsDailyCheck(lastSuccess, now = Date.now()) {
+  return !Number.isFinite(lastSuccess) || lastSuccess <= 0 || lastSuccess > now ||
+    ilCalendar.format(now) !== ilCalendar.format(lastSuccess)
+}
+function checkDue(lastSuccess, extraChecks, now = Date.now()) {
+  return needsDailyCheck(lastSuccess, now) || Boolean(extraChecks && now - lastSuccess >= 4 * 3600000)
+}
+if (typeof module !== 'undefined') module.exports = { needsDailyCheck, checkDue, vacancyChanges, validateVacancySnapshot }

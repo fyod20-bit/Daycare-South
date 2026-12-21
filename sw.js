@@ -1,6 +1,6 @@
 'use strict'
 // One cache per compatible UI build. Leave other GitHub Pages projects untouched.
-const prefix='maon-karov-south-', cache=prefix+'2.0.0'
+const prefix='maon-karov-south-', cache=prefix+'2.1.0'
 const scope=self.registration.scope
 const resources=['./','index.html','style.css','mapview.css','leaflet.css','Heebo.ttf','icon.svg','coast.svg','manifest.webmanifest','icon-192.png','icon-512.png','maskable-512.png','leaflet.js','feed.js','map.js','icons.js','age.js','changes.js','mapview.js','address.js','app.js','centers.json','notes.json','facts.json','fixes.json','towns.json','city.json']
 const local=new Set(resources.map(p=>new URL(p,scope).href))
