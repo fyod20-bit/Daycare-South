@@ -1,0 +1,38 @@
+<!doctype html><html lang="he" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#fff"><meta name="description" content="מפה ורשימת מעונות יום בשדרות, באשקלון וביישובי הסביבה לשנת תשפ״ז. חיפוש לפי כתובת, קבוצת גיל, מקומות פנויים וחוות דעת."><meta property="og:title" content="מעונות יום בדרום · 2026–2027"><meta property="og:description" content="מפה, ביקורות וזמינות לפי גיל באשקלון, בשדרות וביישובי הסביבה"><title>מעונות יום בדרום | תשפ״ז</title>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"><link rel="preload" href="Heebo.ttf" as="font" type="font/ttf" crossorigin>
+</head><body>
+<header><div class="brand"><svg width="47" height="47" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#153751"/><path d="M12 25a12 12 0 1 1 24 0" fill="#ffba62"/><g stroke="#ffba62" stroke-linecap="round" stroke-width="2.2"><path d="M24 6v3M11 11l2 2M37 11l-2 2M6 20h2M42 20h-2"/></g><g stroke-linecap="round" stroke-width="3.2" fill="none"><path d="M8 30q5-4 11 0t11 0 10 0" stroke="#83dfd5"/><path d="M11 36q4-3 10 0t9 0 7 0" stroke="white"/></g></svg><div><h1>מעונות יום בדרום</h1><span><span class="prefix">שנת הלימודים </span>תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span></div></div>
+<div class="updates"><button id="share" title="שיתוף קישור למפה" aria-label="שיתוף קישור למפה"><i data-icon="share"></i><span>שיתוף</span></button><button id="refresh" disabled><i data-icon="refresh"></i>רענון</button><button id="about" aria-label="מידע ומקורות הנתונים"><i data-icon="info"></i><span>נתונים ל־<bdi id="asof">15.12.2026</bdi></span></button></div></header>
+<div id="status" hidden><span role="status"></span><button id="more">פרטים</button><button id="hide" aria-label="סגירה">×</button></div>
+<main>
+<section class="filters">
+<nav id="townbar" aria-label="סינון לפי יישוב">
+<button data-city="">כל האזור</button><button data-city="אשקלון">אשקלון</button><button data-city="שדרות" aria-pressed="true">שדרות</button>
+<select id="town" aria-label="יישובים נוספים"><option value="">עוד יישובים</option></select></nav>
+<form id="address"><div class="field"><i data-icon="pin"></i><input autocomplete="off" id="query" aria-label="כתובת מוצא" placeholder="רחוב, מספר ויישוב" enterkeyhint="search"><button type="button" id="clear" aria-label="ניקוי כתובת" hidden>×</button></div><button class="primary" type="submit">מיון לפי מרחק</button>
+<div id="options" hidden></div></form>
+<div id="feedback" role="status" hidden></div>
+<div id="ages" role="group" aria-label="קבוצת גיל"><button aria-pressed="true">כל הגילים</button><button>תינוקות</button><button>פעוטות</button><button>בוגרים</button></div>
+<div class="filterline"><label><input type="checkbox" id="vacant"><span class="switch"></span>רק עם מקומות פנויים</label><select id="source" aria-label="סינון לפי מידע"><option value="">כל המקורות</option><option value="reviews">חוות דעת</option><option value="media">כתבות</option><option value="story">כל מידע נוסף</option></select><button id="reset">איפוס</button></div>
+</section>
+<nav id="jump" aria-label="ניווט בעמוד"><button id="toFilters"><i data-icon="sliders"></i>סינון</button><button id="toMap"><i data-icon="map"></i>מפה</button><button id="toList"><i data-icon="list"></i>רשימה <b id="jumpCount"></b></button></nav>
+<section id="panel"><div id="loading">טוען את מפת המעונות…</div><div id="map" role="region" aria-label="מפת המעונות באזור אשקלון ושדרות"></div>
+<div class="tools"><button id="move" aria-pressed="false" title="הפעלת הזזה של המפה"><i data-icon="move"></i><span>הזזה</span></button><button id="point" title="בחירת נקודת מוצא במפה" aria-label="בחירת נקודת מוצא במפה"><i data-icon="cross"></i><span>בחירה במפה</span></button><button id="fit" aria-label="הצגת כל המעונות" title="הצגת כל המעונות"><i data-icon="fit"></i></button></div>
+<div id="legend"><span>יש מקום</span><span>מלא</span><span>ללא נתונים</span></div>
+<div id="prompt" hidden>יש ללחוץ על נקודת המוצא במפה <button>ביטול</button></div>
+<div id="details" hidden></div>
+</section>
+<section class="results"><div class="counter"><h2 id="count" aria-live="polite"></h2><span id="order"></span><button id="topFilters"><i data-icon="sliders"></i>סינון</button></div><div id="rows"></div></section>
+</main>
+<dialog id="sharing" aria-labelledby="shareTitle"><button class="close" aria-label="סגירה">×</button><h2 id="shareTitle">שיתוף המפה</h2><p>הקישור פותח את מפת המעונות בלי כתובת המוצא שלך.</p><input readonly dir="ltr" id="shareURL" aria-label="קישור לאתר"><div><button id="copy" class="primary">העתקת קישור</button><button id="send" class="primary" hidden>שיתוף במכשיר</button></div><p role="status" id="copyResult"></p></dialog>
+<dialog id="info"><button class="close" aria-label="סגירה">×</button><h2>על המפה והנתונים</h2>
+<p>מעונות יום עם סמל באשקלון, בשדרות וביישובים שמרכזם במרחק של עד כ־15 ק״מ מאחת מהן. הרשימה כוללת גם מסגרות משלימות שסומנו בנפרד. אין כאן כיסוי של כל המשפחתונים והגנים הפרטיים.</p>
+<p><strong>זמינות לתשפ״ז · <span id="vdate"></span></strong><br>נתוני <a href="https://daycareclasssearch.labor.gov.il/" target="_blank" rel="noopener">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" target="_blank" rel="noopener">הסדנא לידע ציבורי</a>. הרענון בודק את קובץ הנתונים האחרון שפורסם. ייתכן עיכוב בפרסום. מומלץ לאמת מול המעון לפני הרשמה.</p>
+<p id="checked"></p><p><a id="download" target="_blank" rel="noopener">הורדת קובץ המקור</a> · <button id="import">טעינה מקובץ CSV</button><input type="file" id="csv" accept=".csv" hidden></p>
+<p>בבחירת גיל, הצבע והסינון מתייחסים לקבוצה שנבחרה. קו מפריד מציין שאין כיתה מדווחת. רשומות ללא זמינות אינן מוצגות בסינון למקומות פנויים. מקורות משלימים הם <a href="https://www.israel.com/he/daycares/town/ashkelon" target="_blank" rel="noopener">רשימת נובמבר</a>, אתרי מפעילים ו<a href="https://next.obudget.org/datapackages/facilities/labor/mol.csv" target="_blank" rel="noopener">קובץ הסמלים</a>. ייתכן שסמלים שונים מתייחסים לאותו מבנה.</p>
+<p><strong>ביקורות וכתבות</strong><br>החיפוש במקורות פומביים נערך ב־21.12.2026. הרענון מעדכן את רשימת המעונות והזמינות בלבד. כתבות, עדויות באתרי הרשתות ופרסומי מפעילים מסומנים בנפרד. היעדר ביקורות אינו מעיד על איכות המעון.</p>
+<p>חיפוש כתובת מתבצע במכשיר. אפשר להזין כתובת עם שם יישוב או לסמן נקודה על המפה. המרחקים בקו אווירי. כשחסר מיקום מדויק, מופיעה הערה לצד המרחק. סיכות חופפות מופרדות מעט וקו מציין את מיקומן. בתצוגה אזורית מספר בעיגול כחול מציין כמה מעונות מקובצים יחד.</p>
+<p>מפה וכתובות © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך <a href="https://www.odata.org.il/he/dataset/ac1ae1fa-6d43-4685-8434-9953e950ca9b/resource/19c5be7f-e3d3-4fc6-9d65-c1d84e3256e8" target="_blank" rel="noopener">מידע לעם</a> (CC BY) ונתוני מיקום משלימים מאתר ad.co.il. <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="centers.json" download>נתוני המעונות</a> · <a href="city.json" download>נתוני המפה</a></p></dialog>
+<dialog id="reports" aria-labelledby="reportTitle"><button class="close" aria-label="סגירה">×</button><div id="reportBody"></div></dialog>
+<script src="feed.js"></script><script src="leaflet.js"></script><script src="map.js"></script><script src="app.js"></script></body></html>
