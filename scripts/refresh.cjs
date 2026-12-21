@@ -9,6 +9,8 @@ const { vacancyChanges, validateVacancySnapshot } = require('../changes.js')
 const { towns } = require('../towns.json')
 const config = require('../fixes.json')
 const current = require('../centers.json')
+const archive = require('../history.json')
+const { extend } = require('../trends.js')
 
 function parseRefresh(csv, previous = current) {
   if (csv.includes('\uFFFD')) throw Error('Corrupted CSV')
@@ -27,13 +29,28 @@ function run() {
   ], { encoding: 'utf8', maxBuffer: 12000000 })
   const { next, changes } = parseRefresh(csv)
   const json = JSON.stringify(next)
-  const changed = json !== JSON.stringify(current)
+  const updated = extend(extend(archive, current), next)
+  const history = JSON.stringify(updated)
+  const changed = json !== JSON.stringify(current) || history !== JSON.stringify(archive)
   console.log(next.length, 'records.', changes.length, 'vacancy or listing changes.')
   if (args[0] === '--check') return
   if (changed) {
-    const dest = require.resolve('../centers.json')
-    fs.writeFileSync(dest + '.tmp', json, { flag: 'wx' })
-    fs.renameSync(dest + '.tmp', dest)
+    // Keep the same Git commit for the published baseline and its history.
+    const files = [
+      [require.resolve('../centers.json'), json],
+      [require.resolve('../history.json'), history + '\n']
+    ]
+    const staged = []
+    try {
+      for (const [dest, content] of files) {
+        const temp = dest + '.' + process.pid + '.tmp'
+        fs.writeFileSync(temp, content, { flag: 'wx' })
+        staged.push([temp, dest])
+      }
+      for (const [temp, dest] of staged) fs.renameSync(temp, dest)
+    } finally {
+      for (const [temp] of staged) fs.rmSync(temp, { force: true })
+    }
   }
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, 'changed=' + changed + '\ncount=' + changes.length + '\n')

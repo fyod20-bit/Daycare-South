@@ -33,16 +33,24 @@ jobs:
       - name: Check the feed and prepare a new snapshot if needed
         id: snapshot
         run: |
+          node tests/age.cjs
+          node tests/daily.cjs
           node tests/changes.cjs
+          node tests/match.cjs
+          node tests/family.cjs
+          node tests/push.cjs
+          node tests/sw.cjs
+          node tests/workflow.cjs
           node scripts/refresh.cjs
           node tests/check.cjs
+          node tests/trends.cjs
       - name: Publish the validated snapshot to main
         if: steps.snapshot.outputs.changed == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- centers.json
-          git commit -m "Refresh public daycare availability" -- centers.json
+          git add -- centers.json history.json
+          git commit -m "Refresh public daycare availability" -- centers.json history.json
           git push origin HEAD:main
       # The GITHUB_TOKEN push above does not trigger branch-based Pages automatically.
       - name: Request a GitHub Pages rebuild
@@ -51,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
       - name: Optional change notification
-        if: steps.snapshot.outputs.count != '0'
+        if: steps.snapshot.outputs.changed == 'true' && steps.snapshot.outputs.count > 0
         env:
           VACANCY_WEBHOOK_URL: ${{ secrets.VACANCY_WEBHOOK_URL }}
           CHANGE_COUNT: ${{ steps.snapshot.outputs.count }}
@@ -74,6 +82,92 @@ jobs:
             if (!r.ok) throw Error()
           }).catch(() => {
             console.error('Optional notification delivery failed.')
+            process.exitCode = 1
+          })
+          JS
+
+  dispatch:
+    name: Check background subscriptions
+    needs: refresh
+    if: github.ref == 'refs/heads/main' && needs.refresh.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Dispatch latest public counts with a short-lived job identity
+        run: |
+          node <<'JS'
+          'use strict'
+          const fs = require('node:fs')
+          const endpoint = 'https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v3/dispatch'
+          const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+          // Leave room within this job's timeout and reuse one short-lived identity.
+          const deadline = Date.now() + 210000
+          let posts = 0
+
+          async function request(url, options, timeout) {
+            for (let attempt = 0; attempt < 3; attempt++) {
+              const remaining = deadline - Date.now()
+              if (remaining <= 0) throw Error('Dispatch deadline exceeded')
+              if (options.method === 'POST' && ++posts > 100) throw Error('Dispatch request limit exceeded')
+              let response
+              try {
+                response = await fetch(url, {
+                  ...options, redirect: 'error', signal: AbortSignal.timeout(Math.min(remaining, timeout))
+                })
+              } catch {}
+              if (response?.ok) return response
+              if (response && response.status < 500 && ![408,429].includes(response.status)) break
+              if (attempt < 2) await pause(2000 * (attempt + 1))
+            }
+            throw Error('Dispatch request failed')
+          }
+
+          async function dispatch() {
+            const history = JSON.parse(fs.readFileSync('history.json','utf8'))
+            const day = Object.keys(history.days).sort().at(-1)
+            if (history.v !== 1 || !/^202[67]-\d\d-\d\d$/.test(day)) throw Error()
+            const centers = {}
+            for (const [id, slots] of Object.entries(history.days[day])) {
+              if (!/^[1-9]\d{0,8}$/.test(id) || !Array.isArray(slots) || slots.length !== 3 ||
+                  !slots.every(v => v === null || (Number.isSafeInteger(v) && v >= 0 && v <= 9999))) throw Error()
+              // An unreported class cannot offer an opening.
+              centers[id] = slots.map(n => n ?? 0)
+            }
+            if (Object.keys(centers).length < 75) throw Error()
+            const issuer = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL)
+            const token = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
+            if (issuer.protocol !== 'https:' || !token) throw Error()
+            issuer.searchParams.set('audience','maon-karov-dispatch')
+            const idResponse = await request(issuer, {
+              method: 'GET', headers: { Authorization: 'Bearer ' + token }
+            }, 10000)
+            const { value } = await idResponse.json()
+            if (typeof value !== 'string' || !/^[A-Za-z0-9._-]+$/.test(value)) throw Error()
+            process.stdout.write('::add-mask::' + value + '\n')
+            // The service tracks processed subscriptions by GitHub run ID, even for retries.
+            // Check every successful refresh so previously interrupted runs can catch up.
+            const body = JSON.stringify({ day, centers })
+            while (true) {
+              const response = await request(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type':'application/json', 'X-Maon-Job':value },
+                body
+              }, 45000)
+              const result = await response.json()
+              if (result?.ok !== true || typeof result.more !== 'boolean') throw Error('Bad dispatch response')
+              if (!result.more) break
+            }
+            console.log('Background subscription check completed.')
+          }
+          dispatch().catch(() => {
+            console.error('Background subscription check failed. Check service and workflow settings.')
             process.exitCode = 1
           })
           JS

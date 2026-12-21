@@ -1,0 +1,76 @@
+/* Mobile-first search and matching */
+body:not(.dark){--shadow:0 4px 14px #1a474d08,0 1px 3px #193a4205;--hero:#e3f7f0;--line:#d8e7e5;--bg:#f1f7f6;--ink:#173d44}
+#browse .intro{background: url('landscape.svg') no-repeat left bottom / min(45%,209px) auto,linear-gradient(125deg,var(--pale),var(--hero));min-height:143px;padding:16px var(--gutter)}
+#browse .intro>div{max-width:58%}
+#browse .intro h1{font-size:clamp(1.3rem,1.73vw,1.65rem);font-weight:830;letter-spacing:-.85px;margin:4px 0 11px;text-wrap:balance}
+#myProfile{display:inline-flex;font-weight:710;min-height:39px;border-radius:25px;font-size:.91rem;padding:8px 16px;background:#08665f;box-shadow:0 3px 8px #16756918}
+#myProfile:hover{background:#07544e}
+#profileHint{display:block;color:var(--muted);margin-top:5px;font-size:.8rem}
+#browse .filterbody{padding-top:15px}
+.card{border-radius:19px}
+.cardtop .ib{background:var(--wash);width:38px;height:38px}
+.cardtop .loved{background:color-mix(in srgb,var(--rose) 9%,var(--surface))}
+.badge{border-radius:16px}
+.open .badge:before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;margin-inline-end:5px;border-radius:50%;background:var(--good)}
+.newplaces{display:flex;align-items:center;gap:4px;margin-top:7px;color:var(--good)}
+.newplaces .i{width:16px}
+.scorebox{border-radius:12px;margin-top:11px;background:var(--pale);font-size:.88rem;color:var(--ink);cursor:auto}
+.scorebox>summary{list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.88rem;line-height:1.4;padding:10px;color:var(--teal)}
+.scorebox summary::-webkit-details-marker{display:none}
+.scorebox summary small{font-size:.78rem;font-weight:500}
+.scorebox summary svg{margin-inline-start:auto;width:16px;height:16px}
+.scorebox[open] summary svg{transform:rotate(180deg)}
+.explain{padding:0 11px 10px}
+.decision{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--teal) 18%,transparent)}
+.decision span{margin-inline-start:auto;font-size:.8rem;font-weight:670;color:var(--warn)}
+.decision .no{color:var(--rose)}
+.decision .yes{color:var(--good)}
+.decision small{width:100%;display:block;color:var(--ink)}
+.explain>small{display:block;margin-block:6px}
+.explain .wrap{gap:3px}
+.explain .linkbtn{font-size:.82rem}
+td .scorebox{min-width:151px;margin:0}
+#other .push-card{margin-bottom:15px}
+.visitPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.visitPair label,.visitPair input{min-width:0;width:100%}
+#calendarLink:empty{display:none}
+.verified>label,.verified>.visitPair{margin:10px 0}
+@media(min-width:801px){
+ #nav button{padding-inline:clamp(8px,1vw,15px)}
+ #browse:is(.map,.list) .filters{grid-template-columns:300px 1fr}
+ #browse:is(.map,.list) .intro{align-items:flex-start;background-size:150px,cover}
+ #browse:is(.map,.list) .intro>div{max-width:none}
+ #browse:is(.map,.list) .intro h1{font-size:1.34rem}
+}
+@media(min-width:801px) and (max-width:1140px){
+ #nav button{flex-direction:column;font-size:.78rem;gap:4px;padding:7px 10px}
+ #nav{gap:2px}
+ #browse:is(.map,.list) .filters{grid-template-columns:1fr}
+ #browse:is(.map,.list) .intro{background-size:185px,cover}
+}
+@media(max-width:800px){
+ #nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:5px}
+ #nav button{font-size:clamp(.67rem,3vw,.78rem);font-weight:630;min-width:0}
+ #browse .intro{min-height:126px;background-size:min(45%,192px) auto,cover;padding-block:12px}
+ #browse .intro h1{font-size:clamp(1.16rem,5.35vw,1.5rem);line-height:1.22}
+ #myProfile{padding:8px 14px;font-size:.88rem}
+ #browse .filterbody{padding-top:13px}
+ .card{padding:12px 14px 8px}
+ .cardtop .name{font-size:1.12rem}
+ .card footer .linkbtn,.card footer .ib{min-height:38px}
+ .card footer .call{min-height:36px}
+ .scorebox>summary{gap:5px;padding-inline:8px}
+ .scorebox summary small{font-size:.74rem}
+ .intro span{letter-spacing:.1px}
+ .resulthead>div:first-child{min-width:0}
+ #sort{display:block;max-width:44vw;overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+ #browse .intro>div{max-width:64%}
+ #browse .intro{background-size:39% auto,cover}
+ #browse .intro h1{font-size:1.13rem}
+ .card{padding-inline:10px}
+ .card footer .linkbtn{font-size:.76rem;padding-inline:2px}
+ .cardtop .name{font-size:1.02rem}
+ .scorebox summary small{order:3;flex-basis:100%}
+}

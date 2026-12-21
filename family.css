@@ -1,0 +1,46 @@
+
+/* Family board — uses the palettes and controls of the main app. */
+.fam{min-width:0;overflow-wrap:anywhere}
+.fam-box,.fam-inline{padding:clamp(15px,2vw,23px);background:var(--surface);border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow)}
+.fam-inline{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-block:15px}
+.fam-hero,.fam-inline{background:linear-gradient(125deg,var(--surface),var(--hero))}
+.fam-hero:has(.fam-mark){max-width:600px;width:100%;margin-inline:auto;padding:clamp(17px,4vw,36px);gap:13px}
+.fam-hero:has(.fam-mark) h2{font-size:1.45rem}
+.fam-mark{background:#08695f;color:#fff;width:52px;height:52px;display:grid;place-items:center;border-radius:19px 19px 5px}
+.fam-mark svg.i{width:27px;height:27px}
+.fam-box small{font-size:.9rem}
+.fam-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+.fam-row>*{min-width:0}
+.fam-between{justify-content:space-between}
+.fam-row label{font-weight:600;flex:1 1 145px}
+.fam-warning{background:var(--cream);border-radius:12px;color:var(--warn);font-size:.94rem;padding:12px 15px}
+.fam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:15px;align-items:start}
+.fam-name{font-weight:750;color:var(--teal);text-align:start;line-height:1.25;margin-block-end:5px}
+.fam-name:hover,.fam-remove:hover{text-decoration:underline}
+.fam-remove{font-size:.9rem;color:var(--muted);margin-inline-start:auto;min-height:38px}
+.fam-score{display:flex;gap:6px;direction:ltr}
+.fam-value{font-variant-numeric:tabular-nums;color:var(--teal);font-size:1rem;min-width:39px;min-height:42px;background:var(--wash);border:1px solid var(--line);border-radius:12px}
+.fam-value:hover{border-color:var(--teal)}
+.fam-value[aria-pressed=true]{color:#fff;background:#08695f;border-color:#08695f}
+.fam-chip,.fam-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;background:var(--wash);font-size:.91rem}
+.fam-tag,.fam-visit{background:var(--pale);color:var(--teal)}
+.fam-tag svg.i{width:16px;height:16px;fill:currentColor}
+.fam-visit{padding:11px 13px;gap:6px;border-radius:13px}
+.fam-editor{border-block:1px solid var(--line);padding-block:13px;gap:10px}
+.fam-editor textarea{resize:vertical}
+.fam-editor .fam-row button,.fam-card .soft{font-size:.91rem;padding-inline:12px}
+.fam-log{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.fam-log li{padding:10px 12px;background:var(--wash);border-radius:12px}
+.fam-log p{white-space:pre-wrap;margin-top:4px;font-size:.94rem}
+.fam input[data-fam-link]{font-family:monospace;user-select:all}
+@media(max-width:540px){
+ .fam .primary,.fam .soft,.fam .danger{padding-inline:12px;font-size:.91rem}
+ .fam-row{gap:7px}
+ .fam-card{gap:11px}
+ .fam-card .soft{flex:1 1 120px}
+ .fam-score{flex:auto}
+ .fam-score button{flex:1;min-width:32px}
+}
+@media print{
+ .fam [data-fam-link],.fam section:has([data-fam-link]),.fam button:not(.fam-name){display:none}
+}

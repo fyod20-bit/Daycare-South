@@ -1,0 +1,70 @@
+dialog.profileModal{width:min(560px,96vw)}
+.profileModal #modalBody{padding:0;scroll-padding:12px 0 110px}
+.profileModal .mpBody{display:grid;gap:12px;padding:16px 20px;background:var(--bg)}
+.profileModal .mpIntro{background:var(--hero);padding:15px 17px;border-radius:16px;line-height:1.45}
+.profileModal .mpIntro b{color:var(--teal);font-size:1.08rem}
+.profileModal .mpIntro p{font-size:.9rem;margin-top:3px}
+.profileModal .mpBody>section,.profileModal .mpBody>details{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:15px;min-width:0}
+.profileModal h3{margin:0 0 10px;display:flex;align-items:center;gap:8px;line-height:1.2;font-size:1.06rem}
+.profileModal h3 .i{background:var(--pale);width:30px;height:30px;border-radius:10px;padding:6px;color:var(--teal)}
+.profileModal small{display:block;font-size:.83rem;font-weight:425;line-height:1.4}
+.profileModal label{display:block;font-size:.92rem;font-weight:640;margin:12px 0 0;min-width:0}
+.profileModal input:not([type=checkbox]),.profileModal select{display:block;width:100%;min-width:0;min-height:44px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;color:var(--ink);font-size:1rem;padding:7px 9px;line-height:1.3;font-weight:480}
+.profileModal label input:not([type=checkbox]),.profileModal label select{margin-top:5px}
+.profileModal .mpPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profileModal .mpPair label{margin:0}
+.profileModal .mpEntry span{font-weight:400;color:var(--muted);font-size:.82rem}
+.profileModal .mpAges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--wash);padding:4px;border-radius:12px}
+.profileModal .mpAges button{min-height:40px;line-height:1.28;border-radius:9px;font-size:.9rem;color:var(--muted)}
+.profileModal .mpAges [aria-pressed=true]{color:white;background:#08695f}
+.profileModal #mpBirthHelp{background:none;padding:0;margin-top:5px}
+.profileModal #mpBirthHelp summary{font-size:.89rem;padding:8px 0 3px}
+.profileModal #mpBirthHelp small,.profileModal #mp-entry-note{margin-top:6px}
+.profileModal #mp-suggestion:not(:empty){background:var(--cream);color:var(--warn);padding:10px 12px;font-size:.85rem;border-radius:10px;margin-top:8px}
+.profileModal label.mpTick{display:flex;gap:10px;align-items:flex-start;padding-block:5px;margin-top:10px;font-weight:560;cursor:pointer}
+.profileModal .mpTick input{margin:1px 0 0;flex-shrink:0;width:20px;height:20px;accent-color:var(--teal)}
+.profileModal .mpTick small{margin-top:4px}
+.profileModal .mpTick+.mpTick{border-top:1px solid var(--line);padding-top:12px}
+.profileModal .mpLabel{display:flex;align-items:center;justify-content:space-between;margin:10px 0 5px;gap:4px;flex-wrap:wrap}
+.profileModal .mpLabel label{margin:0}
+.profileModal .mpLabel button{font-size:.82rem;color:var(--teal);display:inline-flex;gap:3px;min-height:32px;align-items:center}
+.profileModal .mpLabel .i{width:15px;height:15px}
+.profileModal .mpAddress{display:grid;gap:7px;grid-template-columns:minmax(0,1fr) minmax(110px,27%)}
+.profileModal .mpAddress .mpRadius{font-size:.89rem;padding-inline:6px}
+.profileModal .mpRadius:disabled{background:var(--wash);color:var(--muted)}
+.profileModal .mpBox{position:relative;min-width:0}
+.profileModal .mpBox input[type=text]{padding-inline-end:29px}
+.profileModal .mpBox input::placeholder{font-size:.88rem}
+.profileModal .mpRemove{position:absolute;inset-block:0;inset-inline-end:0;width:33px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.profileModal .mpRemove .i{width:17px}
+.profileModal .mpSet .mpBox input{border-color:var(--teal)}
+.profileModal .mpHint:not(:empty){margin:5px 0;color:var(--muted)}
+.profileModal .mpSet .mpHint{color:var(--teal)}
+.profileModal .mpSuggestions{max-height:min(34dvh,205px);overflow:auto;border-radius:12px;border:1px solid var(--line);margin-top:6px}
+.profileModal .mpSuggestions button{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:6px;min-height:43px;padding:9px 12px;width:100%;font-size:.91rem}
+.profileModal .mpSuggestions button+button{border-top:1px solid var(--line)}
+.profileModal .mpSuggestions small{flex-shrink:0;color:var(--teal)}
+.profileModal .mpSuggestions button:is(:hover,[aria-selected=true]){background:var(--pale)}
+.profileModal .mpBody>details summary{font-size:.93rem}
+.profileModal .mpBody>details p{font-size:.9rem;margin-top:8px;color:var(--muted)}
+.profileModal .mpDelete summary,.profileModal #mp-error{color:var(--rose)}
+.profileModal .mpDelete button{margin-top:9px}
+.profileModal .mpBottom{position:sticky;bottom:0;background:var(--surface);padding:12px 19px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}
+.profileModal .mpBottom>div{display:flex;gap:12px;align-items:center}
+.profileModal .mpBottom button{min-height:46px}
+.profileModal .mpBottom .primary{flex:1}
+.profileModal #mp-reset{padding:5px 13px;color:var(--muted)}
+.profileModal #mp-error{font-weight:550;font-size:.88rem;margin-bottom:8px}
+@media(max-width:600px){
+  dialog.profileModal{width:100%}
+  .profileModal .mpBody{padding:12px;gap:10px}
+  .profileModal .mpBody>section{padding:13px}
+  .profileModal .mpBottom{padding-inline:15px}
+}
+@media(max-width:375px){
+  .profileModal .mpAddress{grid-template-columns:minmax(0,1fr)}
+  .profileModal .mpAges button{font-size:.79rem}
+  .profileModal .mpBottom{padding-inline:11px}
+  .profileModal .mpBottom .primary{font-size:.88rem;padding-inline:9px}
+  .profileModal #mp-reset{padding-inline:7px}
+}

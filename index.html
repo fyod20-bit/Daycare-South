@@ -5,11 +5,12 @@
 <meta name="theme-color" content="#08665f">
 <meta name="referrer" content="no-referrer">
 <title>מעון קרוב | אשקלון, שדרות והסביבה · תשפ״ז</title>
-<meta name="description" content="מפת מעונות יום בדרום לתשפ״ז. חיפוש לפי כתובת, גיל וזמינות, שמירת מועדפים והשוואת מעונות.">
+<meta name="description" content="מפת מעונות יום בדרום לתשפ״ז. חיפוש לפי כתובת, גיל וזמינות, התאמה אישית, לוח משפחתי, מעקב והתראות.">
 <meta property="og:title" content="מעון קרוב | אשקלון, שדרות והסביבה"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="Heebo.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mapview.css">
+<link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="trends.css"><link rel="stylesheet" href="push.css"><link rel="stylesheet" href="v3.css">
 </head>
 <body>
 <header class="mast">
@@ -25,7 +26,7 @@
 <main>
  <section id="browse" class="split">
   <section class="filters">
-   <div class="intro"><div><span>שנת תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span><h1>איזה מעון קרוב אליכם?</h1></div></div>
+   <div class="intro"><div><span>שנת תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span><h1>איזה מעון מתאים לכם?</h1><button class="primary" id="myProfile" data-a="profile"><i data-i="settings"></i>התאמה אישית</button><small id="profileHint" hidden></small></div></div>
    <div class="filterbody">
     <form id="address">
      <div class="inputbar">
@@ -69,5 +70,5 @@
 <noscript>להצגת המעונות יש להפעיל JavaScript בדפדפן.</noscript>
 <script src="leaflet.js"></script><script src="icons.js"></script><script src="feed.js"></script>
 <script src="age.js"></script><script src="changes.js"></script><script src="map.js"></script><script src="mapview.js"></script>
-<script src="address.js"></script><script src="app.js"></script>
+<script src="address.js"></script><script src="match.js"></script><script src="profile.js"></script><script src="trends.js"></script><script src="family.js"></script><script src="push.js"></script><script src="app.js"></script>
 </body></html>
