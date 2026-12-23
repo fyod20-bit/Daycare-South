@@ -1,0 +1,7 @@
+.southImport p {margin:0}
+.southImport .soft,.southImport button {display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;text-align:center}
+.southImport small {font-size:.92rem;line-height:1.6}
+#southPreview {background:#7152de0e;border-radius:18px;padding:14px;border:1px solid #7152de30}
+#southPreview ul {margin:0;padding-inline-start:1.2em}
+#southPreview li+li {margin-top:5px}
+#southPreview button {margin-top:12px}

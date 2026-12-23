@@ -2,7 +2,7 @@
 
 // Cloudflare Pages (Git integration): main, no preset, repo root,
 // build command "node v4/scripts/pages.cjs", output directory "pages-dist".
-// The two GitHub Pages editions continue to use their original paths.
+// The legacy GitHub Pages entry point handles local data transfer separately.
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
@@ -16,11 +16,13 @@ const shared = [
  'OFL.txt','Rubik-OFL.txt','leaflet-LICENSE.txt',
  'style.css','garden.css','v3.css','profile.css','leaflet.css',
  'leaflet.js','icons.js','address.js','age.js',
- 'facts.json','fixes.json','notes.json'
+ 'facts.json','fixes.json','notes.json',
+ 'profile.js','match.js','family.js','family.css'
 ]
 const own = ['registry.json','branches.json','national-address.js','addr-00.bin','addr-01.bin','addr-02.bin','addr-03.bin','addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
 own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
 own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.webmanifest')
+own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
@@ -53,6 +55,7 @@ const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json'))
 const archive = JSON.parse(entries.get('timeline.json'))
 require('./refresh.cjs').checkPair(rows,archive)
 require('./directory.cjs').addDirectory(entries,rows,archive)
+require('./offline.cjs').setOffline(entries)
 entries.set('_headers',entries.get('_headers')+'\n/alerts-sw.js\n  Cache-Control: no-cache, must-revalidate\n  X-Robots-Tag: noindex\n')
 // Do not surface raw public data downloads as standalone search results.
 entries.set('_headers',entries.get('_headers')+'\n'+[...entries.keys()].filter(k=>/\.(json|bin|txt)$/.test(k)&&k!=='robots.txt').map(k=>'/'+k+'\n  X-Robots-Tag: noindex\n').join(''))

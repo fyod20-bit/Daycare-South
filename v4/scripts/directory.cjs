@@ -32,7 +32,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const css = '/directory.css?v=4.6.0'
+const css = '/directory.css?v=4.7.0'
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
 const icons = {
   bell:'M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8M10 20a2.3 2.3 0 0 0 4 0',
@@ -51,7 +51,7 @@ const nav = (dir,active) => Object.entries(routes).map(([key,label])=>
 const search = href('/',icon('map')+'לחיפוש במפה','primary')
 const footer = `<footer><div class="wrap">
 <nav aria-label="מידע ועזרה">${link('/info#contact','יצירת קשר ותיקונים')}${link('/info#privacy','פרטיות')}${link('/info#accessibility','נגישות')}${link('/info#terms','תנאי שימוש')}${link('/info#sources','מקורות ורישיונות')}</nav>
-<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.6.0</p>
+<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.7.0</p>
 <p>נתונים מ<a href="https://daycareclasssearch.labor.gov.il/" rel="noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" rel="noreferrer">הסדנא לידע ציבורי</a>
 ברישיון <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a> · <a href="/snapshot.json" download>הורדת המאגר</a></p></div></footer>`
 const website = {'@type':'WebSite','@id':site+'/#website',name:brand,url:site+'/',inLanguage:'he-IL'}
@@ -95,14 +95,14 @@ function page({url,title,description,trail,body,entity,collection=false,error=fa
   return `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="maon-build" content="4.6.0">
+<meta name="maon-build" content="4.7.0">
 <meta name="theme-color" content="#fff4d1">
 ${head}
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/trend-view.css?v=4.6.0">
-<script src="/directory.js?v=4.6.0" defer></script></head>
+<link rel="stylesheet" href="/trend-view.css?v=4.7.0">
+<script src="/directory.js?v=4.7.0" defer></script></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast">${href('/',logo,'brand')}<nav aria-label="ניווט ראשי">${nav(dir,trail.length===1)}</nav>${search}</div></header>
 <main class="wrap" id="main" tabindex="-1">

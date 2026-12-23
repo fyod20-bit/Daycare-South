@@ -2,32 +2,35 @@
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8">
 <link rel="canonical" href="https://maon-karov.pages.dev/">
-<meta name="maon-build" content="4.6.0">
+<meta name="maon-build" content="4.7.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>מעון קרוב | כל הארץ · V4.6 · תשפ״ז</title>
+<title>מעון קרוב | כל הארץ · V4.7 · תשפ״ז</title>
 <meta name="description" content="מעונות יום עם סמל בכל הארץ לשנת תשפ״ז, 2026–2027. בוחרים יישוב, בודקים מקום פנוי לפי גיל, משווים ומשתפים.">
-<meta property="og:title" content="מעון קרוב | כל הארץ · V4.6"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
+<meta property="og:title" content="מעון קרוב | כל הארץ · V4.7"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../icon.svg?ui=4.6.0" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.6.0">
+<link rel="icon" href="../icon.svg?ui=4.7.0" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.7.0">
 <link rel="preload" href="../rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../Heebo.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../leaflet.css?ui=4.6.0"><link rel="stylesheet" href="../style.css?ui=4.6.0"><link rel="stylesheet" href="mapview.css?ui=4.6.0">
-<link rel="stylesheet" href="../profile.css?ui=4.6.0"><link rel="stylesheet" href="../v3.css?ui=4.6.0"><link rel="stylesheet" href="../garden.css?ui=4.6.0">
-<link rel="stylesheet" href="v4.css?ui=4.6.0">
-<link rel="stylesheet" href="trend-view.css?ui=4.6.0">
-<link rel="stylesheet" href="alerts-ui.css?ui=4.6.0">
+<link rel="stylesheet" href="../leaflet.css?ui=4.7.0"><link rel="stylesheet" href="../style.css?ui=4.7.0"><link rel="stylesheet" href="mapview.css?ui=4.7.0">
+<link rel="stylesheet" href="../profile.css?ui=4.7.0"><link rel="stylesheet" href="../v3.css?ui=4.7.0"><link rel="stylesheet" href="../garden.css?ui=4.7.0">
+<link rel="stylesheet" href="v4.css?ui=4.7.0">
+<link rel="stylesheet" href="trend-view.css?ui=4.7.0">
+<link rel="stylesheet" href="alerts-ui.css?ui=4.7.0">
+<link rel="stylesheet" href="../family.css?ui=4.7.0">
+<link rel="stylesheet" href="transfer.css?ui=4.7.0">
+<link rel="stylesheet" href="unified.css?ui=4.7.0">
 <noscript><style>
-.mast,.jumpTo,#myProfile,.searchTools,#originPrivacy,#browse .resulthead,#browse.split #panel,#rows{display:none}
+.mast,.jumpTo,#myProfile,#personalize,.searchTools,#originPrivacy,#browse .resulthead,#browse.split #panel,#rows{display:none}
 .guideBar{margin:1.5rem 0 1rem}.directoryLinks{background:var(--surface);border-radius:16px;padding:8px}
 </style></noscript>
 </head>
 <body>
 <button type="button" class="jumpTo" data-a="skip-main">דילוג לתוכן הראשי</button>
 <header class="mast">
- <button class="brand" data-a="home"><img src="../icon.svg?ui=4.6.0" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.6</small></span></button>
+ <button class="brand" data-a="home"><img src="../icon.svg?ui=4.7.0" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.7</small></span></button>
  <nav id="nav" aria-label="ניווט ראשי"></nav>
  <div class="actions">
   <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
@@ -58,7 +61,7 @@
        <button id="myProfile" data-a="goto" data-v="towns"><i data-i="pin"></i>בחירת יישוב<i data-i="left"></i></button>
        <small id="profileHint" hidden></small>
       </div>
-      <img src="../lookout.webp?ui=4.6.0" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+      <img src="../lookout.webp?ui=4.7.0" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
      </div>
    </div>
    <div class="filterbody">
@@ -79,6 +82,7 @@
       <button data-a="filter" class="linkbtn" id="filterBtn"><i data-i="settings"></i>סינון</button>
      </div>
     </div>
+    <button id="personalize" data-a="profile" aria-haspopup="dialog"><i data-i="spark"></i><span>התאמה אישית</span></button>
     <div id="hint" role="status" hidden></div>
     <div id="chips"></div>
     <div class="guideBar">
@@ -113,25 +117,32 @@
 <div id="toast" hidden role="status"></div>
 <input type="file" id="csv" accept=".csv,text/csv" hidden>
 <template id="aboutText">
-<p>המפה הארצית כוללת את המעונות עם סמל שמופיעים בקובץ תשפ״ז. מאגר זה אינו כולל את כל המשפחתונים והגנים הפרטיים. המידע הנוסף והביקורות נאספו ממקורות פומביים ברחבי הארץ. הכיסוי משתנה ממעון למעון.</p>
+<p>המפה הארצית כוללת את המעונות עם סמל שמופיעים בקובץ תשפ״ז. ברשימה נכללות גם מסגרות מהדרום שאין להן דיווח רשמי עדכני. הן מסומנות כמידע משלים. מאגר זה אינו כולל את כל המשפחתונים והגנים הפרטיים. המידע הנוסף והביקורות נאספו ממקורות פומביים ברחבי הארץ. הכיסוי משתנה ממעון למעון.</p>
 <p><strong>זמינות לתשפ״ז · <span id="vdate"></span></strong><br>נתוני <a href="https://daycareclasssearch.labor.gov.il/" target="_blank" rel="noopener noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" target="_blank" rel="noopener noreferrer">הסדנא לידע ציבורי</a>. האתר בודק מדי יום אם יש דיווח חדש. ההיסטוריה מציגה תאריכים של דיווחים בפועל. כברירת מחדל המכשיר בודק גם הוא את הפרסום האחרון בפתיחה הראשונה בכל יום לפי שעון ישראל. אפשר לרענן גם ידנית. ייתכן עיכוב בפרסום. יש לאמת את הזמינות ישירות עם המעון.</p>
 <p>המספר בכרטיס מציין מקומות פנויים בקבוצת הגיל שנבחרה. מקף מציין שאין דיווח על כיתה בקבוצה. רק מעונות עם מקום מדווח יופיעו בסינון ״רק פנויים״.</p>
 <p><strong>מיקום ומרחק</strong><br>המרחקים בקו אווירי. הנקודה יכולה לייצג את הכתובת המדווחת, מיקום משוער או את מרכז היישוב, כפי שמסומן בכרטיס. מעון ללא נקודה מופיע ברשימה ואינו נכלל בסינון לפי מרחק או אזור מפה. אפשר למיין מכל מקום בארץ בעזרת ״לידי״ או בבחירת נקודה במפה. אפשר להקליד רחוב, מספר בית ויישוב. יש נתונים על רחובות ב־465 יישובים. הכיסוי חלקי, ובכתובת חסרה אפשר לבחור נקודה במפה.</p>
 <p>נתוני מעונות מעובדים לפי <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>. <a href="snapshot.json" download>הורדת מאגר המעונות</a>. מפה וכתובות © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך ״מידע לעם״ ברישיון CC BY. מרכזי יישובים לפי הלמ״ס ו־Wikidata. <a href="info.html#sources">כל המקורות והרישיונות</a>.</p>
 <p>התראות על מקומות שמתפנים מופעלות לפי בחירתכם במסך העדכונים או בכרטיס המעון. בהפעלה נשלחים לשירות כתובת ההתראות במכשיר, סמלי המעונות וקבוצות הגיל שבחרתם. המועדפים, המעקב האישי וההשוואה נשמרים בדפדפן. השלמת כתובת וחישוב מרחק מתבצעים במכשיר. שכבת הרחובות החיצונית נטענת לבחירתכם. <a href="info.html#privacy">איך נשמרים הנתונים?</a></p>
 </template>
-<script defer src="../leaflet.js?ui=4.6.0"></script>
-<script defer src="../icons.js?ui=4.6.0"></script>
-<script defer src="../address.js?ui=4.6.0"></script>
-<script defer src="national-address.js?ui=4.6.0"></script>
-<script defer src="../age.js?ui=4.6.0"></script>
-<script defer src="feed.js?ui=4.6.0"></script>
-<script defer src="changes.js?ui=4.6.0"></script>
-<script defer src="map.js?ui=4.6.0"></script>
-<script defer src="mapview.js?ui=4.6.0"></script>
-<script defer src="timeline.js?ui=4.6.0"></script>
-<script defer src="trend-view.js?ui=4.6.0"></script>
-<script defer src="alerts.js?ui=4.6.0"></script>
-<script defer src="alerts-ui.js?ui=4.6.0"></script>
-<script defer src="app.js?ui=4.6.0"></script>
+<script defer src="../leaflet.js?ui=4.7.0"></script>
+<script defer src="../icons.js?ui=4.7.0"></script>
+<script defer src="../address.js?ui=4.7.0"></script>
+<script defer src="national-address.js?ui=4.7.0"></script>
+<script defer src="../age.js?ui=4.7.0"></script>
+<script defer src="feed.js?ui=4.7.0"></script>
+<script defer src="changes.js?ui=4.7.0"></script>
+<script defer src="map.js?ui=4.7.0"></script>
+<script defer src="mapview.js?ui=4.7.0"></script>
+<script defer src="timeline.js?ui=4.7.0"></script>
+<script defer src="trend-view.js?ui=4.7.0"></script>
+<script defer src="alerts.js?ui=4.7.0"></script>
+<script defer src="watch-saved.js?ui=4.7.0"></script>
+<script defer src="alerts-ui.js?ui=4.7.0"></script>
+<script defer src="../match.js?ui=4.7.0"></script>
+<script defer src="../profile.js?ui=4.7.0"></script>
+<script defer src="unified-match.js?ui=4.7.0"></script>
+<script defer src="../family.js?ui=4.7.0"></script>
+<script defer src="transfer.js?ui=4.7.0"></script>
+<script defer src="offline.js?ui=4.7.0"></script>
+<script defer src="app.js?ui=4.7.0"></script>
 </body></html>

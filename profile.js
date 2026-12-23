@@ -29,7 +29,7 @@
     </div>`
   }
 
-  function show({profile,geo,age,origin,originLabel,originHint,dialog,close,save,notice}) {
+  function show({profile,geo,age,origin,originLabel,originHint,dialog,close,save,notice,lookup}) {
     const p = profile || {}
     const html = `<form id="mpForm" autocomplete="off" novalidate dir="rtl">
       <div class="mpBody">
@@ -153,7 +153,10 @@
       }
       function suggest(){
         if(!field.value.trim()||selection){dismiss();return}
-        choices=suggestions(field.value,geo,'').filter(x=>validPoint(x.p))
+        const refresh=()=>{
+          if(field.isConnected&&field===document.activeElement&&!selection&&cursor<0)suggest()
+        }
+        choices=(lookup?lookup(field.value,refresh):suggestions(field.value,geo,'')).filter(x=>validPoint(x.p))
         list.replaceChildren()
         cursor=-1
         field.removeAttribute('aria-activedescendant')
@@ -238,7 +241,7 @@
     get('reset').onclick=()=>{
       form.reset()
       selectAge(-1)
-      for(const k of ['availability','persistLocation','reviews','shelter'])get(k).checked=false
+      for(const k of ['availability','persistLocation','reviews','shelter','recentOpen'])get(k).checked=false
       for(const k of ['entry','birth','start','end'])get(k).value=''
       get('orientation').value='any'
       get('suggestion').textContent=''

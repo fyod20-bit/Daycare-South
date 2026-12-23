@@ -198,3 +198,20 @@ body.dark #panel .mk-road{stroke:#5a5166}
  .weekFilters .check{padding:0;min-height:36px}
  .weekDates{font-size:.8rem}
 }
+
+/* Saved search preferences use the same styles as the profile editor. */
+#personalize{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 14px;border-radius:16px;min-height:40px;background:var(--pale);color:var(--teal);font-weight:640;font-size:.94rem;margin-top:10px}
+#personalize:hover,#personalize:focus-visible{box-shadow:0 0 0 2px var(--teal) inset}
+#personalize .i{width:19px;height:19px}
+#personalize.hasMatch{color:#fff;background:var(--violet)}
+#personalize.hasMatch .i{color:#ffdd78}
+#personalize+#hint:not([hidden]){margin-top:6px}
+#rows .scorebox .decision small,#modalBody .scorebox .decision small,.matrix .scorebox small{overflow-wrap:anywhere}
+#mpForm .mpSuggestions button{gap:5px;overflow-wrap:anywhere}
+#mpForm .mpSuggestions button span{min-width:0}
+#mpForm .mpAges [aria-pressed='true']{background:var(--violet)}
+#mpForm .mpBottom .primary{line-height:1.25}
+@media(max-width:800px){
+ #personalize{display:flex;width:100%;font-size:.92rem;margin-top:8px}
+ #mpForm .mpBody small,#mpForm .mpHint,#mpForm .mpLabel button{font-size:.88rem}
+}

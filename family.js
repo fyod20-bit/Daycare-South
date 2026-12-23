@@ -295,6 +295,7 @@
   const group=(list,title)=>list.length?`<optgroup label="${title}">${list.map(d=>`<option value="${h(keyOf(d))}" ${keyOf(d)===ui.selected?'selected':''}>${h([d.city,d.name,d.addr].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`:''
   const star=d=>config.local(keyOf(d))?.star
   return `<section class="fam-box fam-picker stack">
+   ${remaining.length>150?'<label>חיפוש לפי מעון, רחוב, יישוב או סמל<input type="search" data-fam-field="search" autocomplete="off" placeholder="הקלידו כדי לצמצם את הרשימה"></label>':''}
    <label>בחירת מעון לשיתוף<select data-fam-field="selected"><option value="">בחרו מעון</option>${group(remaining.filter(star),'המועדפים שלי')}${group(remaining.filter(d=>!star(d)),'שאר המעונות')}</select></label>
    <div class="fam-row">${btn('add','הוספה ללוח','plus','primary')}${b.picks.length?btn('adding','סגירה','','linkbtn'):''}</div>
    <small>${privacy}</small>
@@ -442,6 +443,23 @@
  function input(e){
   const {famField:field}=e.target.dataset||{}
   if(!field)return
+  if(field==='search'){
+   const sel=$('[data-fam-field=selected]')
+   if(!sel)return
+   const query=e.target.value.trim().toLowerCase().split(/\s+/)
+   const opts=Array.from(sel.options).slice(1)
+   let first=null
+   for(const opt of opts){
+    const text=(opt.text+' '+opt.value).toLowerCase()
+    opt.hidden=!query.every(t=>text.includes(t))
+    opt.disabled=opt.hidden
+    if(!opt.hidden&&!first)first=opt
+   }
+   for(const g of sel.querySelectorAll('optgroup'))g.hidden=!g.querySelector('option:not([hidden])')
+   ui.selected=sel.value=query[0]&&first?first.value:''
+   sel.options[0].text=first?'בחרו מעון':'אין התאמות'
+   return
+  }
   const id=e.target.closest('[data-fam-pick]')?.dataset.famPick
   if(!id&&['name','selected'].includes(field))ui[field]=e.target.value
   if(id&&['text','date','time'].includes(field))draftFor(id)[field]=e.target.value

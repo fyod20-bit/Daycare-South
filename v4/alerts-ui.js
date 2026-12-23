@@ -56,6 +56,7 @@ window.AlertControls=(()=>{
     <div class="watchIntro"><div class="watchHeading"><h2 id="watchTitle">${icon('bell')}התראות כשמתפנה מקום</h2><span class="watchStatus${on?' isWatching':''}">${h(status)}</span></div>
     <p>${explanation}</p></div><div class="watchActions">${choose}${test}</div>
    </div>
+   ${eligible(s)?window.SavedAlerts?.display()||'':''}
    ${help?`<p class="watchNotice" role="status">${h(help)}</p>`:''}
    ${ids.length?`<ul class="watchList">${ids.map(id=>row(id,s)).join('')}</ul>`:''}
    ${cancel?`<div class="watchFoot">${cancel}</div>`:''}
@@ -103,7 +104,7 @@ window.AlertControls=(()=>{
     <div class="watchName">${name(d)}</div>
     <fieldset><legend>למי לחפש מקום? אפשר לבחור כמה קבוצות</legend>${choices}</fieldset>
     <p class="watchHint">דיווח מ־<bdi>${h(d.date)}</bdi>. ${explanation}</p>
-    <small>בהפעלה יישלחו לשירות ההתראות כתובת ההתראות של המכשיר, סמלי המעונות וקבוצות הגיל שסימנתם. המינוי נשמר עד 180 יום מהסנכרון האחרון. המועדפים וההערות נשארים במכשיר. ${link('info.html#alerts','פרטיות')}</small>
+    <small>בהפעלה יישלחו לשירות ההתראות כתובת ההתראות של המכשיר, סמלי המעונות וקבוצות הגיל שסימנתם. המינוי נשמר עד 180 יום מהסנכרון האחרון. ההערות האישיות אינן נשלחות. ${link('info.html#alerts','פרטיות')}</small>
     <p class="watchNotice" id="watchMessage" role="status"></p>
     ${call('save','','primary',id,true)}
     <div class="watchActions">${call('back',fromCard?'חזרה למעון':'חזרה','linkbtn weak')}
@@ -143,6 +144,7 @@ window.AlertControls=(()=>{
     <div class="actionline">${call('confirm','ביטול התראות','danger',id)}${button('close','חזרה','soft')}</div></div>`)
  }
  function redraw(){
+  window.SavedAlerts?.settled()
   if(!ready)return
   const restore=rememberFocus()
   if(page==='updates'&&$('#watchPanel'))$('#watchPanel').outerHTML=panel()
@@ -157,6 +159,7 @@ window.AlertControls=(()=>{
   const updates=id?s.watches.filter(w=>w.id!==id).concat(indices.map(i=>({id,age:i}))):[]
   // Call from the original click, before awaiting any network or browser work.
   const ok=await (updates.length?api.save(updates):api.clear())
+  if(ok){window.SavedAlerts?.manual(id);redraw()}
   if(dialogAtStart===mb.firstElementChild&&modal.open){
    if(currentModal==='watchEdit'&&ok)returnToCard(dialogAtStart)
    else if(currentModal==='watchEdit'){

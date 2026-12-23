@@ -17,6 +17,7 @@
   "shortcuts": [
     {"name":"התראות","url":"./#alerts"},
     {"name":"שמורים","url":"./#saved"},
+    {"name":"משפחה","url":"./#family"},
     {"name":"עדכונים","url":"./#updates"}
   ]
 }

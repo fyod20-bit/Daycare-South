@@ -1,0 +1,24 @@
+/* The directory and family workspace share one persistent navigation bar. */
+@media(max-width:800px){
+ #nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-left));gap:1px}
+ #nav button,#nav button[aria-current]{font-size:clamp(.68rem,3.05vw,.78rem);letter-spacing:-.01em}
+ #nav button span{max-width:100%}
+}
+@media(min-width:801px) and (max-width:1210px){
+ #nav{gap:1px}
+ #nav button{font-size:.8rem;gap:3px;padding:7px 9px;flex-direction:column}
+}
+@media(min-width:801px) and (max-width:975px){
+ #nav button{font-size:.76rem;padding:6px}
+ .actions #refresh{font-size:0;gap:0;padding:12px}
+}
+.fam-picker input[type=search]{border-radius:14px;padding:11px 15px;width:100%;color:var(--ink);border:1px solid var(--line);background:var(--surface);font:inherit}
+.fam select{min-width:0;width:100%;text-overflow:ellipsis}
+#offlineStatus{color:var(--muted);font-size:.88rem;margin:0}
+#offlineStatus:empty{display:none}
+.watchBulk{border-top:1px solid var(--line);padding:14px 0 0;margin-top:12px;display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.watchBulk small{color:var(--muted);flex:1 1 15rem}
+.bulkSet{max-height:min(35vh,280px);overflow:auto;overscroll-behavior:contain;padding-inline:6px}
+.bulkSet label{margin:8px 0;align-items:flex-start;gap:8px}
+.bulkSet input{flex:none}
+.bulkSet small{display:block;color:var(--muted)}
