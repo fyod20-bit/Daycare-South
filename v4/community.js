@@ -12,13 +12,15 @@ window.Community=(()=>{
   status:{closed:'המעון סגור',incorrect:'יש פרט שגוי'}
  }
  const label={shelter:'מרחב מוגן',friday:'פעילות בימי שישי',opens:'שעת פתיחה',closes:'שעת סגירה',price:'מחיר חודשי',status:'מצב המעון'}
- const eligible=d=>!!d&&!localFile&&!d.supplemental&&publicSnapshot.some(v=>key(v)===key(d)&&v.moe===d.moe)
  const clock=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)
  const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
  function dates(){
   const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jerusalem'})
   return {today,min:new Date(Date.parse(today)-30*86400000).toISOString().slice(0,10)}
  }
+ // Both the map and the standalone page use exactly the same validation,
+ // transport and rendering. Each view controls its own navigation and eligibility.
+ function create({$,h,key,ages,options,day,button,icon,link,addr,age,item,eligible,dialog,backFor,active,standalone=false}){
  const when=s=>`<time datetime="${h(s)}" dir="ltr">${h(day(s))}</time>`
  const rating=n=>Number.isInteger(n)&&n>=1&&n<=5
  const safeCorrection=s=>typeof s==='string'&&s.trim()&&s.length<=200&&!/[@<>]|https?:|www\.|[\p{L}\d-]+\.[\p{L}]{2,}|(?:\p{Nd}[\s().+\p{Pd}]*){7}|[\u202a-\u202e\u2066-\u2069]/iu.test(s)
@@ -61,20 +63,22 @@ window.Community=(()=>{
     <small>${r.count===1?'דירוג אחד':r.count+' דירוגים'}${validDate(r.observed)?' · אחרון ב־'+when(r.observed):''}</small>`:'<small>טרם דורג</small>'}</div>`
   }).join('')
   const number=Number.isInteger(data.total)&&data.total>=list.length?data.total:list.length
-  return `${latest.size?`<h4>העדכון האחרון לכל פרט בדיווחים האחרונים</h4>
+  const sub=standalone?'h3':'h4'
+  return `${latest.size?`<${sub}>העדכון האחרון לכל פרט בדיווחים האחרונים</${sub}>
    <ul class="communityFacts">${[...latest.values()].map(v=>`<li><span>${v.title} · <bdi>${h(v.value)}</bdi></span>${when(v.date)}</li>`).join('')}</ul>`:''}
-   <h4>דירוגי הורים · ממוצע מכל הדיווחים שאושרו</h4>
+   <${sub}>דירוגי הורים · ממוצע מכל הדיווחים שאושרו</${sub}>
    <div class="communityScores">${scores}</div>
    <details><summary>${number>list.length?`${list.length} דיווחים אחרונים מתוך ${number}`:number===1?'לדיווח המלא':`לכל ${number} הדיווחים`}</summary>
     <ol>${history}</ol></details>`
  }
  function panel(d){
   if(!eligible(d))return ''
-  return `<section class="communityPanel" aria-labelledby="communityHeading" data-center="${h(key(d))}">
-   <div class="communityHeader"><h3 id="communityHeading">${icon('family')}דיווחי הורים</h3>
+  const tag=standalone?'h2':'h3'
+  const body=`<div class="communityHeader"><${tag} id="communityHeading">${icon('family')}דיווחי הורים</${tag}>
     ${button('community-write',icon('plus')+'הוספת דיווח','primary',key(d))}</div>
    <p>מידע מהקהילה, בנפרד מנתוני משרד העבודה. מומלץ לאמת את הפרטים מול המעון. הדיווחים אינם מפעילים התראות.</p>
-   <div id="communityResults" role="status">טוענים דיווחים…</div></section>`
+   <div id="communityResults" role="status">טוענים דיווחים…</div>`
+  return standalone?body:`<section class="communityPanel" aria-labelledby="communityHeading" data-center="${h(key(d))}">${body}</section>`
  }
  async function request(url,payload){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000)
@@ -179,11 +183,7 @@ window.Community=(()=>{
  function compose(id){
   const d=item(id)
   if(!eligible(d))return
-  const section=tab==='evidence'?'evidence':'details'
-  const back=()=>{
-   openCenter(id,section)
-   mb.querySelector('[data-a="community-write"]')?.focus()
-  }
+  const back=backFor(id)
   dialog('community','הוספת דיווח הורים',editor(d))
   const form=$('#communityForm'),error=$('#communityError'),submit=form.querySelector('[type=submit]')
   let last='',nonce=''
@@ -228,22 +228,39 @@ window.Community=(()=>{
    const controls=Array.from(form.elements).filter(el=>!el.disabled)
    controls.forEach(el=>el.disabled=true)
    submit.textContent='שולחים לבדיקה…'
-   const active=()=>form.isConnected&&modal.open&&currentModal==='community'
    try{
     await request(endpoint,{center:id,...payload,nonce})
-    if(!active())return
+    if(!form.isConnected||!active())return
     dialog('community-sent','הדיווח נשלח לבדיקה',`<div class="communitySent">
      ${icon('check')}<strong>תודה שעזרתם להורים נוספים!</strong>
      <p>הדיווח על ${h(d.name)} ממתין לאישור. הוא יופיע בכרטיס המעון רק אחרי בדיקה ואינו משנה את הנתונים הרשמיים.</p>
      <button type="button" class="primary" data-community-back>חזרה למעון</button></div>`)
-    mb.querySelector('[data-community-back]').onclick=back
+    $('.communitySent [data-community-back]').onclick=back
    }catch(e){
-    if(!active())return
+    if(!form.isConnected||!active())return
     controls.forEach(el=>el.disabled=false)
     submit.textContent='שליחה לבדיקה'
     showError(explain(e,true))
    }
   }
  }
- return {panel,mount,compose,actions:{'community-write':compose,'community-retry':id=>{const d=item(id);if(d)mount(d)}}}
+ function retry(id){const d=item(id);if(d)mount(d)}
+ return {panel,mount,compose,retry}
+ }
+ // app.js loads after this module. Resolve map state only when a card opens.
+ const mapAction=action=>(...args)=>create({
+  $,h,key,ages,options,day,button,icon,link,addr,age,item,dialog,
+  eligible:d=>!!d&&!localFile&&!d.supplemental&&publicSnapshot.some(v=>key(v)===key(d)&&v.moe===d.moe),
+  active:()=>modal.open&&currentModal==='community',
+  backFor(id){
+   const section=tab==='evidence'?'evidence':'details'
+   return ()=>{
+    openCenter(id,section)
+    mb.querySelector('[data-a="community-write"]')?.focus()
+   }
+  }
+ })[action](...args)
+ const compose=mapAction('compose')
+ return {create,panel:mapAction('panel'),mount:mapAction('mount'),compose,
+  actions:{'community-write':compose,'community-retry':mapAction('retry')}}
 })()

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict')
 const {createHash} = require('node:crypto')
 const {validateVacancySnapshot} = require('../changes.js')
 const {stamp} = require('../feed.js')
+const contact = require('../contact.js')
 const snapshot = require('../snapshot.json')
 const registry = require('../registry.json')
 const branches = require('../branches.json')
@@ -53,11 +54,10 @@ function publicCenter(d) {
     if (url && !reviews.some(s => s.url === url)) reviews.push({by,kind,url,date:date || ''})
   }
 
-  // Limit searchable contacts to the published main, non-mobile number.
-  // Do not expose a disputed phone or a disputed street in search results.
-  const disputedPhone = d.id === 100185 && d.phone?.replace(/\D/g,'') === '0768009023'
-  const phone = !disputedPhone && /^(?:0[23489]|07\d)-\d{3}-\d{4}$/.test(d.phone) ? d.phone : ''
-  const note = !phone && /^טלפון (?:המנהלת )?לפי /.test(d.note) ? '' : d.note
+  // Share the map's validation. Resolve mobiles only at display time.
+  const kind = contact.type(d)
+  const phone = kind==='line' ? d.phone : ''
+  const note = !kind && /^טלפון (?:המנהלת )?לפי /.test(d.note) ? '' : d.note
   const caution = branch.caution || ''
   const disputedAddress = d.level === 'unknown' || (caution && d.id !== 100185)
   const addr = !disputedAddress && d.addr !== 'כתובת לא מאומתת' ? d.addr || '' : ''
@@ -65,7 +65,9 @@ function publicCenter(d) {
   return {
     id:d.id, moe:d.moe, name:d.name, city:d.city, citySlug:'', owner:d.owner || '', networkSlug:'',
     addr, level:disputedAddress ? 'unknown' : d.level, pos, note:[note,caution].filter(Boolean).join(' '),
-    phone, year:d.year, date:d.date, available:[...d.available], total:[...d.total],
+    phone, mobile:kind==='mobile', route:contact.route(d,caution), hasPin:!!d.pos&&!disputedAddress,
+    addressConflict:!!(disputedAddress&&d.addr&&d.addr!=='כתובת לא מאומתת'),
+    corrected:d.corrected===true, year:d.year, date:d.date, available:[...d.available], total:[...d.total],
     free:d.available.reduce((a,b) => a+b,0), program:d.program || '', license:d.license || '',
     committee:typeof d.committee === 'boolean' ? d.committee : null,
     opened:reg.opened || '', supervision:reg.supervision || '', status:reg.status || '',

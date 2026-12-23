@@ -1,7 +1,10 @@
 'use strict'
-// Public HTML with plain links. Only filtering and sharing use JavaScript.
+// Canonical public HTML. Personal details and live reports are loaded separately.
 const assert = require('node:assert/strict')
 const {buildDirectory} = require('./directory-data.cjs')
+const {registryRows,renderPractical,renderEvidence} = require('./center-facts.cjs')
+const personal = require('../directory/center-personal.js')
+const Insights = require('../insights.js')
 const Timeline = require('../timeline.js')
 const TrendView = require('../trend-view.js')
 const guides = require('./guides.json')
@@ -32,9 +35,16 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const css = '/directory.css?v=4.9.0'
+const version='4.9.1'
+const css = '/directory.css?v='+version
+const detailAssets = ['insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
+  'unified-match.js','center-personal.js','community.js','center-community.js'].map(name=>name.endsWith('.css')?
+  `<link rel="stylesheet" href="/${name}?v=${version}">`:`<script src="/${name}?v=${version}" defer></script>`).join('\n')
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
 const icons = {
+  call:'M7 3H4a2 2 0 0 0-2 2c.9 8.6 8.4 16.1 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a17 17 0 0 1-7-7l2-2z',
+  copy:'M9 9h12v12H9z M5 15H3V3h12v2',
+  refresh:'M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6',
   bell:'M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8M10 20a2.3 2.3 0 0 0 4 0',
   map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',
   share:'M8 12h.1M8 11l8-5m-8 7 8 5M8 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0M22 5a3 3 0 1 0-6 0 3 3 0 1 0 6 0M22 19a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -51,7 +61,7 @@ const nav = (dir,active) => Object.entries(routes).map(([key,label])=>
 const search = href('/',icon('map')+'לחיפוש במפה','primary')
 const footer = `<footer><div class="wrap">
 <nav aria-label="מידע ועזרה">${link('/info#contact','יצירת קשר ותיקונים')}${link('/info#privacy','פרטיות')}${link('/info#accessibility','נגישות')}${link('/info#terms','תנאי שימוש')}${link('/info#sources','מקורות ורישיונות')}</nav>
-<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.9.0</p>
+<p>מעון קרוב · מיזם עצמאי להורים · גרסה ${version}</p>
 <p>נתונים מ<a href="https://daycareclasssearch.labor.gov.il/" rel="noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" rel="noreferrer">הסדנא לידע ציבורי</a>
 ברישיון <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a> · <a href="/snapshot.json" download>הורדת המאגר</a></p></div></footer>`
 const website = {'@type':'WebSite','@id':site+'/#website',name:brand,url:site+'/',inLanguage:'he-IL'}
@@ -95,16 +105,17 @@ function page({url,title,description,trail,body,entity,metricCity,metricCenter,c
   return `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="maon-build" content="4.9.0">
+<meta name="maon-build" content="${version}">
 <meta name="theme-color" content="#fff4d1">
 ${head}
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/trend-view.css?v=4.9.0">
+<link rel="stylesheet" href="/trend-view.css?v=${version}">
 ${metricCity?'<meta name="maon-city" content="'+h(metricCity)+'">':metricCenter?'<meta name="maon-center" content="'+h(metricCenter)+'">':''}
-<script src="/metrics.js?v=4.9.0" defer></script>
-<script src="/directory.js?v=4.9.0" defer></script></head>
+<script src="/metrics.js?v=${version}" defer></script>
+<script src="/directory.js?v=${version}" defer></script>
+${metricCenter?detailAssets:''}</head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast">${href('/',logo,'brand')}<nav aria-label="ניווט ראשי">${nav(dir,trail.length===1)}</nav>${search}</div></header>
 <main class="wrap" id="main" tabindex="-1">
@@ -196,7 +207,7 @@ function centerPage(r,group,data) {
   const name = localName(r)
   const unique = group.rows.filter(x=>localName(x)===name).length===1
   const label = name+(unique?'':' · סמל '+r.id)
-  const extras = [r.phone&&'טלפון',r.reviews.length&&'ביקורות',r.hours?.scope==='branch'&&'שעות פעילות'].filter(Boolean)
+  const extras = [(r.phone||r.mobile)&&'טלפון',r.reviews.length&&'ביקורות',r.hours?.scope==='branch'&&'שעות פעילות'].filter(Boolean)
   const title = label+' – '+[...extras,'מקומות פנויים'].join(', ')
   const description = `${r.name}, ${cityName(r)} (סמל ${r.id}). ${freeLabel(r)} לפי הדיווח מ־${r.date}. באתר אפשר לבדוק זמינות לפי גיל, ${r.points.length>1?'שינויים בין דיווחים, ':''}פרטי מפעיל ומעונות נוספים באזור.`
   const entity = {'@type':'ChildCare','@id':site+url+'#center',name:r.name,url:site+url,
@@ -204,23 +215,30 @@ function centerPage(r,group,data) {
       ...(r.pos && {streetAddress:r.addr})},
     ...(r.phone && {telephone:r.phone}),...(r.website && {sameAs:r.website}),
     ...(r.pos && {geo:{'@type':'GeoCoordinates',latitude:r.pos[0],longitude:r.pos[1]}})}
-  const action = href(deep,icon('map')+'לכרטיס במפה ולרענון','primary')
-  const notify = href('/#alert='+r.id,icon('bell')+'התראה כשמתפנה מקום','soft')
-  const contact = [r.phone && href('tel:'+r.phone.replaceAll('-',''),'<bdi>'+h(r.phone)+'</bdi>','primary'),
-    r.pos && external('https://www.waze.com/ul?ll='+r.pos.join(',')+'&navigate=yes','Waze','soft'),
-    r.pos && external('https://www.google.com/maps/search/?api=1&query='+r.pos.join(','),'Google Maps','soft'),
-    r.website && external(r.website,'אתר המעון','soft')].filter(Boolean).join('')
-  const location = {near:'המיקום במפה משוער.',town:'המפה מציגה את מרכז היישוב בלבד.',unknown:'יש לוודא את הכתובת מול המעון.'}[r.level]
+  const action = href(deep,icon('map')+'לכרטיס במפה','mapLink')
+  const notify = href('/#alert='+r.id,icon('bell')+'<span id="alertCaption">התראה כשמתפנה מקום</span>','soft')
+  const dial = r.phone || r.mobile ? `<div class="dial" data-nosnippet>
+    <a class="primary" id="callCenter" ${r.phone?'href="tel:'+r.phone.replace(/\D/g,'')+'"':'hidden'}>${icon('call')}חיוג <bdi dir="ltr">${h(r.phone)}</bdi></a>
+    <button id="copyNumber" type="button" hidden>${icon('copy')}העתקה</button>
+    <span id="phoneStatus" role="status">${r.mobile?'<noscript>לצפייה במספר הנייד נדרש JavaScript.</noscript>':''}</span></div>`
+    : '<p class="no-number">אין מספר מאומת לחיוג. אפשר לברר דרך המפעיל.</p>'
+  const directions = [
+    r.route && external(r.route.waze,'Waze','soft'),
+    r.route && external(r.route.maps,'Google Maps','soft'),
+    r.website && external(r.website,'אתר המעון','soft branchSite'),
+    r.hasPin && href(deep+'&tab=map',icon('pin')+(r.level==='town'?'הצגת מרכז היישוב במפה':'הצגה במפה'),'soft')
+  ].filter(Boolean).join('')
+  const location = {near:'המיקום במפה משוער.',town:'הסימון במפה הוא מרכז היישוב. יש לברר את הכתובת לפני ההגעה.',unknown:'יש לוודא את הכתובת מול המעון.'}[r.level]
   const caution = [location,r.note].filter(Boolean).join(' ')
-  const owner = r.networkSlug ? link(urlFor('networks',r.networkSlug),r.owner) : h(r.owner)
+  const owner = r.networkSlug ? link(urlFor('networks',r.networkSlug),r.owner) : h(r.owner||'לא ידוע')
   const details = [
-    ['מפעיל',owner],['סמל מעון',r.id],['סמל מוסד',h(r.moe)],['סוג מעון',h(r.program)],
+    ['מפעיל',owner],['סמל מעון',r.id],['סמל מוסד',h(r.moe||'לא אומת')],['סוג מעון',h(r.program)],
     ['ועדת קבלה',r.committee===null?'':r.committee?'מסומנת במאגר':'לא מסומנת במאגר'],
-    ['רישוי מדווח',h(r.license)],['סוג פיקוח',h(r.supervision)],['מעמד מוסד',h(r.status)],
-    ['פתיחה לפי המאגר',h(r.opened.split('-').reverse().join('.'))]
+    ['רישוי מדווח',r.license?h(r.license)+' · <bdi>'+h(r.date)+'</bdi>':'אין מידע'],
+    ['סוג פיקוח',r.supervision&&external(data.edu,r.supervision+' · משרד החינוך')],['מעמד מוסד',h(r.status)],
+    ['פתיחה לפי המאגר',r.opened&&external(data.labor,r.opened.split('-').reverse().join('.')+' · משרד העבודה')],
+    ...registryRows(r)
   ].filter(pair=>pair[1])
-  const hours = r.hours ? `<h3>${r.hours.scope==='network'?'שעות לפי הרשת או התקנון':'שעות פעילות'}</h3><p>${h(r.hours.text)} · ${external(r.hours.url,r.hours.by)}</p>${r.hours.scope==='network'?'<p class="muted">יש לבדוק את השעות בסניף הזה.</p>':''}`:''
-  const reviews = r.reviews.length ? `<h3>חוות דעת ודירוגים ממקורות חיצוניים</h3><ul>${r.reviews.map(s=>`<li>${external(s.url,s.by)} ${h(s.date)}</li>`).join('')}</ul><p class="muted">חוות הדעת משקפות את חוויית הכותבים במועד הפרסום. הצוות ותנאי המעון עשויים להשתנות.</p>` : ''
   const alternatives=group.rows.filter(d=>d.id!==r.id)
   if(r.pos) {
     const distance = d => d.pos?Math.hypot((d.pos[0]-r.pos[0])*111,(d.pos[1]-r.pos[1])*94):Infinity
@@ -229,18 +247,34 @@ function centerPage(r,group,data) {
   const others = alternatives.length?
     `<section class="more"><div class="row"><h2>עוד מעונות ב${h(r.city)}</h2>${link(cityUrl(r),'לכל המעונות ביישוב')}</div><div class="grid">${alternatives.slice(0,3).map(centerCard).join('')}</div></section>`:nearby(group,data.cities)
   const addressLine=icon('pin')+' '+(r.addr?h(r.addr)+', ':'')+link(cityUrl(r),r.city)
-  const body = hero('סמל מעון '+r.id+' · '+year,r.name,addressLine,action+notify+share)+
-    `<div class="detail"><div>
-    <section class="box"><h2>מקומות פנויים לפי גיל</h2>${report(r.date)}${stats(r,true)}
-    ${hint}${link('/guides/age-groups/','איך בוחרים קבוצת גיל?')}
-    ${TrendView.panel(r.points)}${link('/#updates','לכל השינויים בזמינות')}</section>
-    <section class="box"><h2>יצירת קשר והגעה</h2>
-    <p>${addressLine}</p>${caution?`<p class="notice">${h(caution)}</p>`:''}
-    <div class="actions">${contact}</div><p>${link(deep,'לדיווחי הורים ולהוספת עדכון בכרטיס המעון')}</p>${!r.phone?`<p>${link(deep,'לבדיקת פרטי קשר בכרטיס המעון')}</p>`:''}
-    ${hours}${reviews}</section></div>
-    <section class="box"><h2>על המעון</h2><dl>${details.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="muted">הפרטים משקפים את הדיווח מ־${h(r.date)} ומידע משלים מהמאגרים של ${external(data.labor,'משרד העבודה')} ו${external(data.edu,'משרד החינוך')}. לפני הרישום כדאי לאמת את הפרטים, הרישוי והזמינות עם המעון.</p>
-    ${link('/info#contact/'+r.id,'דיווח על טעות בפרטי המעון')}</section></div>${others}${reading(['first-call','visit','supervision'])}`
+  const identity=`<section class="hero centerHero" id="contactCenter" data-center="${r.id}" data-moe="${h(r.moe)}" data-owner="${h(r.owner)}" data-mobile="${r.mobile}">
+    <div class="introCenter">
+      <div class="row"><span class="tag">סמל מעון ${r.id} · ${year}</span><div class="shareCenter">${share}</div></div>
+      <div class="centerName"><i class="pal p${r.id%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
+      <p>${addressLine} <span id="fromMap" hidden data-nosnippet></span></p></div></div>
+      ${dial}
+      ${directions?`<div class="actions directions">${directions}</div>`:''}
+      ${caution?`<p class="placeNote">${r.addressConflict?'<span id="addressConflict" data-nosnippet></span>':''}${h(caution)}</p>`:''}
+    </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>`
+  const jumps=`<nav class="jumpCenter" aria-label="מעבר בין חלקי עמוד המעון">
+    ${link('#availability','זמינות')}${link('#practical','שעות ומיגון')}${link('#centerCommunity','דיווחי הורים')}
+    ${link('#evidence','ביקורות ומקורות')}${link('#aboutCenter','על המעון')}${action}</nav>`
+  const availability=`<section class="box" id="availability">
+    <div class="row"><h2>מקומות פנויים לפי גיל</h2>${report(r.date)}</div>${stats(r,true)}
+    <p class="muted">מקומות פנויים מתוך סך המקומות שדווחו. כדאי לוודא זמינות עם המעון. ${link('/guides/age-groups/','איך בוחרים קבוצת גיל?')}</p>
+    <div class="actions">${notify}${href(deep+'&tab=refresh',icon('refresh')+'רענון בכרטיס','refreshCenter')}</div>
+    <details class="historyCenter"><summary>היסטוריה ומגמות לפי גיל</summary>
+    ${Insights.details(r.points)}${TrendView.panel(r.points)}${link('/#updates','לכל השינויים בזמינות')}</details></section>`
+  const community=`<section class="box" id="centerCommunity" data-center="${r.id}" data-name="${h(r.name)}" data-address="${h([r.city,r.addr].filter(Boolean).join(' · '))}">
+    <h2>דיווחי הורים</h2><p>${link(deep,'לדיווחי הורים ולהוספת עדכון בכרטיס המעון')}</p></section>`
+  const about=`<section class="box" id="aboutCenter"><h2>על המעון</h2>
+    <dl>${details.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p class="muted">המידע מבוסס על הדיווח מ־${h(r.date)} ועל מאגרי ${external(data.labor,'משרד העבודה')} ו${external(data.edu,'משרד החינוך')}. לפני הרישום כדאי לבדוק את הרישוי והפיקוח גם ב${external('https://daycareclasssearch.labor.gov.il/','אתר משרד העבודה')}.</p>
+    ${link('/info#contact/'+r.id,'דיווח על טעות או בקשה להסרה')}</section>`
+  const body=identity+jumps+`<div class="centerGrid">
+    <div>${availability}${community}${personal.panel(r,r.points)}</div>
+    <div>${renderPractical(r)}${about}</div></div>${renderEvidence(r)}
+    ${others}${reading(['first-call','visit','supervision'])}`
   return page({url,metricCenter:r.id,title,description,trail:[[urlFor('cities'),routes.cities],[cityUrl(r),r.city],[url,r.name]],body,entity})
 }
 function guidePage(g) {

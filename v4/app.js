@@ -134,7 +134,7 @@ const approx=d=>!d.pos?'אין מיקום מאומת במפה':d.level==='town'?
 const available=(d,i)=>d.available==null?'לא ידוע':!d.total[i]?'—':d.available[i]
 const countLabel=n=>n===1?'מעון אחד':n.toLocaleString('he-IL')+' מעונות'
 const placeLabel=d=>d.free===null?'אין מידע':(age>=0?!d.total[age]:!total(d.total))?'אין כיתה מדווחת':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' פנויים'
-const hasPhone=d=>d.phone&&!(d.id===100185&&d.phone.replace(/\D/g,'')==='0768009023')
+const hasPhone=d=>!!MaonContact.type(d)
 const phone=d=>hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)} ${h(d.phone)}">${icon('phone')}<bdi>${h(d.phone)}</bdi></a>`:''
 function toast(message,ms=4300){
  clearTimeout(timer);let el=$('#toast')
@@ -776,11 +776,9 @@ const titleLabel=d=>d.name+' · '+d.city
 function navigation(d,website){
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
  const route=content=>`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
- if(!d.pos||d.level==='town'||(d.addr==='כתובת לא מאומתת'&&d.level!=='exact')||(d.id!==100185&&extra(d).caution))return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
- const known=d.addr!=='כתובת לא מאומתת'
- const nameQ=encodeURIComponent((known?d.addr:'מעון '+d.name)+', '+d.city)
- const waze='https://www.waze.com/ul?'+(d.level==='exact'?'ll='+d.pos.join(',')+'&navigate=yes':'q='+nameQ)
- return route(link(waze,icon('nav')+'Waze','soft')+link('https://www.google.com/maps/search/?api=1&query='+nameQ,icon('map')+'Google Maps','soft')+site)
+ const routeLinks=MaonContact.route(d,extra(d).caution)
+ if(!routeLinks)return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
+ return route(link(routeLinks.waze,icon('nav')+'Waze','soft')+link(routeLinks.maps,icon('map')+'Google Maps','soft')+site)
 }
 function ageStats(d){
  return d.available?`<div class="stats big">${ages.map((a,i)=>`<div class="${age===i?'chosen':''}"><span>${a}</span><strong>${available(d,i)}${d.total[i]?'<small> מתוך '+d.total[i]+'</small>':''}</strong></div>`).join('')}</div><small>מקומות פנויים מתוך סך המקומות המדווחים · ${h(d.date)}</small>`:'<div class="warn">אין נתוני זמינות לתשפ״ז</div>'
@@ -798,6 +796,20 @@ function publicRows(d){
 // New IDs arriving via a live refresh may not have a published page yet.
 const publishedCenters=new Set()
 const publicCenter=k=>publishedCenters.has(k)?'https://maon-karov.pages.dev/daycares/'+encodeURIComponent(k)+'/':''
+// Share just the displayed distance with the newly opened profile on this origin.
+// Neither coordinates nor the search label are persisted or added to a URL.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('a.publicProfile')||!origin||localFile||!window.BroadcastChannel)return
+ const d=item(selectedKey)
+ if(!d||!Number.isFinite(d.distance))return
+ try{
+  const channel=new BroadcastChannel('maon-distance-'+key(d)),text=dist(d)
+  channel.onmessage=event=>{
+   if(event.data==='ready'){channel.postMessage({text});channel.close()}
+  }
+  setTimeout(()=>channel.close(),15000)
+ }catch{/* This capability is optional. */}
+})
 function details(d){
  const yr=notes.years[key(d)],website=branchWebsite(d),profileURL=publicCenter(key(d))
  const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],...publicRows(d),...(!registryEntry(d).opened&&yr?[['שנת פתיחה',link(yr[1],h(yr[0])+' · eduGO')]]:[]),...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
@@ -1077,9 +1089,15 @@ function hashPage(){
   return
  }
  if(hash.startsWith('daycare=')){
-  const id=new URLSearchParams(hash).get('daycare')
+  const params=new URLSearchParams(hash),id=params.get('daycare'),view=params.get('tab')
   navigate('search')
-  if(item(id))openCenter(id)
+  if(item(id)){
+   if(view==='map'&&item(id).pos)showPoint(item(id))
+   else {
+    openCenter(id,['track','evidence'].includes(view)?view:'details')
+    if(view==='refresh')refresh()
+   }
+  }
   else toast('המעון אינו מופיע בנתונים הנוכחיים. אפשר לחפש לפי יישוב או שם.')
   return
  }
@@ -1582,7 +1600,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=4.9.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=4.9.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }

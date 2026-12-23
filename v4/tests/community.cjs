@@ -127,6 +127,55 @@ async function main(){
  }
  assert.equal(app.currentModal,'community-sent')
  assert.match(app.html,/ממתין לאישור/)
- console.log('Community eligibility, moderation, escaped rendering, Israel dates, submission, validation and retry tests passed')
+ // Standalone center page has no map globals or saved profile. Reuse the
+ // same mocked endpoint, form and results node to verify both entry points.
+ const adapter=readFileSync(require.resolve('../directory/center-community.js'),'utf8')
+ const host=el('#centerCommunity'),modal=el('dialog')
+ Object.assign(host,{
+  dataset:{center:id,name:d.name,address:'<כתובת>'},classList:{add(){}},
+  addEventListener(type,fn){this[type]=fn}
+ })
+ box.parentElement=host
+ Object.assign(modal,{
+  showModal(){this.open=true},close(){this.open=false;this.onclose()},
+  replaceChildren(){this.innerHTML=''}
+ })
+ const page={
+  document:{querySelector:el,createElement:()=>modal,body:{append(){}}},
+  location:{pathname:'/daycares/other/'},navigator:app.navigator,Date:app.Date,crypto:app.crypto,
+  setTimeout,clearTimeout,AbortController,fetch:app.fetch,FormData:app.FormData
+ }
+ page.window=page
+ calls.length=0
+ server=sample
+ runInNewContext(source,page)
+ runInNewContext(adapter,page)
+ assert.equal(calls.length,0)
+ page.location.pathname='/daycares/'+id+'/'
+ runInNewContext(adapter,page)
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(calls.length,1)
+ assert.equal(calls[0].url,endpoint+'?center='+id)
+ assert.equal(calls[0].options.referrerPolicy,'no-referrer')
+ assert.match(host.innerHTML,/<h2 id="communityHeading">/)
+ assert.match(box.innerHTML,/4.5 \/ 5/)
+ assert.doesNotMatch(box.innerHTML,/2999[23]|29,99[23]|<svg|onload/)
+ const click=a=>host.click({target:{closest:()=>({dataset:{a}})}})
+ click('community-write')
+ assert(modal.open)
+ assert.match(modal.innerHTML,/&lt;בדיקה&gt;/)
+ assert.match(modal.innerHTML,/&lt;כתובת&gt;/)
+ assert.match(modal.innerHTML,/href="\/info#privacy"/)
+ server={ok:true,pending:true}
+ for(const field of form.elements)field.disabled=false
+ await submit({age:'1',availability:'full'})
+ assert.equal(calls.length,2)
+ assert.equal(calls[1].options.method,'POST')
+ assert.deepEqual(JSON.parse(calls[1].options.body),{center:id,observed:date,nonce:'2',fields:{availability:'full',age:1}})
+ assert.match(modal.innerHTML,/ממתין לאישור/)
+ el('.communitySent [data-community-back]').onclick()
+ assert(!modal.open)
+ assert.equal(modal.innerHTML,'')
+ console.log('Map and standalone reports: eligibility, moderation, escaped rendering, Israel dates, submission, validation and retry tests passed')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

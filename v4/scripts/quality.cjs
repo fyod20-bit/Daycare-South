@@ -5,8 +5,7 @@ const {stamp}=require('../feed.js')
 const branches=require('../branches.json')
 const facts=require('../../facts.json')
 
-// The directory does not project shelter details. Only count a dedicated,
-// attributed source for the matching branch. This is coverage, not proof of
+// Count only a dedicated, attributed source for the matching branch. This is coverage, not proof of
 // present safety or an inference from the address, network or city.
 function hasShelterSource(d){
  const branch=branches.centers[d.id]
@@ -28,7 +27,7 @@ function quality(){
   withReviews:count(d=>d.reviews.length>0),
   withHours:count(d=>d.hours?.scope==='branch'),
   withShelter:count(hasShelterSource),
-  withPhone:count(d=>d.phone)
+  withPhone:count(d=>d.phone||d.mobile)
  }
  const centers=Object.fromEntries(rows.map(d=>[d.id,[String(d.moe??''),d.name,d.city]]))
  return {reportDate,coverage,centers}

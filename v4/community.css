@@ -65,3 +65,38 @@
 @media (forced-colors:active){
  .communityScale input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
 }
+
+/* Standalone center pages use the public directory's colors and controls. */
+#centerCommunity,#centerReport{
+ --wash:#f6f5fb;--surface:#fff;--muted:var(--text);--teal:var(--green);
+ --pale:var(--soft);--cream:#fff5da;--warn:#962d21;--good:var(--green);--ok:var(--mint);
+ --round:Rubik,Arial,sans-serif
+}
+#centerCommunity{padding:clamp(1.1rem,3vw,1.6rem);margin-bottom:0}
+#centerCommunity h2{display:flex;align-items:center;gap:8px;margin:0}
+#centerCommunity h2 svg{color:var(--purple);width:24px;height:24px}
+#centerCommunity h3{font-size:1.02rem;margin:1.15rem 0 .5rem}
+#centerCommunity .communityFacts{margin:0}
+#centerCommunity summary,#centerReport summary{font-weight:550}
+#centerCommunity summary:focus-visible,#centerReport :is(summary,textarea):focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+#centerReport{
+ background:white;color:var(--ink);width:min(96%,36rem);max-width:96%;
+ max-height:94vh;max-height:94dvh;padding:0 clamp(.75rem,3vw,1.25rem) 1.25rem;
+ border:none;border-radius:24px;overscroll-behavior:contain;scroll-padding-top:5rem
+}
+#centerReport::backdrop{background:#241a4499}
+body:has(#centerReport[open]){overflow:hidden}
+.centerReportTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-block:.8rem;background:white;position:sticky;top:0;z-index:2}
+.centerReportTitle button{padding:0;width:44px;flex-shrink:0;border-radius:50%}
+#centerReportTitle{font-size:1.25rem;outline:none}
+#centerReport :is(textarea,input,select){min-width:0;font:inherit;color:inherit}
+#centerReport #communityForm :is(select,textarea,input:not([type=radio])){border-color:#a7a0b8}
+#centerReport #communityForm select{white-space:normal}
+#centerReport .communityScale button{min-width:0}
+#centerReport .communitySent .primary{margin-inline:auto}
+@media(max-width:430px){
+ #centerReport .communityPair{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+ #centerCommunity button,#centerReport{display:none}
+}

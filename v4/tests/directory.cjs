@@ -12,6 +12,13 @@ const timeline = require('../timeline.json')
 const Timeline = require('../timeline.js')
 const TrendView = require('../trend-view.js')
 const {centers,cities,networks} = buildDirectory(rows)
+const contact = require('../contact.js')
+const original = new Map(rows.map(row=>[row.id,row]))
+let lines=0, mobiles=0, noPhone=0, directions=0, websites=0
+assert.equal(contact.type({id:100185,phone:'076-800-9023'}),'')
+assert.equal(contact.type({id:1,phone:'05-555-5555'}),'')
+assert.equal(contact.type({id:1,phone:'05x55555555'}),'')
+assert.equal(contact.resolve([{id:1,moe:'1',owner:'A'}],{center:'1',moe:'1',owner:'B'}),undefined)
 const origin = 'https://maon-karov.pages.dev'
 const dist = path.resolve(__dirname,'../../pages-dist')
 const read = file => fs.readFileSync(path.join(dist,file),'utf8')
@@ -45,6 +52,7 @@ const entities = {'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}
 const decode = str => str.replace(/&(?:amp|lt|gt|quot|#39);/g,s=>entities[s])
 const titles = new Map(), descriptions = new Map(), reached = new Set(['/'])
 const info = read('info.html')
+const readVersion = read('index.html').match(/name="maon-build" content="([^"]+)"/)[1]
 const resources = new Set()
 function resource(dest,url) {
   if (resources.has(dest)) return
@@ -126,6 +134,45 @@ for (const url of reached) {
   const item = expected.get(url)
   if (!item) continue
   if (item.id) {
+    const d=original.get(item.id)
+    const identity=html.match(/id="contactCenter" data-center="(\d+)" data-moe="([^"]*)" data-owner="([^"]*)" data-mobile="(true|false)"/)
+    assert(identity,'Missing identity at '+url)
+    const [,center,moe,owner,mobile]=identity.map(decode)
+    assert.equal(contact.resolve(rows,{center,moe,owner}),d,'Wrong contact at '+url)
+    const kind=contact.type(d)
+    assert.equal(mobile==='true',kind==='mobile')
+    assert.equal(html.includes('id="callCenter"'),!!kind)
+    assert.equal(html.includes('id="copyNumber"'),!!kind)
+    assert.equal(html.includes('class="no-number"'),!kind)
+    if(kind==='line'){
+      lines++
+      assert(hrefs.has('tel:'+d.phone.replace(/\D/g,'')),url)
+    }else if(kind==='mobile'){
+      mobiles++
+      assert(!html.includes(d.phone)&&html.includes('data-nosnippet')&&!entity.telephone,url)
+    }else noPhone++
+    if(item.route){
+      directions++
+      assert(hrefs.has(item.route.waze)&&hrefs.has(item.route.maps),url)
+    }else{
+      // A directory article may cite Waze as its source. Only the contact
+      // section offers actual routing to the branch.
+      const directionsHtml=html.match(/class="actions directions">([\s\S]*?)<\/div>/)?.[1]||''
+      assert(!/www\.waze\.com|www\.google\.com\/maps/.test(directionsHtml),url)
+    }
+    if(item.website){
+      websites++
+      assert(hrefs.has(item.website)&&html.indexOf('branchSite')<html.indexOf('id="availability"'),url)
+    }
+    assert.equal(html.includes('id="addressConflict"'),item.addressConflict)
+    for(const id of ['availability','practical','aboutCenter','evidence','centerCommunity']){
+      assert(html.includes('id="'+id+'"')&&hrefs.has('#'+id),url+' '+id)
+    }
+    for(const src of ['center.js','contact.js','center-community.js','center-personal.js']){
+      assert(html.includes('src="/'+src+'?v='+readVersion+'"'),url+' '+src)
+    }
+    assert(hrefs.has('/#daycare='+item.id+'&tab=track'))
+    assert(html.includes('data-center-match="'))
     assert(html.includes(TrendView.panel(Timeline.points(timeline,item))),'Stale chart '+url)
     assert(html.includes('/#updates'),'Missing changes link '+url)
     assert(html.includes('href="/#alert='+item.id+'"'),'Missing direct alert link '+url)
@@ -159,3 +206,7 @@ for (const url of reached) {
 }
 for (const url of expected.keys()) assert(reached.has(url),'Unreachable page '+url)
 console.log('Verified links, metadata, public fields and structured data across '+reached.size+' pages.')
+
+assert.equal(lines+mobiles+noPhone,rows.length)
+assert.equal(lines+mobiles,JSON.parse(read('quality.json')).coverage.withPhone)
+console.log({lines,mobiles,noPhone,directions,websites})
