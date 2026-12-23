@@ -1,6 +1,6 @@
 {
- "id":"./", "name":"מעון קרוב • מעונות יום בדרום", "short_name":"מעון קרוב",
- "description":"מעונות באשקלון, בשדרות ובסביבה לפי מרחק, גיל ומקומות פנויים",
+ "id":"./", "name":"מעון קרוב • מעבר לאתר הארצי", "short_name":"מעון קרוב",
+ "description":"מעבר מהגרסה האזורית של מעון קרוב לאתר הארצי",
  "lang":"he","dir":"rtl","start_url":"./","scope":"./","display":"standalone",
  "theme_color":"#fff4d1","background_color":"#fffdf8",
  "icons":[

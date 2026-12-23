@@ -2,28 +2,69 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="maon-build" content="3.1.1">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="maon-build" content="4.7.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="no-referrer">
-<title>מעדכנים את מעון קרוב</title>
-<style>
-*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;font:17px/1.55 system-ui,sans-serif;background:#fff9e8;color:#302a47;text-align:center}
-main{background:white;width:min(92vw,410px);border-radius:28px;padding:32px 18px;box-shadow:0 6px 28px #3a245712}
-h1{font-size:1.55rem;margin:.4em 0}p{margin:.5em auto;color:#5b566f}a{color:#5841bb;display:inline-block;padding:10px}
-#retry{background:#5e4ac6;color:white;text-decoration:none;border-radius:15px;padding:10px 22px;margin-top:8px}
-[hidden]{display:none}progress{margin:14px;accent-color:#5e4ac6}
-</style>
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self' https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v3/push">
+<title>מעון קרוב · עברנו לאתר הארצי</title>
+<link rel="canonical" href="https://maon-karov.pages.dev/">
+<link rel="icon" href="icon.svg?ui=4.7.0">
+<link rel="stylesheet" href="move.css?ui=4.7.0">
+<script defer src="v4/transfer.js?ui=4.7.0"></script>
+<script defer src="move.js?ui=4.7.0"></script>
 </head>
 <body>
-<main id="updating">
-<img width="76" height="76" src="icon.svg?ui=3.1.1" alt="">
-<h1>מעדכנים את מעון קרוב</h1>
-<p id="message" role="status">המועדפים וההעדפות שלכם נשמרים במכשיר.</p>
-<progress aria-label="טעינת גרסת האתר"></progress>
-<div><a id="retry" href="update.html" hidden>ניסיון נוסף</a></div>
-<a id="home" href="./">חזרה לאתר</a>
+<main>
+<header>
+ <img src="icon.svg?ui=4.7.0" width="55" height="55" alt="">
+ <strong>מעון קרוב</strong>
+</header>
+<h1>עברנו לאתר הארצי</h1>
+<p id="intro">המעונות באשקלון, בשדרות ובסביבה נמצאים עכשיו במפה הארצית.</p>
+<div id="options" hidden>
+ <section id="moving" hidden>
+  <h2>מה אפשר להעביר?</h2>
+  <p id="selection"></p>
+  <label id="withProfile" hidden><input type="checkbox" id="profile" checked>כולל העדפות ההתאמה שלי, בלי כתובות</label>
+  <label id="withBoard" hidden><input type="checkbox" id="carryBoard">גם את החיבור הפרטי ללוח המשפחתי עם הכינוי שלי</label>
+  <p id="boardNotice" class="fine" hidden>רק בהעברה ישירה ובאישורכם יועברו מפתח הלוח והעותק המוצפן לאתר הארצי. כל מי שמשתמש בפרופיל הדפדפן הזה יוכל לפתוח ולערוך את הלוח. החיבור לא יחליף לוח קיים.</p>
+  <p class="fine">ההעברה נפתחת בלשונית חדשה. תוכלו לבדוק את הסיכום לפני האישור. המידע עובר ישירות בין הלשוניות ונשאר בדפדפן. העותק המקורי נשמר כאן.</p>
+  <button type="button" class="primary" id="transfer">העברה לאתר הארצי</button>
+  <p id="result" role="status"></p>
+  <details id="backup">
+   <summary>מעבר בעזרת קובץ גיבוי</summary>
+   <p>שמרו את הקובץ במכשיר ופתחו את <a href="https://maon-karov.pages.dev/#transfer" target="_blank" rel="noopener noreferrer">מסך הייבוא באתר הארצי</a>. בחרו את הקובץ ואשרו את הייבוא.</p>
+   <p class="fine">קובץ הגיבוי מכיל את ההערות האישיות שלכם ואינו מוצפן. שמרו עליו במקום פרטי ומחקו אותו כשתסיימו.</p>
+   <button type="button" id="download">שמירת קובץ גיבוי</button>
+  </details>
+ </section>
+ <section id="board" hidden>
+  <h2>הלוח המשפחתי שלכם</h2>
+  <p>אם העברה ישירה אינה זמינה, פתחו את ההזמנה הפרטית והצטרפו בכינוי נוסף. אם כבר יש לוח אחר באתר הארצי, שמרו קודם את הקישור אליו.</p>
+  <p class="fine">הלוח אינו כלול בגיבוי. כל מי שמחזיק בקישור אליו יכול לקרוא, לערוך ולמחוק את הלוח. פתחו את הקישור במכשיר פרטי בלבד.</p>
+  <button type="button" id="join">פתיחת ההזמנה ללוח המשפחתי</button>
+ </section>
+ <section id="subscription" hidden>
+  <h2>התראות מגרסת הדרום</h2>
+  <p>המינוי הישן ימשיך לפעול כל עוד הוא בתוקף, לפי הבחירה האחרונה ששמרתם בדרום. מועדפים חדשים באתר הארצי לא ישנו אותו.</p>
+  <p>אפשר <a href="https://maon-karov.pages.dev/#alerts" target="_blank" rel="noopener noreferrer">להגדיר התראות לפי גיל באתר הארצי</a>. כדי למנוע התראות כפולות, בטלו כאן את המינוי הישן אחרי שבדקתם את החדש.</p>
+  <button type="button" id="cancel">ביטול ההתראות הישנות בלבד</button>
+  <p id="pushResult" role="status"></p>
+ </section>
+ <p id="problem" role="status"></p>
+</div>
+<a class="continue" id="continue" href="https://maon-karov.pages.dev/">המשך לאתר הארצי</a>
+<div id="local" hidden>
+ <p class="fine">תמיד תוכלו לחזור לכאן דרך ״ייבוא מגרסת הדרום״ בהגדרות האתר הארצי. כתובות שחיפשתם, תאריך לידה ומינוי ההתראות לא יועברו.</p>
+ <details id="privacy">
+  <summary>ניהול העותק הישן במכשיר הזה</summary>
+  <p>אחרי שווידאתם שהמידע הועבר ושמרתם את הקישור ללוח, אפשר למחוק את המועדפים, ההערות, ההעדפות וחיבור הלוח של גרסת הדרום מהדפדפן הזה. הלוח המשותף, ההתראות והמידע באתר הארצי נשארים במקומם.</p>
+  <button type="button" id="erase">מחיקת העותק המקומי הישן</button>
+  <p id="eraseResult" role="status"></p>
+ </details>
+</div>
 </main>
-<script src="upgrade.js?ui=3.1.1"></script>
 </body>
 </html>

@@ -72,7 +72,7 @@ assert.equal(calculate({...center,level:'town'},scope).coverage,0)
 assert.equal(calculate(center,{home:center.pos}).score,null)
 assert.ok(compare(calculate(center,{home:center.pos}),calculate(center,{home:scope.work}))<0)
 const facts = require('../facts.json'), notes = require('../notes.json')
-const all = require('../centers.json')
+const all = [...require('../v4/snapshot.json'), ...require('../v4/supplement.json')]
 for(const d of all){
  const key = d.id || d.name
  const data=JSON.stringify(d)
