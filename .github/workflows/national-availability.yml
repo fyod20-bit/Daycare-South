@@ -1,0 +1,68 @@
+name: National daycare availability
+
+on:
+  schedule:
+    # Once a day, at 06:37 in Israel in winter and 07:37 in summer.
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/national-availability.yml'
+      - 'v4/scripts/refresh.cjs'
+      - 'v4/timeline.js'
+      - 'v4/feed.js'
+
+permissions: {}
+
+concurrency:
+  group: refresh-daycare-main
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Download and verify public vacancy data
+        run: node v4/scripts/refresh.cjs
+      - name: Test national search, reports and the public Cloudflare build
+        run: |
+          set -euo pipefail
+          node v4/tests/feed.cjs
+          node v4/tests/privacy.cjs
+          node v4/tests/addresses.cjs
+          node v4/tests/coverage.cjs
+          node v4/tests/timeline.cjs
+          node v4/scripts/pages.cjs
+          node v4/tests/directory.cjs
+      - name: Publish the verified snapshot and timeline together
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- v4/snapshot.json v4/timeline.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Check national daycare vacancies and refresh report history" -- v4/snapshot.json v4/timeline.json
+          git push origin HEAD:main
+      - name: Verify Cloudflare Pages serves both published files
+        run: |
+          set -euo pipefail
+          site=https://maon-karov.pages.dev
+          revision=$(git rev-parse HEAD)
+          for attempt in {1..16}; do
+            sleep 12
+            if curl -fsS --max-time 20 "$site/timeline.json?check=$revision-$attempt" | cmp -s - v4/timeline.json &&
+               curl -fsS --max-time 20 "$site/snapshot.json?check=$revision-$attempt" | cmp -s - v4/snapshot.json; then
+              echo "Verified public snapshot and history"
+              exit 0
+            fi
+          done
+          echo "::error::Cloudflare has not served the checked pair yet. Inspect the Pages build."
+          exit 1
