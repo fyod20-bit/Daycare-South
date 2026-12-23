@@ -13,6 +13,9 @@ function initMapView(city,callbacks){
     move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
     point:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     home:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
+    work:'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm5 0V4h6v3M3 12q9 4 18 0M12 13v3',
+    saved:'M5 3h13a1 1 0 0 1 1 1v17l-7-4-7 4V3zM14 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm-1 2 2.5 2.5',
+    star:'M12 2l2.7 6.8 7.3.7-5.6 4.8 1.7 7.2-6.1-4-6.1 4 1.7-7.2L2 9.5l7.3-.7Z',
     area:'M16 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6',
     group:'M2 10.5 12 2l10 8.5M5 8.5V21h14V8.5M10 21v-7h4v7M16 5.5V3h3v5'
   }
@@ -28,12 +31,17 @@ function initMapView(city,callbacks){
   const fitBtn=control('button','fit',icon('fit'),'הצגת כל התוצאות במפה')
   const moveBtn=control('button','move',icon('move')+'<span>הזזה</span>','הזזת המפה באצבע')
   const pointBtn=control('button','point',icon('point'),'בחירת נקודת מוצא במפה')
+  const searches=control('button','searches',icon('saved')+'<span>חיפושים</span>','מעבר לחיפוש שמור או אחרון')
+  searches.setAttribute('aria-haspopup','dialog')
+  searches.onclick=()=>callbacks.searches?.()
   const areaBtn=control('button','area',icon('area')+'<span>חיפוש באזור המפה</span>')
   const clearBtn=control('button','clear','×','ביטול סינון לפי אזור המפה')
   const prompt=control('button','prompt','לחצו על נקודת המוצא · ביטול')
   const legend=control('div','legend','')
   const empty=control('div','empty','אין תוצאות במסננים שנבחרו')
-  legend.setAttribute('role','note')
+  legend.setAttribute('role','group')
+  legend.setAttribute('aria-label','מקרא המפה והתמקדות במיקומים אישיים')
+  let legendMarkup=''
   const pins=L.layerGroup().addTo(map),lines=L.layerGroup().addTo(map),rings=L.layerGroup().addTo(map)
   const small=matchMedia('(max-width: 800px), (pointer: coarse)')
   let model={rows:[],missing:0,origin:null,radius:0,area:false,mode:'split',age:-1}
@@ -53,6 +61,7 @@ function initMapView(city,callbacks){
     panel.classList.toggle('mv-picking',picking)
     panel.classList.toggle('mv-area-filter',active)
     pointBtn.setAttribute('aria-pressed',String(picking))
+    searches.hidden=picking||!model.hasSaved||!callbacks.searches
     prompt.hidden=!picking
     areaBtn.hidden=picking
     clearBtn.hidden=!active||picking
@@ -112,7 +121,7 @@ function initMapView(city,callbacks){
     const {x:w,y:h}=map.getSize(),mx=Math.min(w*.16,65),my=Math.min(h*.21,78)
     fitting=true
     map.fitBounds(coords,{
-      paddingTopLeft:[mx,my],paddingBottomRight:[mx,Math.min(my+4,75)],
+      paddingTopLeft:[mx,my],paddingBottomRight:[mx,Math.min(h*.33,model.home||model.work||model.radius?115:75)],
       maxZoom:rows.every(d=>d.level==='town')?14.5:16.1,animate:false
     })
     fitting=false
@@ -164,24 +173,24 @@ function initMapView(city,callbacks){
       })
     }
   }
-  function ringOverlay(home,occupied,w,h){
+  function ringOverlay(center,occupied,w,h){
     const {origin,radius}=model
     if(!origin)return
     const dark=document.body.classList.contains('dark')
-    const kmPx=map.latLngToContainerPoint([origin[0]+1/111.2,origin[1]]).distanceTo(home)
-    const choices=radius?[.5,1,3,5,10].filter(v=>v<=radius):[.25,.5,1,3,5,10,15]
-    if(radius&&!choices.includes(+radius))choices.push(+radius)
+    // Use projected points before rounding pixels, even at country zoom.
+    const kmPx=map.project([origin[0]+1/111.2,origin[1]]).distanceTo(map.project(origin))
+    const choices=radius?[+radius]:[.25,.5,1,3,5,10,15]
     let last=0
     for(const km of choices.sort((a,b)=>a-b)){
       const px=kmPx*km,selected=km===+radius
       if(!selected&&(px-last<58||px>Math.hypot(w,h)))continue
-      if(radius&&!selected&&kmPx*radius-px<58)continue
       last=px
-      L.circle(origin,{radius:km*1000,color:dark?'#beadff':'#654ebe',weight:selected?2:1.35,opacity:selected ? .85 : .54,
-        dashArray:selected?null:'5 6',fill:selected,fillOpacity:.053,interactive:false}).addTo(rings)
+      L.circle(origin,{radius:km*1000,className:selected?'mv-active-radius':'mv-distance-ring',
+        color:dark?'#beadff':'#654ebe',weight:selected?2.5:1.35,opacity:selected ? .9 : .54,
+        dashArray:selected?null:'5 6',fill:selected,fillOpacity:.075,interactive:false}).addTo(rings)
       const label=km>=1?km+' ק״מ':Math.round(km*1000)+' מ׳'
       for(let a of [-Math.PI/2,Math.PI/2,-.45,-2.7,0,Math.PI,.5,2.5]){
-        const p=home.add([px*Math.cos(a),px*Math.sin(a)])
+        const p=center.add([px*Math.cos(a),px*Math.sin(a)])
         if(p.x<34||p.x>w-34||p.y<59||p.y>h-62)continue
         if(occupied.some(b=>Math.abs(p.x-b.x)<b.dx+26&&Math.abs(p.y-b.y)<b.dy+10))continue
         addPin(p,'ring-label',label,[49,20],label,null,-100)
@@ -225,6 +234,39 @@ function initMapView(city,callbacks){
     }
     return groups.sort((a,b)=>Number(b.ds[0]===focused)-Number(a.ds[0]===focused)||b.ds.length-a.ds.length)
   }
+  // Saved points are rendered locally. They never appear in map URLs,
+  // labels or DOM data attributes, and do not enlarge the results viewport.
+  const pointOK=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)
+  const placeNames={home:'הבית',work:'העבודה',origin:'נקודת המוצא'}
+  function personalPlaces(){
+    const places=[]
+    let matched=false
+    for(const kind of ['home','work']){
+      const coord=model[kind]
+      if(!pointOK(coord))continue
+      const start=!!model.origin&&!matched&&L.latLng(coord).distanceTo(model.origin)<1
+      if(start)matched=true
+      const approx=!!model[kind+'Approx']
+      const name=placeNames[kind]+(approx?' · מיקום משוער':'')+(start?' · נקודת המוצא':'')
+      places.push({kind,coord,start,approx,name})
+    }
+    if(model.origin&&!matched)places.push({kind:'origin',coord:model.origin,start:true,name:placeNames.origin})
+    return places
+  }
+  legend.addEventListener('click',e=>{
+    const kind=e.target.closest('[data-mv-place]')?.dataset.mvPlace
+    const place=kind&&personalPlaces().find(p=>p.kind===kind)
+    if(!place)return
+    pick(false);focused=null;manualView=true;deferredFit=false
+    map.setView(place.coord,Math.max(map.getZoom(),14.5),{animate:false})
+    requestPaint()
+  })
+  const star='<b class="mv-star" aria-hidden="true">'+icon('star')+'</b>'
+  function placeLegend({kind,name,approx,start}){
+    const shape=kind==='origin'?'point':kind
+    return '<button type="button" data-mv-place="'+kind+'" title="התמקדות במפה · '+name+'" aria-label="התמקדות במפה · '+name+'">'+
+      '<b class="mv-'+kind+(start?' mv-start':'')+'">'+icon(shape)+'</b>'+(approx?'≈ ':'')+(kind==='origin'?'מוצא':placeNames[kind])+'</button>'
+  }
   function paint(){
     frame=0
     if(!mapNode.clientWidth||!mapNode.clientHeight)return
@@ -232,21 +274,29 @@ function initMapView(city,callbacks){
     pins.clearLayers();lines.clearLayers();rings.clearLayers()
     const occupied=[],groups=makeGroups(z,rows,w,h)
     const grouped=groups.some(g=>g.ds.length>1)
-    const sing=groups.some(g=>g.ds.length===1)
-    const home=origin?map.latLngToContainerPoint(origin):null
+    const singles=groups.filter(g=>g.ds.length===1).map(g=>g.ds[0])
+    const noClass=d=>age>=0&&d.total&&!d.total[age]
+    const places=personalPlaces()
+    const center=origin?map.latLngToContainerPoint(origin):null
+    const fresh=d=>d.free>0&&(age<0||d.total?.[age])&&
+      (model.opened?.has(String(d.id))||model.opened?.has(d.id))
     const size=w<460?32:36
-    if(home){
-      addPin(home,'origin',icon('home'),[34,34],'נקודת המוצא',null,1300)
-      occupied.push({x:home.x,y:home.y,dx:20,dy:20})
-    }
-    const legendHtml=(sing?'<span><b>3</b>מקומות פנויים</span><span><b class="mv-full">0</b>מלא</span>':'')+
-      (sing&&groups.some(g=>g.ds.length===1&&g.ds[0].free==null)?'<span><b class="mv-unknown">?</b>לא ידוע</span>':'')+
-      (age>=0&&groups.some(g=>g.ds.length===1&&g.ds[0].free!=null&&!g.ds[0].total?.[age])?'<span><b class="mv-unknown">–</b>אין כיתה</span>':'')+
-      (grouped?'<span><b class="mv-group">'+icon('group')+'</b>מעונות</span>':'')
+    const radiusLabel=origin&&model.radius?'<span><b class="mv-radius"></b>עד '+Number(model.radius)+' ק״מ</span>':''
+    const legendHtml=(singles.some(d=>d.free>0&&!noClass(d))?'<span><b>3</b>מקומות פנויים</span>':'')+
+      (singles.some(d=>d.free===0&&!noClass(d))?'<span><b class="mv-full">0</b>מלא</span>':'')+
+      (singles.some(d=>d.free==null)?'<span><b class="mv-unknown">?</b>לא ידוע</span>':'')+
+      (singles.some(d=>d.free!=null&&noClass(d))?'<span><b class="mv-unknown">–</b>אין כיתה</span>':'')+
+      (grouped?'<span><b class="mv-group">'+icon('group')+'</b>מעונות</span>':'')+
+      (groups.some(g=>g.ds.some(fresh))?'<span>'+star+'התפנה מקום לפי הדיווח</span>':'')+
+      (places.length?'<div class="mv-places">'+radiusLabel+places.map(placeLegend).join('')+'</div>':'')
     legend.hidden=!legendHtml
-    if(legend.innerHTML!==legendHtml)legend.innerHTML=legendHtml
+    if(legendMarkup!==legendHtml){
+      const keep=legend.contains(document.activeElement)&&document.activeElement.dataset.mvPlace
+      legend.innerHTML=legendMarkup=legendHtml
+      if(keep)legend.querySelector('[data-mv-place="'+keep+'"]')?.focus({preventScroll:true})
+    }
     const mapRect=mapNode.getBoundingClientRect()
-    const buttons=[fitBtn,pointBtn,moveBtn,areaBtn,clearBtn,prompt,legend,panel.querySelector('.mv-status'),
+    const buttons=[fitBtn,pointBtn,moveBtn,searches,areaBtn,clearBtn,prompt,legend,panel.querySelector('.mv-status'),
       mapNode.querySelector('.leaflet-control-zoom'),mapNode.querySelector('.leaflet-control-attribution'),
       mapNode.querySelector('.leaflet-control-scale')]
     for(const btn of buttons){
@@ -254,13 +304,10 @@ function initMapView(city,callbacks){
       const r=btn.getBoundingClientRect()
       occupied.push({x:r.left-mapRect.left+r.width/2,y:r.top-mapRect.top+r.height/2,dx:r.width/2+2,dy:r.height/2+2})
     }
-    for(const {point,ds} of groups){
-      const multiple=ds.length>1,d=ds[0]
-      const width=multiple?Math.max(48,31+String(ds.length).length*9):size,height=multiple?34:size
-      const dx=width/2+2,dy=height/2+(multiple?2:4)
-      const inside=point.x>=0&&point.x<=w&&point.y>=0&&point.y<=h
+    const inView=point=>point.x>=0&&point.x<=w&&point.y>=0&&point.y<=h
+    function placePin(point,dx,dy){
       let p=point
-      if(inside){
+      if(inView(point)){
         const collision=q=>q.x<dx||q.x>w-dx||q.y<dy||q.y>h-dy-18||
           occupied.some(b=>Math.abs(q.x-b.x)<b.dx+dx&&Math.abs(q.y-b.y)<b.dy+dy)
         if(collision(p)){
@@ -276,6 +323,21 @@ function initMapView(city,callbacks){
         L.polyline([map.containerPointToLatLng(point),map.containerPointToLatLng(p)],
           {color:document.body.classList.contains('dark')?'#d3c8ef':'#635a7f',weight:1.4,opacity:.66,interactive:false}).addTo(lines)
       }
+      return p
+    }
+    for(const {coord,kind,name,approx,start} of places.sort((a,b)=>Number(b.start)-Number(a.start))){
+      const point=map.latLngToContainerPoint(coord)
+      if(!inView(point))continue
+      const p=placePin(point,21,21)
+      addPin(p,kind+(start?' mv-start':'')+(approx?' mv-approx':''),icon(kind==='origin'?'point':kind),[34,34],name,null,1300)
+    }
+    for(const {point,ds} of groups){
+      const multiple=ds.length>1,d=ds[0]
+      const newly=ds.filter(fresh).length
+      const badge=newly?star:'',highlight=newly?' mv-fresh':''
+      const width=multiple?Math.max(48,31+String(ds.length).length*9):size,height=multiple?34:size
+      const extra=newly?5:0
+      const p=placePin(point,width/2+2+extra,height/2+(multiple?2:4)+extra)
       if(multiple){
         const towns=[...new Set(ds.map(d=>d.city))]
         const cityNames=towns.slice(0,3).join(' · ')+(towns.length>3?' ועוד':'')
@@ -283,7 +345,8 @@ function initMapView(city,callbacks){
         const same=bounds.getSouthWest().distanceTo(bounds.getNorthEast())<8
         const showList=same||z>=17.7
         const action=showList?'הצגת המעונות':'התקרבות למעונות'
-        addPin(p,'group',icon('group')+'<span>'+ds.length+'</span>',[width,height],ds.length+' מעונות · '+cityNames+' · '+action,()=>{
+        const note=newly?(newly===1?' · התפנה מקום במעון אחד':' · התפנה מקום ב־'+newly+' מעונות'):''
+        addPin(p,'group'+highlight,icon('group')+'<span>'+ds.length+'</span>'+badge,[width,height],ds.length+' מעונות · '+cityNames+note+' · '+action,()=>{
           if(picking){const at=map.containerPointToLatLng(point);choose([at.lat,at.lng]);return}
           manualView=true;focused=null
           if(showList&&callbacks.group){callbacks.group(ds.slice().sort((a,b)=>a.rank-b.rank));return}
@@ -291,18 +354,17 @@ function initMapView(city,callbacks){
           map.setView(bounds.getCenter(),Math.min(map.getMaxZoom(),Math.max(z+1.4,level)),{animate:false})
         })
       }else{
-        const noClass=age>=0&&d.total&&!d.total[age]
-        const state=d.free==null||noClass?'unknown':d.free>0?'open':'full'
-        const description=d.free==null?'אין נתונים':noClass?'אין כיתה':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' מקומות פנויים'
-        const title=d.name+' · '+d.city+' · '+description+(d.level==='town'?' · מרכז היישוב':d.level==='near'?' · מיקום משוער':'')
-        const markerText=d.free==null?'?':noClass?'–':String(d.free)
-        addPin(p,state+(focused===d?' mv-selected':'')+(d.level==='town'||d.level==='near'?' mv-approx':''),markerText,[width,height],title,()=>{
+        const state=d.free==null||noClass(d)?'unknown':d.free>0?'open':'full'
+        const description=d.free==null?'אין נתונים':noClass(d)?'אין כיתה':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' מקומות פנויים'
+        const title=d.name+' · '+d.city+' · '+description+(newly?' · התפנה מקום':'')+(d.level==='town'?' · מרכז היישוב':d.level==='near'?' · מיקום משוער':'')
+        const markerText=d.free==null?'?':noClass(d)?'–':String(d.free)
+        addPin(p,state+highlight+(focused===d?' mv-selected':'')+(d.level==='town'||d.level==='near'?' mv-approx':''),markerText+badge,[width,height],title,()=>{
           if(picking){choose(d.pos);return}
           focused=d;requestPaint();callbacks.open(d)
         },focused===d?1000:0)
       }
     }
-    ringOverlay(home,occupied,w,h)
+    ringOverlay(center,occupied,w,h)
     base.paint(occupied,rows,model.missing)
   }
   function update(opts){
@@ -310,6 +372,12 @@ function initMapView(city,callbacks){
     if(model.area!==opts.area)areaMoved=false
     const rows=opts.rows.filter(d=>Array.isArray(d.pos)&&d.pos.length===2&&d.pos.every(Number.isFinite))
     model={...opts,rows,missing:opts.rows.length-rows.length}
+    if(model.mode==='list'){
+      // A privacy reset can take place while the map has no dimensions.
+      pins.clearLayers();lines.clearLayers();rings.clearLayers()
+      legend.innerHTML=legendMarkup=''
+      legend.hidden=true
+    }
     if(!rows.includes(focused))focused=null
     if(change)drag=false
     controls()

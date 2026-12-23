@@ -1,10 +1,10 @@
 'use strict'
 // Preserve the previous string for a single town. New choices use typed
-// keys, so a town, subdistrict and council sharing a name remain distinct.
+// keys, so a town, district and council sharing a name remain distinct.
 const DaycareAreas=(()=>{
  const fields={t:'town',d:'district',r:'council',n:'subdistrict'}
- const types={t:'יישובים',d:'מחוזות',r:'מועצות',n:'נפות'}
- const label=(kind,name)=>({t:name,d:(name.includes('שומרון')?'אזור ':'מחוז ')+name,r:'מועצה אזורית '+name,n:'נפת '+name})[kind]
+ const types={t:'יישובים',d:'מחוזות',r:'מועצות'}
+ const label=(kind,name)=>({t:name,d:(name.includes('שומרון')?'אזור ':'מחוז ')+name,r:'מועצה אזורית '+name})[kind]
  function build(list,byTown,normalize,compare,popular=[]){
   const entries=new Map(),names=list.map(t=>t.name)
   function add(k,name,t){
@@ -13,7 +13,6 @@ const DaycareAreas=(()=>{
    if(!entries.has(id)){
     const long=label(k,name),variants=[name,long]
     if(k==='r')variants.push('מועצת '+name,'מ.א. '+name,'מועצה '+name)
-    if(k==='n')variants.push('נפה '+name)
     if(name==='ערבות הירדן')variants.push('בקעת הירדן','מועצה אזורית בקעת הירדן')
     if(name==='כנרת')variants.push('כינרת')
     if(k==='r')variants.push(name.replace(/(^| )הגליל ה/,'$1גליל '))
@@ -24,11 +23,20 @@ const DaycareAreas=(()=>{
    row.members.push(t.name)
    row.count+=t.rows.length
   }
+  // Expand links and profiles from 4.7.2 to their original constituent towns.
+  // Subdistricts are never options and new links only contain visible filters.
+  const legacy=new Map()
   for(const t of list){
    add('t',t.name,t)
    const data=byTown[t.name]
    if(!Array.isArray(data))continue
-   for(const [i,k] of ['d','n','r'].entries())add(k,data[i],t)
+   add('d',data[0],t)
+   add('r',data[2],t)
+   if(data[1]){
+    const id='n:'+data[1]
+    if(!legacy.has(id))legacy.set(id,[])
+    legacy.get(id).push('t:'+t.name)
+   }
   }
   const rows=[...entries.values()]
   const rank=t=>t.k==='t'&&popular.includes(t.name)?popular.indexOf(t.name):popular.length
@@ -43,7 +51,7 @@ const DaycareAreas=(()=>{
    return found.sort((a,b)=>a.score-b.score||Number(a.row.k!=='t')-Number(b.row.k!=='t')||
     (!term&&rank(a.row)-rank(b.row))||compare(a.row.name,b.row.name)).map(f=>f.row)
   }
-  const keys=scope=>[...new Set((Array.isArray(scope)?scope:typeof scope==='string'&&scope?['t:'+scope]:[]).filter(k=>entries.has(k)))]
+  const keys=scope=>[...new Set((Array.isArray(scope)?scope:typeof scope==='string'&&scope?['t:'+scope]:[]).flatMap(k=>legacy.get(k)||[k]).filter(k=>entries.has(k)))]
   function pack(selected){
    const clean=keys(selected)
    return clean.length===0?'':clean.length===1&&clean[0].startsWith('t:')?clean[0].slice(2):clean
@@ -68,7 +76,7 @@ const DaycareAreas=(()=>{
    const ids=[]
    for(const [kind,field] of Object.entries(fields))for(const value of params.getAll(field)){
     const id=kind+':'+value
-    if(!entries.has(id))return null
+    if(!entries.has(id)&&!legacy.has(id))return null
     ids.push(id)
    }
    return pack(ids)
@@ -83,7 +91,7 @@ const DaycareAreas=(()=>{
   dialog('areas','יישובים ואזורים',`<div class="areaPicker">
    <div class="areaHead">
     <p>אפשר לשלב כמה יישובים ואזורים באותו חיפוש.</p>
-    <div class="areaBox">${icon('search')}<input id="areaQuery" type="text" placeholder="יישוב, מחוז, מועצה או נפה" aria-label="חיפוש יישוב, מחוז, מועצה או נפה" enterkeyhint="search" autocomplete="off" spellcheck="false"><button type="button" id="areaErase" aria-label="ניקוי שדה החיפוש" hidden>${icon('close')}</button></div>
+    <div class="areaBox">${icon('search')}<input id="areaQuery" type="text" placeholder="יישוב, מחוז או מועצה" aria-label="חיפוש יישוב, מחוז או מועצה" enterkeyhint="search" autocomplete="off" spellcheck="false"><button type="button" id="areaErase" aria-label="ניקוי שדה החיפוש" hidden>${icon('close')}</button></div>
     <div class="areaKinds" role="group" aria-label="סוג אזור">${Object.entries(types).map(([k,name])=>'<button type="button" data-kind="'+k+'">'+name+'</button>').join('')}</div>
     <div id="areaSelected" aria-label="בחירות" role="group"></div>
     <div class="areaSummary"><span id="areaCount" role="status" aria-live="polite"></span><button id="areaClear" type="button">כל הארץ</button></div>

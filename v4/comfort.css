@@ -1,0 +1,107 @@
+/* When the heading sticks, switch to the compact toolbar without moving
+   the results underneath it. The regular search remains available above. */
+#compactToggle,#dockFilter{align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 13px;flex:none;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--teal);font:560 .9rem/1.25 var(--round);box-shadow:var(--shadow)}
+#compactToggle{display:flex}
+#dockFilter{display:none}
+.past #dockFilter,#dockFilter:focus-visible{display:flex}
+#dockFilter.on,#compactToggle[aria-pressed=true]{background:var(--pale);border-color:var(--teal)}
+#compactToggle:hover,#dockFilter:hover{background:var(--pale)}
+#dockFilter .i,#compactToggle .i{width:19px;height:19px}
+#browse .resulthead .resultText{min-width:0;overflow-wrap:anywhere}
+#browse .resulthead{flex-wrap:wrap}
+.past #browse .resulthead{min-height:58px;padding:6px 0;box-shadow:0 1px 0 var(--line)}
+@media(min-width:801px){
+ body[data-page=search]{--compact-head:56px}
+ body[data-page=search].past{--head:var(--compact-head)}
+ body[data-page=search].past .mast{margin-block-end:calc(75px - var(--compact-head))}
+ .past .mast .brand img{width:37px;height:37px}
+ .past .mast .brand strong{font-size:1.32rem}
+ .past .mast .brand small{display:none}
+ .past #browse .resulthead{margin-bottom:19px}
+ .past #browse.split #panel{top:calc(var(--head) + 64px)}
+}
+@media(min-width:801px) and (max-width:1100px){
+ #browse #views button{padding-inline:10px}
+ #browse .resulthead{gap:7px}
+ #compactToggle,#dockFilter{padding-inline:9px}
+ .resulthead .resultText{flex-direction:column;gap:1px;align-items:start}
+ .resulthead .sorting{padding:0}
+ .resulthead .resultText h2{font-size:1.15rem}
+}
+@media(max-width:800px){
+ #compactToggle,#dockFilter{min-height:40px;font-size:.82rem;border-radius:13px}
+ #compactToggle{padding:0 9px;gap:4px}
+ #dockFilter{padding:0;width:40px}
+ #dockFilter span{display:none}
+ #browse .resulthead{column-gap:6px;row-gap:3px}
+ .past #browse .resulthead{box-shadow:0 0 0 var(--side) var(--bg);border-bottom:1px solid var(--line);margin-bottom:13px}
+ .past #browse #views button{padding-inline:8px}
+}
+@media(max-width:480px){
+ #compactToggle .i{display:none}
+ .past #browse #views button .i{display:none}
+ #browse .topsearch{display:none}
+}
+@media(max-width:370px){
+ #browse .resulthead{column-gap:4px}
+ #browse #views button{padding-inline:6px}
+ #browse #views button .i{display:none}
+ #compactToggle{padding-inline:6px}
+ .past #browse .resultText h2{font-size:.94rem}
+ .past #browse #views button{padding-inline:5px}
+}
+/* Compact cards keep the source date, address accuracy, age-specific count,
+   trends, match score, favorite and phone. The title opens the full card. */
+#browse:not(.map) #rows.compactResults{gap:9px}
+#rows.compactResults .card{position:relative;padding:12px 14px 10px 62px;border-radius:18px;contain-intrinsic-size:auto 136px;min-height:113px}
+#rows.compactResults .card .pal,#rows.compactResults .card>.stats,#rows.compactResults .card>.warn,
+#rows.compactResults .card .sourceStamp a,#rows.compactResults .card footer button{display:none}
+#rows.compactResults .card .name{font-size:1.04rem;line-height:1.25}
+#rows.compactResults .card .location{font-size:.82rem}
+#rows.compactResults .card .location b{white-space:normal}
+#rows.compactResults .card .badge{margin-top:6px}
+#rows.compactResults .card .sourceStamp{margin:5px 0 0;font-size:.77rem}
+#rows.compactResults .card .tv-badge{margin-top:5px;font-size:.77rem}
+/* Neutral historical notices stay in the details. Keep current trends. */
+#rows.compactResults .card .tv-badge:not(.tv-up,.tv-full,[class*="ins-"]){display:none}
+#rows.compactResults .card footer{border:0;padding:0;margin:0}
+#rows.compactResults .card .cardtop .ib,#rows.compactResults .card footer .call{position:absolute;inset-inline-end:11px;inline-size:40px;block-size:40px;margin:0;border-radius:14px}
+#rows.compactResults .card .cardtop .ib{top:11px}
+#rows.compactResults .card footer .call{bottom:11px}
+#rows.compactResults .card .cardtop .ib .i{width:20px;height:20px}
+@media(min-width:500px){
+ #rows.compactResults .cardtop{gap:11px}
+ #rows.compactResults .card .pal{display:inline-block;width:44px;height:44px}
+ #rows.compactResults .card :is(.sourceStamp,.tv-badge){margin-inline-start:55px}
+ #rows.compactResults .card .tv-badge{max-width:calc(100% - 55px)}
+}
+/* The optional welcome strip is in flow and never intercepts search. */
+#welcomeTour+.littleSky{top:42px}
+#welcomeTour{display:flex;align-items:center;gap:8px;justify-content:center;padding-block:3px;font:500 .91rem/1.4 var(--round)}
+#welcomeTour span,#welcomeTour button{display:inline-flex;align-items:center;gap:5px}
+#welcomeTour span{font:inherit;color:var(--ink)}
+#welcomeTour .i-spark{width:17px;height:17px;color:var(--warn)}
+#welcomeTour button{min-height:36px;border-radius:18px;font:580 .9rem/1.25 var(--round);color:var(--teal);background:var(--surface);padding:5px 12px}
+#welcomeTour button .i{width:16px;height:16px}
+#welcomeTour .ib{width:36px;height:36px;padding:0;background:none;color:var(--muted)}
+#welcomeTour button:hover{background:var(--pale)}
+.tourSteps{padding:0;margin:0 0 22px;list-style:none}
+.tourSteps li{display:flex;align-items:flex-start;gap:13px}
+.tourSteps li+li{margin-top:20px}
+.tourSteps li>span{background:var(--pale);color:var(--teal);padding:10px;border-radius:15px;display:grid;place-items:center;flex:none}
+.tourSteps li:nth-child(2)>span{background:var(--ok);color:var(--good)}
+.tourSteps li:nth-child(3)>span{background:var(--cream);color:var(--warn)}
+.tourSteps li h3{margin:0 0 4px;font-size:1.05rem}
+.tourSteps li p{line-height:1.52;color:var(--muted);margin:0;font-size:.94rem}
+.tourActions{display:flex;flex-wrap:wrap;gap:9px}
+.tourActions .primary{flex:1 1 13rem}
+@media(max-width:400px){
+ #welcomeTour{gap:4px;font-size:.81rem}
+ #welcomeTour button{font-size:.81rem;padding-inline:9px}
+ .tourSteps li{gap:10px}
+ .tourSteps li>span{padding:8px}
+ .tourActions .soft{flex:1}
+}
+@media(forced-colors:active){
+ #compactToggle[aria-pressed=true],#dockFilter.on{outline:2px solid Highlight}
+}

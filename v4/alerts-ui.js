@@ -45,8 +45,9 @@ window.AlertControls=(()=>{
  function panel(){
   if(alternate)return '<div class="box">'+link(canonical+'#alerts','הפעלת התראות באתר הראשי','soft')+'</div>'
   const s=state(),ids=[...new Set(s.watches.map(w=>w.id))]
-  const on=s.enabled&&ids.length>0&&!s.pendingDelete
-  const status=s.pendingDelete?'ממתין לביטול':s.denied?'חסום':!s.supported?'לא זמין':on?'פעיל · '+countLabel(ids.length):s.enrolled?'נדרש עדכון':'כבוי'
+  const subscribed=new Set([...ids,...(s.regions||[]).map(r=>r[0])]).size
+  const on=s.enabled&&subscribed>0&&!s.pendingDelete
+  const status=s.pendingDelete?'ממתין לביטול':s.denied?'חסום':!s.supported?'לא זמין':on?'פעיל · '+countLabel(subscribed):s.enrolled?'נדרש עדכון':'כבוי'
   const test=on?call('test','שליחת בדיקה','soft','',s.busy):''
   const cancel=s.enrolled?call(s.pendingDelete?'retry':'cancel',s.pendingDelete?'השלמת הביטול':'ביטול כל ההתראות','linkbtn weak','',s.busy):''
   const choose=eligible(s)?call('choose',icon('plus')+(ids.length?'הוספת מעון':'בחירת מעון וגיל'),'primary','',s.busy):''
@@ -56,6 +57,7 @@ window.AlertControls=(()=>{
     <div class="watchIntro"><div class="watchHeading"><h2 id="watchTitle">${icon('bell')}התראות כשמתפנה מקום</h2><span class="watchStatus${on?' isWatching':''}">${h(status)}</span></div>
     <p>${explanation}</p></div><div class="watchActions">${choose}${test}</div>
    </div>
+   ${window.Searches?.manage(s)||''}
    ${eligible(s)?window.SavedAlerts?.display()||'':''}
    ${help?`<p class="watchNotice" role="status">${h(help)}</p>`:''}
    ${ids.length?`<ul class="watchList">${ids.map(id=>row(id,s)).join('')}</ul>`:''}
@@ -145,6 +147,7 @@ window.AlertControls=(()=>{
  }
  function redraw(){
   window.SavedAlerts?.settled()
+  window.Searches?.settled()
   if(!ready)return
   const restore=rememberFocus()
   if(page==='updates'&&$('#watchPanel'))$('#watchPanel').outerHTML=panel()
@@ -158,7 +161,7 @@ window.AlertControls=(()=>{
   const dialogAtStart=mb.firstElementChild
   const updates=id?s.watches.filter(w=>w.id!==id).concat(indices.map(i=>({id,age:i}))):[]
   // Call from the original click, before awaiting any network or browser work.
-  const ok=await (updates.length?api.save(updates):api.clear())
+  const ok=await (id?api.save(updates):api.clear())
   if(ok){window.SavedAlerts?.manual(id);redraw()}
   if(dialogAtStart===mb.firstElementChild&&modal.open){
    if(currentModal==='watchEdit'&&ok)returnToCard(dialogAtStart)
@@ -172,7 +175,7 @@ window.AlertControls=(()=>{
    }
    else if(currentModal==='watchCancel')closeDialog()
   }
-  if(ok)toast(indices.length?'ההתראות נשמרו במכשיר הזה':updates.length?'ההתראות למעון בוטלו':'ההתראות במכשיר הזה בוטלו')
+  if(ok)toast(indices.length?'ההתראות נשמרו במכשיר הזה':id?'ההתראות למעון בוטלו':'ההתראות במכשיר הזה בוטלו')
   else if(currentModal!=='watchEdit')toast(reason(state())||'העדכון לא הושלם. נסו שוב.')
  }
  const actions={

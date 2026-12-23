@@ -99,7 +99,7 @@ self.addEventListener('push',e=>{
   let p
   try { p=e.data?.json() } catch { return }
   const test=p?.kind==='test'
-  if(!test && (p?.kind!=='open'||!Number.isInteger(p.count)||p.count<1||p.count>120))return
+  if(!test && (p?.kind!=='open'||!Number.isInteger(p.count)||p.count<1||p.count>9720))return
   // Keep names, age groups and locations off the lock screen. Never use
   // message-supplied links, HTML, titles or text, even for notification clicks.
   const id=!test&&p.count===1&&branch(p.id)?p.id:''

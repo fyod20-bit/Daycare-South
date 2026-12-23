@@ -242,6 +242,7 @@ function withSupplement(rows){
 function indexCenters(){
  reported=centers
  centers=withSupplement(reported)
+ Insights.capture(reported,localFile,read,save)
  towns.clear();searchText.clear();setPals()
  for(const d of centers){
   if(!towns.has(d.city))towns.set(d.city,{name:d.city,rows:[],variants:new Set([norm(d.city)])})
@@ -374,7 +375,9 @@ function syncMap(fit=true){
  if(mode==='list'||page!=='search')return
  if(!mapView)buildMap()
  if(!mapView)return
- mapView.update({rows:visible,origin,radius:origin?radius:0,age,fit,area:!!area,mode})
+ mapView.update({rows:visible,origin,radius:origin?radius:0,age,fit,area:!!area,mode,
+  home:currentMatch()?.home,work:currentMatch()?.work,homeApprox:currentMatch()?.homeApprox,workApprox:currentMatch()?.workApprox,
+  opened:localFile?new Set():Insights.opened(archive,age),hasSaved:Searches.any()})
 }
 const pals=new Map()
 const pal=(id,extra='')=>`<span class="pal pal${id} ${extra}" aria-hidden="true"></span>`
@@ -502,6 +505,11 @@ function filterHint(kind=changeFilter){
  return 'לפי קבוצת הגיל שנבחרה ודיווחי הזמינות. במעון עם דיווח יחיד אין עדיין שינוי להשוואה.'
 }
 
+function personalNews(){
+ const q=Searches.current()
+ const scope=[areaIndex.title(prefs.scope,true),radius?'עד '+radius+' ק״מ':'',area?'אזור המפה':'',prefs.owner,keyword].filter(Boolean).join(' · ')
+ return Insights.summary({age,allowed:areaIndex.cities(prefs.scope),include:Searches.predicate(q,areaIndex),isSaved,scope})
+}
 function syncControls(){
  $('#vacant').checked=prefs.vacant
  $('#dobCaption').textContent=ages[age]||'כל הגילים'
@@ -531,6 +539,11 @@ function syncControls(){
  $('#filterBtn').classList.toggle('on',!!items)
  const hint=[originHint,currentMatch()?.refill?'כתובות החיפוש האישי לא נשמרו. פתחו את ההעדפות שלי כדי להזין אותן שוב.':''].filter(Boolean).join(' · ')
  $('#hint').textContent=hint;$('#hint').hidden=!hint
+ const news=$('#news48')
+ news.innerHTML=localFile?'':Insights.banner(personalNews())
+ news.hidden=!news.innerHTML
+ Searches.track()
+ window.SearchComfort?.sync()
 }
 function card(d,tracking=false){
  const k=key(d),r=entry(k),fav=isSaved(k),com=compare.includes(k)
@@ -547,7 +560,7 @@ function card(d,tracking=false){
  ${ib('fav','heart',(fav?'הסרה מהמועדפים':'שמירה במועדפים')+' · '+titleLabel(d),k,fav?'loved':'')}</div>
  ${counts}
  ${scoreBlock(d)}
- ${!d.supplemental&&archive&&typeof TrendView!=='undefined'?TrendView.badge(Timeline.points(archive,d),age):''}
+ ${!d.supplemental&&archive&&typeof TrendView!=='undefined'?(Insights.badge(Timeline.points(archive,d),age)||TrendView.badge(Timeline.points(archive,d),age)):''}
  <div class="sourceStamp"><span>${d.supplemental?'אין דיווח זמינות מאומת לתשפ״ז':'דיווח מ־<bdi>'+h(d.date)+'</bdi>'}</span>${link('info.html#contact/'+encodeURIComponent(k),'דיווח על טעות','contactRoute')}</div>
  ${tracking?`<div class="tracker">${button('track',icon('check')+stages[r.stage||0],'chip',k)}<small>${h(sample)}</small></div>${r.notes?'<p class="excerpt">'+h(r.notes)+'</p>':''}`:''}
  <footer>${button('open','לפרטים'+icon('left'),'linkbtn readmore',k)}${button('review',icon('book')+'מידע וביקורות','linkbtn',k)}${button('compare',icon(com?'check':'compare')+(com?'בהשוואה':'השוואה'),com?'linkbtn added':'linkbtn',k)}${hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)}" title="${h(d.phone)}">${icon('phone')}</a>`:''}</footer></article>`
@@ -607,13 +620,15 @@ function navigate(p){
 function showMap(){
  requestAnimationFrame(()=>{if(mode!=='list'&&page==='search'){
   mapView?.resize()
-  if(sizeSmall())$('.resulthead').scrollIntoView({block:'start'})
+  if(sizeSmall()||mode==='map')SearchComfort.scrollResults()
  }})
 }
 function changeMode(v){
- mode=v;prefs.mode=v;remember();draw(!area);if(!sizeSmall())return requestAnimationFrame(()=>mapView?.resize())
- if(v==='list')$('.resulthead').scrollIntoView({block:'start'})
- else if(v==='map'||sizeSmall())showMap()
+ mode=v;prefs.mode=v;remember();draw(!area)
+ requestAnimationFrame(()=>{
+  if(v!=='list')mapView?.resize()
+  if(sizeSmall()||v==='map')SearchComfort.scrollResults()
+ })
 }
 function reset(){
  changeFilter=''
@@ -796,7 +811,7 @@ function centerHistory(d){
  if(d.supplemental)return ''
  const status=archiveState==='loading'?'טוענים את היסטוריית הזמינות…':'היסטוריית הזמינות אינה זמינה כרגע.'
  if(!archive||typeof TrendView==='undefined')return `<p class="help" role="status">${status}</p>`
- return (localFile?'<p class="help">הדיווח האחרון בתצוגה זו נטען מקובץ במכשיר.</p>':'')+TrendView.panel(Timeline.points(archive,d),age)
+ return (localFile?'<p class="help">הדיווח האחרון בתצוגה זו נטען מקובץ במכשיר.</p>':'')+Insights.details(Timeline.points(archive,d),age)+TrendView.panel(Timeline.points(archive,d),age)
 }
 function badges(d){
  const labels=[]
@@ -938,7 +953,7 @@ function drawOther(){
  }else if(page==='towns'){
   title='איפה מחפשים מעון?'
   actions=button('areas',icon('pin')+'בחירה מרובה ואזורים','primary')+button('town','כל הארץ','soft','')+button('agepicker',icon('baby')+(ages[age]||'כל הגילים'),'soft')
-  desc='לחצו על יישוב לחיפוש מהיר או שלבו כמה יישובים, מחוזות, מועצות אזוריות ונפות. הזמינות כאן מחושבת לפי קבוצת הגיל בלבד.'
+  desc='לחצו על יישוב לחיפוש מהיר או שלבו כמה יישובים, מחוזות ומועצות אזוריות. הזמינות כאן מחושבת לפי קבוצת הגיל בלבד.'
   content=`<div class="townBar"><label>${icon('search')}<input autocomplete="off" type="search" id="townQuery" placeholder="שם היישוב" value="${h(directorySearch)}" aria-label="שם היישוב לחיפוש"></label>
    <select id="townOrder" aria-label="מיון יישובים">${options([['size','לפי מספר מעונות'],['open','לפי זמינות'],['name','לפי א-ב']],directoryOrder)}</select></div>
    <div class="rail">${popular.filter(t=>towns.has(t)).map(t=>button('town',t,'townBtn',t)).join('')}</div>
@@ -1042,6 +1057,7 @@ async function shareAction(send){
 function hashPage(){
  if(!ready)return
  const hash=location.hash.slice(1)
+ if(hash==='searches'){navigate('search');Searches.open();return}
  if(hash==='transfer'){navigate('search');window.SouthTransfer?.open();return}
  if(hash.startsWith('family=')){window.FamilyBoard?.receive(location.hash);navigate('family');return}
  if(hash==='alerts'||hash.startsWith('alert=')){
@@ -1256,6 +1272,8 @@ async function maybeRefresh(){
 document.addEventListener('visibilitychange',maybeRefresh)
 window.addEventListener('pageshow',maybeRefresh)
 function clearPrivateViews(){
+ window.Insights?.reset()
+ window.Searches?.reset()
  sessionMatch=null;scores.clear();gains.clear()
  clearQuery();opts.replaceChildren();suggested=[];cursor=-1
  dob='';radius=0;area=null;selectedKey='';stageFilter='';savedView='all'
@@ -1304,7 +1322,7 @@ function syncPersonal(){
  }else if(ready){
   if(!modal.open||currentModal==='share'||currentModal==='picker'||currentModal==='confirm'||
      (currentModal==='center'&&(staleCenter||changedComparison||changedPrefs))||
-     (changedPrefs&&['age','personal','filter','sorter','menu','profile','areas'].includes(currentModal))){
+     (changedPrefs&&['age','personal','filter','sorter','menu','profile','areas','searches','saveSearch','searchAlert','dropSearch','insights'].includes(currentModal))){
    if(modal.open){closeDialog();toast('הנתונים עודכנו בלשונית אחרת. פתחו מחדש כדי לערוך.')}
    mb.replaceChildren()
   }
@@ -1321,7 +1339,7 @@ function eraseProfile(){
  const revoke=alerts?.clear()
  const empty={epoch:Math.max(Date.now(),epoch+1)}
  const retained=save(profileKey,empty)
- let ok=removeStored([...legacyKeys,'seen','history'])
+ let ok=removeStored([...legacyKeys,'seen','history','visit48'])
  if(!retained)ok=removeStored([profileKey])&&ok
  profileText=retained?JSON.stringify(empty):null
  try{ok=localStorage.getItem(storage+profileKey)===profileText&&ok}catch{ok=false}
@@ -1390,8 +1408,9 @@ function menu(section){
  <section><h3 id="helpTitle">מידע ועזרה</h3>
  <nav class="menuInfo" aria-labelledby="helpTitle">${menuLinks('.guideLinks')}</nav></section>
  <h3 id="preferencesTitle" tabindex="-1">הגדרות ומידע</h3>
+ <div class="wrap">${button('searches',icon('search')+'החיפושים שלי','soft')}${button('quick-tour',icon('book')+'היכרות קצרה עם האתר','soft')}</div>
  <label>תצוגה<select data-change="theme">${options([['system','לפי המכשיר'],['light','מצב בהיר'],['dark','מצב כהה']],prefs.theme)}</select></label>
- ${button('profile',icon('spark')+'החיפוש שלי','soft')}
+ ${button('profile',icon('spark')+'התאמה אישית','soft')}
  <div class="box">${check('rememberAddresses','לזכור את חמש הכתובות האחרונות במכשיר',prefs.recent)}
  <small>נשמרות רק כתובות שנבחרו מההצעות. כיבוי מוחק אותן. השמירה של כתובות הבית והעבודה בהעדפות נפרדת.</small></div>
  ${check('daily','בדיקה יומית אוטומטית במכשיר',!prefs.pauseDaily)}
@@ -1424,6 +1443,9 @@ function showPoint(d){
  navigate('map');requestAnimationFrame(()=>{mapView?.focus(d);if(!keep)toast('הסינון הורחב כדי להציג את המעון שנבחר')})
 }
 const actions={
+ ...window.Searches?.actions,
+ ...window.SearchComfort?.actions,
+ insights:()=>dialog('insights','מה חדש מאז הביקור האחרון',Insights.panel(personalNews())),
  ...window.AlertControls?.actions,
  ...window.SavedAlerts?.actions,
  'import-south':()=>window.SouthTransfer?.open(),
@@ -1541,7 +1563,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=4.7.2',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=4.8.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1557,6 +1579,7 @@ function setPublicSnapshot(data){
  weekScope=publishedAreas.pack(publishedAreas.keys(weekScope))
  publishedCenters.clear()
  for(const d of data)publishedCenters.add(key(d))
+ if(ready)Searches.queue()
 }
 // Load independently so a missing or slow history never blocks the main search.
 async function loadArchive(reload=false){
@@ -1593,7 +1616,7 @@ function group(ds){
 function buildMap(){
  if(mapView||!ready)return
  try{
-  mapView=initMapView(null,{group,open:d=>openCenter(key(d)),setPoint:p=>{setOrigin(p,'נקודה במפה','');toast('נקודת המוצא עודכנה')},
+  mapView=initMapView(null,{group,searches:()=>Searches.open(),open:d=>openCenter(key(d)),setPoint:p=>{setOrigin(p,'נקודה במפה','');toast('נקודת המוצא עודכנה')},
   area:b=>{area=b;draw(!b);toast(b?countLabel(visible.length)+' באזור שנבחר':'סינון המפה בוטל')}})
  }catch(e){console.error(e);toast('המפה לא נטענה. ניתן להמשיך ברשימה.')}
 }
@@ -1634,6 +1657,7 @@ async function init(){
   home:homeURL,calendar,changed:()=>{if(page==='family')drawOther()}
  })
  window.AlertControls?.init()
+ Searches.init()
  window.SavedAlerts?.queue()
  if(currentMatch()&&prefs.order==='match'&&!location.hash)matchOrigin()
  if(location.hash)hashPage();else draw()

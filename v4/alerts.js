@@ -23,9 +23,19 @@
     }
     return [...watches.values()]
   }
+  // These are local saved-search handles and their combined set of center
+  // and age pairs. Only the deduplicated pairs are sent to the service.
+  function regional(r){
+    const regions=r?.regions||[],searchIds=r?.searchIds||[]
+    if(!Array.isArray(regions)||regions.length>3200||!Array.isArray(searchIds)||
+      searchIds.some(id=>typeof id!=='string'||!/^[-\w]{1,64}$/.test(id))||
+      regions.some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||!/^[1-9]\d{0,8}$/.test(pair[0])||!Number.isInteger(pair[1])||pair[1]<1||pair[1]>7)||
+      new Set(regions.map(p=>p[0])).size!==regions.length||!!regions.length!==!!searchIds.length)fail('invalid')
+    return {regions:regions.map(([id,mask])=>[id,mask]),searchIds:[...new Set(searchIds)]}
+  }
   function state(){
     return {
-      watches:normalize(record?.watches||[]),enabled:permitted()&&fresh(record),
+      watches:normalize(record?.watches||[]),...regional(record),enabled:permitted()&&fresh(record),
       supported:supported(),denied:supported()&&Notification.permission==='denied',
       busy,pendingDelete:record?.mode==='deleting',enrolled:!!record,error
     }
@@ -39,7 +49,8 @@
       if(typeof r?.key!=='string'||!/^[\w-]{43}$/.test(r.key))return null
       if(r.mode==='deleting')return {mode:'deleting',key:r.key}
       const watches=normalize(r.watches)
-      if(r.mode==='pending'||(watches.length&&['active','stale'].includes(r.mode)))return {...r,watches}
+      const extra=regional(r)
+      if(r.mode==='pending'||((watches.length||extra.regions.length)&&['active','stale'].includes(r.mode)))return {...r,watches,...extra}
     }catch{}
     return null
   }
@@ -130,11 +141,12 @@
     if(load()?.key===token)commit(null)
     else record=load()
   }
-  async function register(watches,manual,mayRotate=manual&&!record){
+  async function register(watches,manual,extra,mayRotate=manual&&!record){
     const pm=await manager()
     let sub=await pm.getSubscription()
     if(manual){
       const config=await request('/config','GET')
+      if(extra.regions.length&&!config.regional)fail('service')
       const publicKey=decode(config?.publicKey||'')
       if(publicKey.length!==65||publicKey[0]!==4)fail('service')
       unchanged()
@@ -160,12 +172,17 @@
     if(manual){
       // Persist the key before making a request whose result might be lost.
       // Keep the previous selection until the server has confirmed the new one.
-      try{commit({mode:'pending',key:token,endpoint:fingerprint,watches:prior?.watches||[]})}
+      try{commit({mode:'pending',key:token,endpoint:fingerprint,watches:prior?.watches||[],...regional(prior)})}
       catch(e){if(!record)await unsubscribe(sub);throw e}
     }
     const {endpoint,keys}=sub.toJSON()
     const subscription={endpoint,expirationTime:sub.expirationTime??null,keys:{auth:keys.auth,p256dh:keys.p256dh}}
-    try{await request('/push','POST',token,{subscription,watches})}
+    try{
+      const payload={subscription,watches}
+      if(extra.regions.length)payload.regions=extra.regions
+      const answer=await request('/push','POST',token,payload)
+      if(extra.regions.length&&!answer?.regional)fail('service')
+    }
     catch(e){
       if(manual&&['400','409','422','423','429'].includes(e.message)){
         unchanged()
@@ -173,12 +190,12 @@
         commit(prior)
         // The browser retained an endpoint after the original key was lost.
         // Rotate that orphan once, only on an explicit first enrollment.
-        if(!prior&&mayRotate&&e.message==='409')return register(watches,true,false)
+        if(!prior&&mayRotate&&e.message==='409')return register(watches,true,extra,false)
       }
       throw e
     }
     unchanged()
-    commit({mode:'active',key:token,endpoint:fingerprint,watches,time:Date.now()})
+    commit({mode:'active',key:token,endpoint:fingerprint,watches,...extra,time:Date.now()})
   }
   function explain(e){
     if(record?.mode==='deleting')return 'הביטול טרם הושלם. ננסה שוב עם החזרה לרשת.'
@@ -198,7 +215,7 @@
     }
   }
 
-  async function execute(action,watches){
+  async function execute(action,watches,extra){
     if(action==='clear'){
       try{record=load()}catch{/* Still revoke any key held in this tab. */}
       return remove()
@@ -215,10 +232,10 @@
       if(!permitted()||record?.mode!=='active')return
       if(!fresh(record))fail('missing')
     }
-    await register(watches||record.watches,action==='save')
+    await register(watches||record.watches,action==='save',extra||regional(record))
   }
-  function run(action,list){
-    if(action==='save'&&Array.isArray(list)&&!list.length)action='clear'
+  function run(action,list,selection){
+    if(action==='save'&&Array.isArray(list)&&!list.length&&!(selection||record)?.regions?.length)action='clear'
     if(busy){
       // Always honor a profile wipe, even in the middle of a slow opt-in.
       if(action==='clear')return job.then(()=>run('clear'))
@@ -229,16 +246,17 @@
     clearTimeout(retryTimer)
     job=(async()=>{
       try{
-        let watches
+        let watches,extra
         if(action==='save'){
           watches=normalize(list)
+          extra=regional(selection||record)
           unchanged()
           if(record?.mode==='deleting')fail('delete')
           if(!supported()||state().denied)fail('permission')
           // Permission requests must start during the user's click.
           if(!permitted()&&await Notification.requestPermission()!=='granted')fail('permission')
         }
-        const work=()=>execute(action,watches)
+        const work=()=>execute(action,watches,extra)
         if(navigator.locks?.request)await navigator.locks.request(storage,work)
         else await work()
         return true
@@ -275,5 +293,7 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
     return sync()
   }
-  window.VacancyAlerts={init,state,save:w=>run('save',w),test:()=>run('test'),clear:()=>run('clear')}
+  window.VacancyAlerts={init,state,save:w=>run('save',w),
+    saveRegions:(regions,searchIds)=>run('save',record?.watches||[],{regions,searchIds}),
+    test:()=>run('test'),clear:()=>run('clear')}
 })()

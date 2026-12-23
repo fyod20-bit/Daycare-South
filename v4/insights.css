@@ -1,0 +1,105 @@
+/* Search news, per-visit results and recent report patterns. */
+#news48:empty{display:none}
+.insBanner,.insNews,.insTrends{
+  font-family:var(--round);
+  font-variant-numeric:tabular-nums;
+  text-align:start;
+  overflow-wrap:anywhere;
+  line-height:1.45;
+  color:var(--ink)
+}
+.insBanner{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  background:var(--ok);
+  color:var(--good);
+  padding:.65rem .9rem;
+  margin-block:.55rem;
+  width:100%;
+  border-radius:17px;
+  font-size:.94rem
+}
+.insBanner svg{flex:none}
+.insBanner strong,.insBanner small{display:block}
+.insBanner strong{font-weight:620}
+.insBanner small{font-size:.84rem}
+.insBanner::after,.insGroup>summary::after,.insEntry::after{
+  content:'';
+  flex:none;
+  display:inline-block;
+  width:.43rem;
+  height:.43rem;
+  border-block-end:2px solid;
+  border-inline-end:2px solid;
+  transform:rotate(45deg);
+  margin-inline:.25rem
+}
+.insBanner::after,.insEntry::after{margin-inline-start:auto}
+.insGroup>summary::after{transform:rotate(-45deg)}
+.insGroup[open]>summary::after{transform:rotate(135deg)}
+.insBanner:hover,.insBanner:focus-visible{box-shadow:inset 0 0 0 1.5px currentColor}
+.insNews{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}
+.insNews p{margin:0 0 .35rem}
+.insNews .insScope{font-weight:620;color:var(--teal);margin:0}
+.insNews small,.insTrends small{font-size:.85rem;color:var(--muted)}
+.insGroup{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0}
+.insGroup>summary{
+  display:flex;
+  gap:.5rem;
+  align-items:center;
+  min-height:53px;
+  padding:.68rem .7rem;
+  list-style:none;
+  border-radius:16px;
+  font-size:.98rem;
+  cursor:pointer;
+  color:var(--ink)
+}
+.insGroup>summary strong{font-weight:550}
+.insGroup>summary b{margin-inline-start:auto;font-size:1.05rem}
+.insGroup>summary::-webkit-details-marker{display:none}
+.insGroup>summary:hover,.insEntry:hover{background:var(--wash)}
+.insGroup>summary:focus-visible,.insEntry:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.insEntry{
+  display:grid;
+  width:100%;
+  gap:.23rem .5rem;
+  grid-template-columns:minmax(0,1fr) auto;
+  border-top:1px solid var(--line);
+  background:var(--surface);
+  text-align:start;
+  color:var(--ink);
+  line-height:1.45;
+  min-height:48px;
+  padding:.65rem 1rem;
+  border-radius:0;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 96px
+}
+.insEntry:last-child{border-radius:0 0 16px 16px}
+.insEntry>:is(strong,span,small){grid-column:1}
+.insEntry::after{grid-column:2;grid-row:1/4;align-self:center;color:var(--teal)}
+.insEntry strong{font-weight:580;color:var(--teal)}
+.insEntry strong span{color:var(--rose)}
+.insEntry>span{font-size:.92rem}
+.insGlyph{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;font-size:1.1rem;flex:none}
+.insGroup .insGlyph,.tv-badge.ins-opened,.insTrendRow .ins-opened{background:var(--pale);color:var(--teal)}
+.insGroup.ins-favorites .insGlyph,.insGroup.ins-filled .insGlyph,.tv-badge.ins-filled,.insTrendRow .ins-filled{
+  background:#ffeaf0;color:#9e3049
+}
+.dark .insGroup.ins-favorites .insGlyph,.dark .insGroup.ins-filled .insGlyph,.dark .tv-badge.ins-filled,.dark .insTrendRow .ins-filled{
+  background:#533448;color:#ffcad4
+}
+.insGroup.ins-opened .insGlyph,.tv-badge.ins-stable,.insTrendRow .ins-stable{background:var(--ok);color:var(--good)}
+.tv-badge.ins-falling,.insTrendRow .ins-falling{background:var(--cream);color:var(--warn)}
+.insTrends{display:grid;grid-template-columns:minmax(0,1fr);margin-block:1rem;gap:.55rem}
+.insTrends h3{font-size:1.04rem;margin:0}
+.insTrendRow{display:grid;grid-template-columns:3.9rem minmax(0,1fr) minmax(0,auto);align-items:center;gap:.3rem;font-size:.88rem}
+.insTrendRow span{font-weight:550}
+.insTrendRow b{font-size:.84rem;font-weight:550;border-radius:12px;padding:.2rem .52rem;justify-self:start}
+.insTrendRow bdi{text-align:left}
+.insSR{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(forced-colors:active){
+ .insBanner,.insGlyph,.insTrendRow b,.tv-badge{outline:1px solid}
+}

@@ -24,7 +24,7 @@
 .areaBox .i{flex:none;width:19px;height:19px}
 #areaQuery{width:100%;min-width:0;min-height:44px;border:none;outline:0;background:transparent;font:450 1rem/1.25 var(--round);color:var(--ink)}
 #areaErase{display:grid;place-items:center;background:transparent;color:var(--muted);min-width:36px;min-height:40px;padding:0}
-.areaKinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--wash);padding:4px;border-radius:15px;margin-top:11px}
+.areaKinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--wash);padding:4px;border-radius:15px;margin-top:11px}
 .areaKinds button{min-height:40px;border-radius:12px;font:580 .93rem/1.22 var(--round);background:none;color:var(--teal);padding:3px;overflow-wrap:anywhere}
 .areaKinds button[aria-pressed=true]{background:var(--violet);color:white;box-shadow:0 1px 3px #32176d22}
 .areaKinds button:hover:not([aria-pressed=true]){background:var(--pale)}

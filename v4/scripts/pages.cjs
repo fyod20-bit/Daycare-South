@@ -23,6 +23,7 @@ const own = ['registry.json','branches.json','national-address.js','addr-00.bin'
 own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
 own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.webmanifest')
 own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js','areas.css','areas.js','regions.json')
+own.push('searches.js','searches.css','insights.js','insights.css','comfort.js','comfort.css')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')

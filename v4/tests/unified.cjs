@@ -44,3 +44,7 @@ assert(app.includes("menuLinks('.directoryLinks')")&&app.includes("menuLinks('.g
 assert(app.includes('FamilyBoard')&&app.includes('SavedAlerts')&&app.includes('publicSnapshot'))
 console.log('Unified search, supplemental precedence, opt-in favorite notifications and preservation of manual alerts passed.')
 require('./areas.cjs')
+require('./comfort.cjs')
+require('./insights.cjs')
+require('./map48.cjs')
+require('./searches.cjs')

@@ -1,0 +1,38 @@
+.searchPair{display:flex;align-items:stretch;gap:10px;margin:8px 0 0}
+.searchPair #personalize,.searchPair #savedSearches{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;min-height:44px;border-radius:15px;padding:6px 15px;background:var(--pale);color:var(--teal);margin:0;font:590 1rem/1.2 var(--round)}
+.searchPair #personalize.hasMatch{background:var(--violet);color:white}
+.searchPair #savedSearches{background:var(--surface);border-color:var(--line)}
+.searchPair #savedSearches:hover{border-color:var(--teal)}
+#savedSearches .i,.myQueries .i{width:19px;height:19px;flex:none}
+.myQueries{overflow-wrap:anywhere}
+.myQueries p{margin:0}
+.myQueries small,.myQueries p{font-size:.94rem;line-height:1.55;color:var(--muted);display:block}
+.myQueries .newQuery{padding:14px;border-radius:18px;background:var(--pale);display:grid;gap:7px}
+.myQueries .newQuery strong{color:var(--teal)}
+.myQueries .newQuery button{margin-top:3px}
+.myQueries .savedQuery{border-radius:18px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.myQueries .runQuery,.myQueries .recentQuery{width:100%;background:transparent;display:flex;align-items:center;gap:10px;min-height:46px;color:var(--teal);text-align:start;padding:12px 14px}
+.myQueries .runQuery:is(:hover,:focus-visible),.myQueries .recentQuery:hover{background:var(--wash)}
+.myQueries .runQuery:focus-visible{outline-offset:-4px}
+.myQueries .runQuery span{flex:1;min-width:0}
+.myQueries .runQuery strong{display:block;font:650 1.12rem var(--round);color:var(--ink);margin-bottom:3px}
+.myQueries .sqBtns,.myQueries .recentHead{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.myQueries .savedQuery .sqBtns{border-top:1px solid var(--line);padding:6px 10px}
+.myQueries .sqBtns button,.myQueries .recentHead button{min-height:42px;padding:5px 9px;font-size:.93rem}
+.myQueries .sqBtns button:first-child{margin-inline-end:auto}
+.myQueries .sqBtns .on{background:var(--pale);color:var(--teal)}
+.myQueries .recentHead{justify-content:space-between}
+.myQueries .recentQuery{border:1px solid var(--line);font-size:.95rem;border-radius:14px}
+.myQueries #sqStatus:empty{display:none}
+.myQueries #newQueryData .check{margin-top:12px}
+.myQueries #queryName{max-width:100%;font-size:1rem}
+@media(max-width:800px){
+ .searchPair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .searchPair #personalize,.searchPair #savedSearches{padding:7px 4px;font-size:.925rem;gap:4px;min-width:0;overflow-wrap:anywhere}
+ .searchPair .i{width:17px;flex:none}
+}
+@media(max-width:360px){
+ .myQueries .sqBtns{gap:2px}
+ .myQueries .sqBtns button{padding-inline:5px}
+ .searchPair #savedSearches .i{display:none}
+}

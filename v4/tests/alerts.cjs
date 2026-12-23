@@ -71,7 +71,7 @@ function build({permission='default',deny=false,unsupported=false,store={},block
       if(method==='POST'&&srv.pause){srv.started();await srv.pause}
       if(srv.fail===method)throw Error('offline')
       const status=method==='GET'?200:srv.nextStatus?.shift()||srv.status||200
-      return {ok:status===200,status,json:async()=>({ok:true,publicKey:testKey})}
+      return {ok:status===200,status,json:async()=>({ok:true,publicKey:testKey,regional:true})}
     }
   }
   if(!unsupported)ctx.PushManager={}
@@ -81,6 +81,31 @@ function build({permission='default',deny=false,unsupported=false,store={},block
   srv.start=srv.alerts.init(()=>updates.push(plain(srv.alerts.state())))
   srv.ctx=ctx
   return srv
+}
+
+async function regional(){
+  const s=build(),p=s.alerts
+  const regions=Array.from({length:2043},(_,i)=>[String(i+2000),7])
+  assert(!await p.saveRegions([['2001',8]],['test']))
+  assert.equal(s.requests,0)
+  assert(await p.saveRegions(regions,['localName']))
+  assert.equal(s.requests,1)
+  assert.deepEqual(s.calls.at(-1).body.regions,regions)
+  assert(!JSON.stringify(s.calls).includes('localName'))
+  assert.deepEqual(plain(p.state().watches),[])
+  assert(await p.save([pair]))
+  assert.deepEqual(s.calls.at(-1).body.regions,regions)
+  assert(await p.save([]))
+  assert(p.state().enabled)
+  assert.deepEqual(plain(p.state().searchIds),['localName'])
+  assert(await p.save([pair]))
+  assert(await p.saveRegions([],[]))
+  assert.deepEqual(s.calls.at(-1).body.watches,[pair])
+  assert(!('regions' in s.calls.at(-1).body))
+  assert(await p.saveRegions([['2000',1]],['again']))
+  assert(await p.clear())
+  assert.equal(s.calls.at(-1).method,'DELETE')
+  assert(!p.state().enrolled)
 }
 
 async function client(){
@@ -260,9 +285,11 @@ async function worker(){
   const push=data=>dispatch('push',{data:{json:()=>data}})
   const click=data=>dispatch('notificationclick',{notification:{data,close(){}}})
   await push({kind:'open',count:0})
-  await push({kind:'open',count:121})
+  await push({kind:'open',count:9721})
   await push({kind:'invalid',count:1})
   assert.equal(notes.length,0)
+  await push({kind:'open',count:6129})
+  assert.equal(notes.length,1)
   await push({kind:'test',url:'https://evil.invalid/'})
   await click(notes.at(-1).data.data)
   assert.equal(opened.at(-1),scope+'#alerts')
@@ -281,6 +308,7 @@ async function worker(){
 
 ;(async()=>{
   await client()
+  await regional()
   await edgeCases()
   await worker()
   console.log('National alerts passed opt-in, minimal payloads, age changes, test, renewals, removal, retry, privacy, concurrency and click routing.')
