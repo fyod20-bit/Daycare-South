@@ -85,7 +85,7 @@
       const data=await r.json()
       if(data?.ok!==true)fail('service')
       return data
-    }finally{clearTimeout(timer)}
+    }catch(e){globalThis.MaonMetrics?.error('push');throw e}finally{clearTimeout(timer)}
   }
   async function manager(){
     const sw=navigator.serviceWorker

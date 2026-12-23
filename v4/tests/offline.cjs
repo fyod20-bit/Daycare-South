@@ -71,7 +71,7 @@ const owned=()=>[...data.keys()].filter(k=>k.startsWith('maon-national-public-')
  assert(first.downloads.includes(scope+'supplement.json'))
  for(const file of ['private.json','cities/ashkelon/index.html','directory.js','alerts-sw.js','/api/push'])assert(!first.downloads.includes(scope+file))
  for(const dest of ['https://tile.openstreetmap.org/0/0/0.png','https://example.invalid/v4/push','snapshot.json?email=private',
-    'v4/room','notes-private.json','app.js?ui=4.8.0','api/push','private.json','daycares/18648/'])assert.equal(first.get(dest),undefined)
+    'v4/room','notes-private.json','app.js?ui=4.9.0','api/push','private.json','daycares/18648/'])assert.equal(first.get(dest),undefined)
  assert.equal(first.get('app.js',{method:'POST'}),undefined)
  assert.equal(first.get('app.js',{headers:new Headers({authorization:'secret'})}),undefined)
  assert.equal(first.get('app.js',{headers:new Headers({range:'bytes=0-1'})}),undefined)

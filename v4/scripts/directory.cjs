@@ -32,7 +32,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const css = '/directory.css?v=4.8.0'
+const css = '/directory.css?v=4.9.0'
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
 const icons = {
   bell:'M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8M10 20a2.3 2.3 0 0 0 4 0',
@@ -51,7 +51,7 @@ const nav = (dir,active) => Object.entries(routes).map(([key,label])=>
 const search = href('/',icon('map')+'לחיפוש במפה','primary')
 const footer = `<footer><div class="wrap">
 <nav aria-label="מידע ועזרה">${link('/info#contact','יצירת קשר ותיקונים')}${link('/info#privacy','פרטיות')}${link('/info#accessibility','נגישות')}${link('/info#terms','תנאי שימוש')}${link('/info#sources','מקורות ורישיונות')}</nav>
-<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.8.0</p>
+<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.9.0</p>
 <p>נתונים מ<a href="https://daycareclasssearch.labor.gov.il/" rel="noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" rel="noreferrer">הסדנא לידע ציבורי</a>
 ברישיון <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a> · <a href="/snapshot.json" download>הורדת המאגר</a></p></div></footer>`
 const website = {'@type':'WebSite','@id':site+'/#website',name:brand,url:site+'/',inLanguage:'he-IL'}
@@ -82,7 +82,7 @@ function decorate(original,url,title,desc) {
   return original.replace(/<title>[^<]*<\/title>|<meta (?:property="og:[^"]+"|name="description")[^>]*>|<link rel="canonical"[^>]*>/g,'')
     .replace('</head>',()=>meta+metadata(url,title,desc,[website,page])+'\n</head>')
 }
-function page({url,title,description,trail,body,entity,collection=false,error=false}) {
+function page({url,title,description,trail,body,entity,metricCity,metricCenter,collection=false,error=false}) {
   const fullTitle = title+' | '+brand
   const crumbs = [home,...trail]
   const dir = url.split('/')[1]
@@ -95,14 +95,16 @@ function page({url,title,description,trail,body,entity,collection=false,error=fa
   return `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="maon-build" content="4.8.0">
+<meta name="maon-build" content="4.9.0">
 <meta name="theme-color" content="#fff4d1">
 ${head}
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/trend-view.css?v=4.8.0">
-<script src="/directory.js?v=4.8.0" defer></script></head>
+<link rel="stylesheet" href="/trend-view.css?v=4.9.0">
+${metricCity?'<meta name="maon-city" content="'+h(metricCity)+'">':metricCenter?'<meta name="maon-center" content="'+h(metricCenter)+'">':''}
+<script src="/metrics.js?v=4.9.0" defer></script>
+<script src="/directory.js?v=4.9.0" defer></script></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast">${href('/',logo,'brand')}<nav aria-label="ניווט ראשי">${nav(dir,trail.length===1)}</nav>${search}</div></header>
 <main class="wrap" id="main" tabindex="-1">
@@ -175,7 +177,7 @@ function groupPage(group,dir,data) {
   const networks = city ? [...new Set(rows.map(r=>r.networkSlug).filter(Boolean))].map(slug=>data.networks.find(n=>n.slug===slug)) : []
   const more = networks.length ? `<section class="more"><h2>רשתות ומפעילים ב${h(name)}</h2><div class="chips">${networks.map(n=>link(urlFor('networks',n.slug),n.name)).join('')}</div></section>` : ''
   const list = city ? rows : [...rows].sort((a,b)=>a.city.localeCompare(b.city,'he'))
-  return page({url,title:title+' – מקומות פנויים לפי גיל בתשפ״ז',trail:guideTrail(dir,url,name),
+  return page({url,metricCity:city?name:null,title:title+' – מקומות פנויים לפי גיל בתשפ״ז',trail:guideTrail(dir,url,name),
     description:`${title} לשנת תשפ״ז (2026–2027). ${lead} נכון ל־${data.date}. בדקו כתובות, זמינות לתינוקות, פעוטות ובוגרים ופרטי קשר.`,
     collection:true,entity:listSchema(list.map(r=>[centerUrl(r),r.name+' · '+r.city])),
     body:hero(year,title,h(lead),action+share)+
@@ -234,12 +236,12 @@ function centerPage(r,group,data) {
     ${TrendView.panel(r.points)}${link('/#updates','לכל השינויים בזמינות')}</section>
     <section class="box"><h2>יצירת קשר והגעה</h2>
     <p>${addressLine}</p>${caution?`<p class="notice">${h(caution)}</p>`:''}
-    <div class="actions">${contact}</div>${!r.phone?`<p>${link(deep,'לבדיקת פרטי קשר בכרטיס המעון')}</p>`:''}
+    <div class="actions">${contact}</div><p>${link(deep,'לדיווחי הורים ולהוספת עדכון בכרטיס המעון')}</p>${!r.phone?`<p>${link(deep,'לבדיקת פרטי קשר בכרטיס המעון')}</p>`:''}
     ${hours}${reviews}</section></div>
     <section class="box"><h2>על המעון</h2><dl>${details.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="muted">הפרטים משקפים את הדיווח מ־${h(r.date)} ומידע משלים מהמאגרים של ${external(data.labor,'משרד העבודה')} ו${external(data.edu,'משרד החינוך')}. לפני הרישום כדאי לאמת את הפרטים, הרישוי והזמינות עם המעון.</p>
     ${link('/info#contact/'+r.id,'דיווח על טעות בפרטי המעון')}</section></div>${others}${reading(['first-call','visit','supervision'])}`
-  return page({url,title,description,trail:[[urlFor('cities'),routes.cities],[cityUrl(r),r.city],[url,r.name]],body,entity})
+  return page({url,metricCenter:r.id,title,description,trail:[[urlFor('cities'),routes.cities],[cityUrl(r),r.city],[url,r.name]],body,entity})
 }
 function guidePage(g) {
   assert(g.sections.length>1 && g.description && g.sources.length)

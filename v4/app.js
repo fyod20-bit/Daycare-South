@@ -425,8 +425,14 @@ function suggestionsQuick(){
  opts.innerHTML=history+`<div class="nearby" role="presentation"><strong aria-hidden="true">באיזה אזור לחפש?</strong><div class="wrap" role="presentation">${popular.filter(t=>towns.has(t)).map(t=>button('town',t,'townBtn',t)).join('')}</div></div>${button('areas',icon('pin')+'בחירת כמה יישובים או אזור שלם','opt')}${button('pick',icon('map')+'בחירת נקודה במפה','opt')}`
  showSuggestions()
 }
+function countTowns(scope){
+ if(!localFile&&window.MaonMetrics?.enabled()){
+  for(const id of areaIndex.keys(scope))if(id.startsWith('t:'))window.MaonMetrics.town(id.slice(2))
+ }
+}
 function setTown(t){
  if(t&&!towns.has(t))return
+ if(t)countTowns(t)
  setScope(t,true)
 }
 function setScope(scope,replaceSearch=false){
@@ -476,6 +482,7 @@ function openAreas(from){
    back(scope)
    if(nested)return
    if(week){weekScope=scope;weekLimit=pageSize;drawOther();focusOn($('#weekScope'));return}
+   countTowns(scope)
    setScope(scope)
   }
  })
@@ -801,6 +808,7 @@ function details(d){
  ${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
  ${d.supplemental?'<p class="help">כרטיס מידע משלים מגרסת הדרום. פרטי הפעילות לא אומתו לשנת תשפ״ז. יש לברר אותם ישירות מול המפעיל.</p>':window.AlertControls?.entryPoint(d)||''}
+ ${window.Community?.panel(d)||''}
  ${scoreBlock(d)}
  <div id="centerHistory">${centerHistory(d)}</div>
  ${badges(d)}
@@ -856,10 +864,11 @@ function evidence(d){
  const social=channels?`<section class="channelbox"><h3>עמודים רשמיים ברשתות</h3><small>העמודים שייכים למפעיל או לרשות ומכסים גם מסגרות אחרות.</small>${channels}</section>`:''
  const search=`<details class="searchweb"><summary>חיפוש נוסף ברשתות ובחדשות</summary><p class="help">חיפוש חיצוני לפי ״${h(term)}״. ייתכן שתידרש כניסה לחשבון. כדאי לבדוק את הכתובת ואת שם המפעיל בכל תוצאה.</p><div class="wrap">${urls.map(([url,t])=>link(url,t+icon('ext'),'soft')).join('')}</div></details>`
  return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+h(d.id):'סמל לא מאומת'}<br>${h(addr(d))}${stories(d).length||refs.length?' · איסוף מקורות עד '+h(extension?.checked||notes.reviewed):''}</p>
+ ${window.Community?.panel(d)||''}
  ${social}${search}
  ${section(groups.posts,'פוסטים וסרטונים','posts')}
  ${section(groups.positive,'מה ההורים אהבו','positive')+section(groups.critical,'מה כדאי לשפר','critical')+section(groups.reviews,'חוות דעת ודירוגים','reviews')}
- ${!groups.positive.length&&!groups.critical.length&&!groups.reviews.length?'<p class="callout">עדיין אין בגרסה הזאת חוות דעת עצמאית משויכת למעון. אין בכך עדות לאיכות הטיפול.</p>':''}
+ ${!groups.positive.length&&!groups.critical.length&&!groups.reviews.length?'<p class="callout">עדיין לא קישרנו חוות דעת עצמאית ממקור חיצוני למעון הזה. אין בכך עדות לאיכות הטיפול.</p>':''}
  ${section(policies(d),'מדיניות הרשת · יש לוודא מול הסניף','networkPolicy')}
  ${section(groups.news,'כתבות ודיווחים','press')+section(groups.testimonials,'עדויות שפרסם המפעיל','')+section(groups.official,'פרסומי מפעילים, יישובים ורשויות','')+section(groups.other,'מדריכים ומקורות נוספים','')}
  ${refs.length?'<h3>פרטי המסגרת במאגרים</h3><div class="wrap">'+refs.join('')+'</div>':''}
@@ -885,6 +894,7 @@ function track(d){
 }
 function openCenter(k,section='details'){
  const d=item(k);if(!d)return
+ if(!localFile&&!d.supplemental&&section==='details')window.MaonMetrics?.center(key(d))
  selectedKey=k;tab=section
  const buttons=[['details','פרטים'],['evidence','ביקורות ומידע'],['track','המעקב שלי']]
  const toolbar=`<div class="toolbar">${button('fav',icon('heart')+(isSaved(k)?'במועדפים':'למועדפים'),isSaved(k)?'soft loved':'soft',k)}
@@ -893,6 +903,7 @@ function openCenter(k,section='details'){
  <div class="segment tabs">${buttons.map(([v,t])=>`<button data-a="tab" data-v="${v}" aria-pressed="${tab===v}">${t}</button>`).join('')}</div>`
  const contact=link('info.html#contact/'+encodeURIComponent(k)+(tab==='evidence'?'/review':''),'דיווח על טעות או בקשה להסרה','correction')
  dialog('center',d.name,toolbar+(tab==='track'?track(d):tab==='evidence'?evidence(d):details(d))+contact,'dossier')
+ if(tab!=='track')window.Community?.mount(d)
  if(tab==='details')refreshControls()
 }
 function toggle(k,what){
@@ -1240,7 +1251,7 @@ async function refresh(file=null,quiet=false){
   }
   if(!quiet||changes.length)toast((changes.length?changes.length+' שינויים · ראו עדכונים':'לא נמצאו שינויים בזמינות')+' · מקור '+day(latest(data)),5700)
  }catch(e){
-  if(!file)lastFailed=Date.now()
+  if(!file){lastFailed=Date.now();window.MaonMetrics?.error('refresh')}
   const msg=e.message==='old'?'הקובץ ישן יותר.':file?'הקובץ חסר או אינו מתאים לתשפ״ז.':'הרענון לא הושלם. אפשר לנסות שוב או לטעון קובץ דרך התפריט.'
   if(!quiet||!file)toast(msg+' נשארו נתוני '+day(latest(centers)),7200)
  }finally{manualCheck=false;refreshControls()}
@@ -1340,6 +1351,7 @@ function eraseProfile(){
  const empty={epoch:Math.max(Date.now(),epoch+1)}
  const retained=save(profileKey,empty)
  let ok=removeStored([...legacyKeys,'seen','history','visit48'])
+ if(window.MaonMetrics)ok=window.MaonMetrics.wipe()&&ok
  if(!retained)ok=removeStored([profileKey])&&ok
  profileText=retained?JSON.stringify(empty):null
  try{ok=localStorage.getItem(storage+profileKey)===profileText&&ok}catch{ok=false}
@@ -1413,6 +1425,8 @@ function menu(section){
  ${button('profile',icon('spark')+'התאמה אישית','soft')}
  <div class="box">${check('rememberAddresses','לזכור את חמש הכתובות האחרונות במכשיר',prefs.recent)}
  <small>נשמרות רק כתובות שנבחרו מההצעות. כיבוי מוחק אותן. השמירה של כתובות הבית והעבודה בהעדפות נפרדת.</small></div>
+ ${window.MaonMetrics?`<div class="box"><label class="check"><input type="checkbox" data-change="usageMetrics" aria-describedby="metricsHelp" ${window.MaonMetrics.enabled()?'checked':''} ${window.MaonMetrics.blocked()?'disabled':''}>שיתוף נתוני שימוש לשיפור האתר</label>
+ <small id="metricsHelp">${window.MaonMetrics.blocked()?'המדידה מושבתת בדפדפן או בכתובת הזאת.':'רק באישורכם נספור ביקורים בעזרת מזהה אקראי שמתחלף מדי חודש. בחירת יישוב, צפייה במעון וסוגי תקלות נספרים בנפרד, בלי המזהה. ניתן לכבות בכל עת.'} ${link('info.html#privacy','פרטיות')}</small></div>`:''}
  ${check('daily','בדיקה יומית אוטומטית במכשיר',!prefs.pauseDaily)}
  <small>הבדיקה מורידה את קובץ המעונות מהסדנא לידע ציבורי. אפשר לכבות אותה ולרענן ידנית בכל עת.</small>
  ${button('pick',icon('pin')+'בחירת נקודה במפה','soft')}
@@ -1443,6 +1457,7 @@ function showPoint(d){
  navigate('map');requestAnimationFrame(()=>{mapView?.focus(d);if(!keep)toast('הסינון הורחב כדי להציג את המעון שנבחר')})
 }
 const actions={
+ ...window.Community?.actions,
  ...window.Searches?.actions,
  ...window.SearchComfort?.actions,
  insights:()=>dialog('insights','מה חדש מאז הביקור האחרון',Insights.panel(personalNews())),
@@ -1472,7 +1487,7 @@ const actions={
   setScope(areaIndex.pack(areaIndex.keys(weekScope)),true)
  },
  'week-retry':()=>loadArchive(true),
- 'apply-filters':()=>{changeFilter=$('#changeFilter').value;if(filledFilter(changeFilter))prefs.vacant=false;radius=+$('#radius').value;prefs.scope=areaIndex.pack(areaIndex.keys($('#scope').selection));prefs.owner=$('#owner').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
+ 'apply-filters':()=>{changeFilter=$('#changeFilter').value;if(filledFilter(changeFilter))prefs.vacant=false;radius=+$('#radius').value;if(JSON.stringify(prefs.scope)!==JSON.stringify($('#scope').selection))countTowns($('#scope').selection);prefs.scope=areaIndex.pack(areaIndex.keys($('#scope').selection));prefs.owner=$('#owner').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
  'apply-age':()=>{dob=$('#birth').value;const x=ageForDOB(dob);if(x.age===-1)return;closeDialog();changeAge(x.age);toast(x.message,6000)},
  'clear-age':()=>{dob='';closeDialog();changeAge(-1)},
  'remove-filter':v=>{if(v==='change')changeFilter='';else if(v==='radius')radius=0;else if(v==='area')area=null;else if(v==='keyword'){keyword='';query.value=originLabel}else prefs[v]=v==='order'?'auto':'';remember();draw(!area)},
@@ -1546,6 +1561,10 @@ document.addEventListener('change',async e=>{
   weekLimit=pageSize;drawOther()
  }
  if(t==='chgfilter'){eventFilter=checked;drawOther()}
+ if(t==='usageMetrics'){
+  el.checked=window.MaonMetrics?.set(checked)===true
+  toast(el.checked?'שיתוף נתוני השימוש הופעל':checked?'לא ניתן להפעיל מדידה בדפדפן הזה':'שיתוף נתוני השימוש הופסק')
+ }
  if(t==='daily'){
   prefs.pauseDaily=!checked
   if(!checked)prefs.auto=false
@@ -1563,7 +1582,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=4.8.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=4.9.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1590,7 +1609,7 @@ async function loadArchive(reload=false){
      archive&&next.checkedAt<archive.checkedAt)throw Error('timeline')
   if(data)setPublicSnapshot(validateVacancySnapshot(publicSnapshot,data))
   archive=next;archiveState='ready'
- }catch{archiveState='failed'}
+ }catch{archiveState='failed';window.MaonMetrics?.error('history')}
  if(!ready)return
  // The feed can correct the counts without changing its report date.
  const sameDate=latest(publicSnapshot)===latest(centers)
@@ -1618,7 +1637,7 @@ function buildMap(){
  try{
   mapView=initMapView(null,{group,searches:()=>Searches.open(),open:d=>openCenter(key(d)),setPoint:p=>{setOrigin(p,'נקודה במפה','');toast('נקודת המוצא עודכנה')},
   area:b=>{area=b;draw(!b);toast(b?countLabel(visible.length)+' באזור שנבחר':'סינון המפה בוטל')}})
- }catch(e){console.error(e);toast('המפה לא נטענה. ניתן להמשיך ברשימה.')}
+ }catch(e){window.MaonMetrics?.error('map');console.error(e);toast('המפה לא נטענה. ניתן להמשיך ברשימה.')}
 }
 async function init(){
  loadArchive()
@@ -1663,7 +1682,7 @@ async function init(){
  if(location.hash)hashPage();else draw()
  online()
 }
-init().catch(e=>{console.error(e);$('#count').textContent='טעינת הנתונים נכשלה';$('#rows').innerHTML='<div class="empty"><p>נדרש חיבור לאינטרנט בפתיחה הראשונה.</p><a href="./">טעינה מחדש</a></div>'})
+init().catch(e=>{window.MaonMetrics?.error('load');console.error(e);$('#count').textContent='טעינת הנתונים נכשלה';$('#rows').innerHTML='<div class="empty"><p>נדרש חיבור לאינטרנט בפתיחה הראשונה.</p><a href="./">טעינה מחדש</a></div>'})
 
 matchMedia('(max-width: 800px)').addEventListener('change',e=>{
  if(!ready)return
