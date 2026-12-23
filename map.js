@@ -37,14 +37,32 @@ function drawCity(map,city){
     return items.filter(t=>t.x1>left&&t.x0<right&&t.y1>top&&t.y0<bottom)
   }
   let dark=document.body.classList.contains('dark')
-  const lightFills=['#addbec','#e7e9e7','#e7e8e5','#e2edda','#fff1cb','#c0e3c7','#addbec','#addbec','#d5d9d7']
-  const nightFills=['#112e47','#213745','#213746','#193d39','#494535','#1d4a40','#133049','#133049','#2b4252']
+  // Ocean, built-up areas, parks, sand, open land, streams, lakes and buildings.
+  const lightFills=['#b5dfef','#f4eade','#f0e6e3','#e4edd8','#ffedc2','#bfdfbf','#9dcde0','#a8d8ec','#edccb5']
+  const nightFills=['#192d50','#323049','#302f47','#263d42','#52403c','#2c514a','#2e5172','#284660','#554761']
+  // Work in tile pixels here so the wavelets stay delicate at street level.
+  function waves(ctx,path,r,x,y){
+    ctx.save()
+    ctx.clip(path)
+    ctx.setTransform(r,0,0,r,0,0)
+    ctx.strokeStyle=dark?'#96d0ef3d':'#fffffbb5'
+    ctx.lineWidth=1.6
+    ctx.beginPath()
+    for(let i=0;i<4;i++){
+      const n=Math.abs(Math.imul(x+i*7,239)+Math.imul(y-i*13,641))
+      const u=21+(n%191),v=18+64*i+(n%29)
+      ctx.moveTo(u,v)
+      for(let j=0;j<3;j++)ctx.quadraticCurveTo(u+j*8+4,v+5,u+(j+1)*8,v)
+      if(n%3===1)ctx.moveTo(u+5,v+8),ctx.quadraticCurveTo(u+9,v+12,u+13,v+8)
+    }
+    ctx.stroke();ctx.restore()
+  }
   const Base=L.GridLayer.extend({
     createTile({x,y,z}){
       const c=document.createElement('canvas'),r=2,s=2**(z-base),size=256/s
       c.width=c.height=256*r
       const ctx=c.getContext('2d'),fills=dark?nightFills:lightFills
-      ctx.fillStyle=dark?'#192f39':'#f1f2eb'
+      ctx.fillStyle=dark?'#26273d':'#faf5e9'
       ctx.fillRect(0,0,c.width,c.height)
       const ox=x*size-offset.x,oy=y*size-offset.y
       ctx.setTransform(r*s,0,0,r*s,-ox*r*s,-oy*r*s)
@@ -54,15 +72,24 @@ function drawCity(map,city){
         const arr=pathsAt(layers[k],ox,oy,size)
         if(!arr.length)continue
         function line(col,w){ctx.lineWidth=w/s;ctx.strokeStyle=col;for(const t of arr)ctx.stroke(t.p)}
-        if(k===6)line(fills[k],Math.max(1,s*6))
+        if(k===0){
+          line(dark?'#45485a':'#ffe5ac',8)
+          ctx.fillStyle=fills[k]
+          for(const t of arr){
+            ctx.fill(t.p)
+            waves(ctx,t.p,r,x,y)
+          }
+          line(dark?'#5ba0c066':'#fffdf4c9',1.7)
+        }
+        else if(k===6)line(fills[k],Math.max(1,s*6))
         else if(k<9){ctx.fillStyle=fills[k];for(const t of arr)ctx.fill(t.p)}
         else if(k===9){
-          line(dark?'#4c6173':'#c4c6cc',2);ctx.setLineDash([5/s,6/s])
-          line(dark?'#213748':'#ffffff',1.2);ctx.setLineDash([])
+          line(dark?'#686481':'#c8c0c1',2);ctx.setLineDash([5/s,6/s])
+          line(dark?'#37344e':'#fffdf8',1.2);ctx.setLineDash([])
         }else{
           const w=Math.max([.85,1.4,2.6,3.7,5][k-10]*Math.pow(1.33,z-14),[.6,1.1,2,2.8,3.8][k-10])
-          if(k>=12||z>=16)line(dark?'#213343':k>=13?'#dacdaf':'#d9dcd7',w+1.3)
-          line(k>=13?(dark?'#927f5b':'#ffe3a9'):(dark?'#395469':'#fff'),w)
+          if(k>=12||z>=16)line(dark?'#302d4e':k>=13?'#ecc48e':'#e4dcd2',w+1.25)
+          line(k>=13?(dark?'#a47d65':'#ffe0a7'):(dark?'#494964':'#fffefa'),w)
         }
       }
       return c
@@ -90,18 +117,19 @@ function drawCity(map,city){
       if((t.k===9&&z>15)||(t.k===6&&z>=17))continue
       const {x,y}=t.p.multiplyBy(s).subtract(off)
       if(x<0||y<0||x>size.x||y>size.y)continue
-      const a=t.a*Math.PI/180,fs=t.k===8?18:t.k>5?Math.max(13,Math.min(17,z)):z>16?13:12
-      ctx.font=(t.k>=6?650:500)+' '+fs+'px Heebo,Arial'
+      const major=t.k===9&&t.z===9
+      const a=t.a*Math.PI/180,fs=major?(size.x<450?15:17):t.k===8?18:t.k>5?Math.max(13,Math.min(16,z)):z>16?13:12
+      ctx.font=(major?815:t.k>=6?660:500)+' '+fs+'px Heebo,Arial'
       const w=ctx.measureText(t.n).width+10,dx=(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*fs)/2,dy=(Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*fs)/2+3
-      const offsets=t.k===9?[0,30,-30,49,-49]:[0]
-      for(const nudge of offsets){
-        const ly=y+nudge
-        if(ly<4||ly>size.y-4||rects.some(r=>Math.abs(x-r.x)<dx+r.dx&&Math.abs(ly-r.y)<dy+r.dy))continue
-        rects.push({x,y:ly,dx,dy})
-        ctx.save();ctx.translate(x,ly);ctx.rotate(a)
-        ctx.strokeStyle=dark?'#172b39ea':t.k===8?'#c5e7f6':'#ffffffed';ctx.lineWidth=3
+      const offsets=major?[[0,0],[0,-33],[0,33],[0,-52],[0,52],[dx+25,0],[-dx-25,0],[dx+21,-32],[-dx-21,-32],[dx+21,32],[-dx-21,32]]:t.k===9?[[0,0],[0,30],[0,-30],[0,49],[0,-49]]:[[0,0]]
+      for(const [sx,sy] of offsets){
+        const lx=x+sx,ly=y+sy
+        if(lx<dx-3||lx>size.x-dx+3||ly<dy||ly>size.y-dy||rects.some(r=>Math.abs(lx-r.x)<dx+r.dx&&Math.abs(ly-r.y)<dy+r.dy))continue
+        rects.push({x:lx,y:ly,dx,dy})
+        ctx.save();ctx.translate(lx,ly);ctx.rotate(a)
+        ctx.strokeStyle=dark?'#25213eed':t.k===8?'#d3f1ff':'#fffdf7f5';ctx.lineWidth=major?4:3
         ctx.strokeText(t.n,0,0)
-        ctx.fillStyle=dark?(t.k>=7?'#acdace':'#c0d0df'):t.k===8?'#4489a6':t.k===7?'#397768':t.k===9?'#294967':'#536674'
+        ctx.fillStyle=dark?(t.k>=7?'#fff1cf':'#dedcf7'):major?'#2d2746':t.k===8?'#397996':t.k===7?'#42715b':t.k===9?'#4b4564':'#646071'
         ctx.fillText(t.n,0,0);ctx.restore()
         break
       }

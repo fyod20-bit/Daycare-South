@@ -1,11 +1,12 @@
 'use strict'
 // One cache per compatible UI build. Leave other GitHub Pages projects untouched.
-const prefix='maon-karov-south-', cache=prefix+'3.0.0'
+const prefix='maon-karov-south-', cache=prefix+'3.1.0'
 const scope=self.registration.scope
 const resources=[
  './','index.html','manifest.webmanifest','Heebo.ttf','icon.svg','coast.svg','landscape.svg',
  'icon-192.png','icon-512.png','maskable-512.png',
- 'style.css','mapview.css','leaflet.css','profile.css','family.css','trends.css','push.css','v3.css',
+ 'lookout.webp','animals.webp','rubik-hebrew-wght-normal.woff2','rubik-latin-wght-normal.woff2',
+ 'garden.css','style.css','mapview.css','leaflet.css','profile.css','family.css','trends.css','push.css','v3.css',
  'leaflet.js','feed.js','map.js','icons.js','age.js','changes.js','mapview.js','address.js',
  'match.js','profile.js','family.js','trends.js','push.js','app.js',
  'centers.json','history.json','notes.json','facts.json','fixes.json','towns.json','city.json'

@@ -2,57 +2,75 @@
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08665f">
+<meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="no-referrer">
 <title>מעון קרוב | אשקלון, שדרות והסביבה · תשפ״ז</title>
 <meta name="description" content="מפת מעונות יום בדרום לתשפ״ז. חיפוש לפי כתובת, גיל וזמינות, התאמה אישית, לוח משפחתי, מעקב והתראות.">
 <meta property="og:title" content="מעון קרוב | אשקלון, שדרות והסביבה"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="Heebo.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mapview.css">
-<link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="trends.css"><link rel="stylesheet" href="push.css"><link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="trends.css"><link rel="stylesheet" href="push.css"><link rel="stylesheet" href="v3.css"><link rel="stylesheet" href="garden.css">
 </head>
 <body>
 <header class="mast">
  <button class="brand" data-a="home"><img src="icon.svg" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>אשקלון, שדרות והסביבה</small></span></button>
  <nav id="nav" aria-label="ניווט ראשי"></nav>
  <div class="actions">
-  <button class="refresh" id="refresh" data-a="refresh" disabled><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
-  <button class="ib" data-a="share" aria-label="שיתוף" title="שיתוף"><i data-i="share"></i></button>
-  <button class="ib" data-a="menu" title="הגדרות, התקנה ומקורות" aria-label="הגדרות, התקנה ומקורות"><i data-i="more"></i></button>
+  <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
+  <button class="ib" data-a="share" aria-label="שיתוף האתר" title="שיתוף האתר"><i data-i="share"></i></button>
+  <button class="ib" data-a="menu" title="הגדרות ומידע" aria-label="הגדרות ומידע"><i data-i="more"></i></button>
  </div>
 </header>
 <div id="network" hidden>אין חיבור לרשת · מוצגים הנתונים האחרונים שנשמרו</div>
 <main>
  <section id="browse" class="split">
   <section class="filters">
-   <div class="intro"><div><span>שנת תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span><h1>איזה מעון מתאים לכם?</h1><button class="primary" id="myProfile" data-a="profile"><i data-i="settings"></i>התאמה אישית</button><small id="profileHint" hidden></small></div></div>
-   <div class="filterbody">
-    <form id="address">
-     <div class="inputbar">
-      <button aria-label="חיפוש כתובת או מעון" type="submit" class="ib"><i data-i="search"></i></button>
-      <input id="query" autocomplete="off" spellcheck="false" placeholder="כתובת, יישוב או שם מעון" aria-label="כתובת, יישוב או שם מעון" enterkeyhint="search" aria-controls="options">
-      <button type="button" class="ib" id="clear" data-a="clear" aria-label="ניקוי חיפוש" hidden><i data-i="close"></i></button>
-      <button type="button" class="ib gps" data-a="gps" aria-label="המיקום שלי" title="המיקום שלי"><i data-i="gps"></i></button>
-      <button type="button" class="ib" data-a="pick" aria-label="בחירת כתובת על המפה" title="בחירה במפה"><i data-i="pin"></i></button>
+   <div class="intro">
+     <div class="littleSky" aria-hidden="true">
+       <svg viewBox="0 0 600 140" fill="none" class="plane" focusable="false">
+        <path d="M8 93C109 175 246 -8 292 67C322 116 211 111 251 56C284 10 420 109 498 42" stroke="#c88643" opacity=".65" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 12"/>
+        <g transform="translate(492 40) rotate(-27)">
+         <path d="M0 -23L84 1 3 9 20-4z" fill="#f7a082"/><path d="M3 9l20 22 61-30z" fill="#cb604d"/><path d="M3 9l17-13 64 5z" fill="#ffdbac"/><path d="M84 1 3 9 50 46z" fill="#f17d62"/><path d="M23 31 3 9l23 17z" fill="#ad5145"/>
+        </g>
+       </svg>
+       <svg viewBox="0 0 118 48" class="cloud cloud1"><path d="M2 37Q3 25 18 25Q23 12 37 19Q49-3 67 5Q80 11 82 27Q94 15 105 29Q119 32 114 39Q94 44 13 42Q2 42 2 37" fill="white"/></svg>
+       <svg viewBox="0 0 118 48" class="cloud cloud2"><path d="M2 37Q3 25 18 25Q23 12 37 19Q49-3 67 5Q80 11 82 27Q94 15 105 29Q119 32 114 39Q94 44 13 42Q2 42 2 37" fill="white"/></svg>
+       <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
      </div>
-     <div id="options" hidden></div>
-    </form>
+     <div class="introContent">
+      <div class="maincopy">
+       <span class="schoolYear">שנת הלימודים תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span>
+       <h1>מוצאים מעון <em>שמרגיש כמו בית<svg viewBox="0 0 211 16" preserveAspectRatio="none" aria-hidden="true"><path d="M5 12Q85 -2 205 9" stroke="#ffb941" fill="none" stroke-linecap="round" stroke-width="6"/></svg></em></h1>
+       <button id="myProfile" data-a="profile"><i data-i="spark"></i>התאמה אישית<i data-i="left"></i></button>
+       <small id="profileHint" hidden></small>
+      </div>
+      <img src="lookout.webp" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+     </div>
+   </div>
+   <div class="filterbody">
+    <div class="searchTools">
+     <form id="address">
+      <div class="inputbar">
+       <button aria-label="חיפוש כתובת או מעון" title="חיפוש" type="submit" class="ib lens"><i data-i="search"></i></button>
+       <input id="query" autocomplete="off" spellcheck="false" placeholder="כתובת, יישוב או שם מעון" aria-label="כתובת, יישוב או שם מעון" enterkeyhint="search" aria-controls="options">
+       <button type="button" class="ib" id="clear" data-a="clear" aria-label="ניקוי חיפוש" hidden><i data-i="close"></i></button>
+       <button type="button" class="ib gps" data-a="gps" aria-label="המיקום שלי" title="המיקום שלי"><i data-i="gps"></i><span>לידי</span></button>
+      </div>
+      <div id="options" hidden></div>
+     </form>
+     <div class="quick">
+      <button class="field" data-a="agepicker" aria-haspopup="dialog"><i data-i="baby"></i><span id="dobCaption">כל הגילים</span><i data-i="down"></i></button>
+      <label class="toggle"><input type="checkbox" id="vacant"><span></span>רק פנויים</label>
+      <button data-a="filter" class="linkbtn" id="filterBtn"><i data-i="settings"></i>סינון</button>
+     </div>
+    </div>
     <div id="hint" role="status" hidden></div>
-    <div class="pair">
-     <button class="field" data-a="personal"><i data-i="calendar"></i><span id="dobCaption">תאריך לידה</span><i data-i="down"></i></button>
-     <label class="field"><i data-i="nav"></i><select id="radius" aria-label="מרחק מרבי"><option value="0">כל המרחקים</option><option value="1">עד 1 ק״מ</option><option value="3">עד 3 ק״מ</option><option value="5">עד 5 ק״מ</option><option value="10">עד 10 ק״מ</option></select><i data-i="down"></i></label>
-    </div>
-    <div class="segment" id="agebar" role="group" aria-label="קבוצת גיל"></div>
-    <div class="toolsrow">
-     <label class="toggle"><input type="checkbox" id="vacant"><span></span>רק עם מקום פנוי</label>
-     <button data-a="filter" class="linkbtn" id="filterBtn"><i data-i="settings"></i>סינון</button>
-     <button data-a="reset" class="linkbtn weak">איפוס</button>
-    </div>
     <div id="chips"></div>
    </div>
   </section>
-  <div class="resulthead"><div><h2 id="count" aria-live="polite">טוען מעונות…</h2><small id="sort"></small></div><div id="views"></div><button data-a="top" class="ib topsearch" title="חזרה לסינון" aria-label="חזרה לסינון"><i data-i="settings"></i></button></div>
+  <div class="resulthead"><div class="resultText"><h2 id="count" aria-live="polite">טוענים מעונות…</h2><button data-a="sorter" class="sorting" aria-haspopup="dialog" title="שינוי סדר התוצאות"><i data-i="sort"></i><span id="sort"></span></button></div><div id="views"></div><button data-a="top" class="ib topsearch" title="חזרה לחיפוש" aria-label="חזרה לחיפוש"><i data-i="search"></i></button></div>
   <section id="panel" aria-label="מפת מעונות יום"><div id="map" role="region" aria-label="מפת האזור"></div></section>
   <section id="rows" aria-label="תוצאות חיפוש"></section>
  </section>

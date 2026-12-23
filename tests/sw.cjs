@@ -48,7 +48,7 @@ async function run(){
  assert.ok(waiting)
  assert.match(version,/^maon-karov-south-3\./)
  for(const f of fs.readdirSync(root)){
-  if(f!=='sw.js'&&/\.(css|js|ttf|png|svg|html|webmanifest|json)$/.test(f))
+  if(f!=='sw.js'&&/\.(css|js|ttf|woff2|png|webp|svg|html|webmanifest|json)$/.test(f))
    assert.ok(stored.has(scope+f),'missing from precache: '+f)
  }
  for(const f of ['landscape.svg','v3.css','history.json'])assert.ok(stored.has(scope+f))

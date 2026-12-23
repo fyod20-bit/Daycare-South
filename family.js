@@ -246,28 +246,29 @@
 
 
  const btn=(name,label,g='',cls='soft',extra='')=>`<button type="button" data-family="${name}" class="${cls}" ${extra}>${g?icon(g):''}${label}</button>`
+ const pal=n=>`<span class="pal pal${n}" aria-hidden="true"></span>`
  const privacy='רק הכינויים והמידע שתוסיפו ללוח ישותפו. המעקב האישי, הכתובת ותאריך הלידה נשארים במכשיר.'
  const permissions='הלוח מוצפן בדפדפן ומפתח הגישה נשמר במכשיר ובקישור. כל מי שמחזיק בקישור יכול לקרוא, לערוך ולמחוק את הלוח. הלוח נמחק לאחר 180 יום ללא פעילות.'
  const statusText=()=>busy?'מסנכרנים…':error?(room?.board?'מוצג העותק האחרון':'אין חיבור ללוח'):lastSync?'סונכרן ב־'+stamp(lastSync):'ממתין לסנכרון'
  const warning=()=>[error,failedStorage?messages.storage:''].filter(Boolean).map(s=>`<p class="fam-warning" role="alert">${h(s)}</p>`).join('')
- const go=label=>`<button type="button" class="soft" data-a="goto" data-v="family">${icon('heart')}${label}</button>`
+ const go=label=>`<button type="button" class="soft" data-a="goto" data-v="family">${icon('family')}${label}</button>`
  const link=()=>config.home+'#family='+room.secret
  function center(d){
   const k=keyOf(d),p=idFor(room?.board,k)
   queueMicrotask(onView)
   return `<div class="fam fam-inline" data-fam-inline="${h(k)}">
-   <strong>הלוח המשפחתי</strong>
+   <div class="fam-row">${icon('family')}<strong>הלוח המשפחתי</strong></div>
    <small>${p?'המעון כבר נמצא בלוח.':room?'רק שם המעון יתווסף ללוח. המעקב האישי יישאר פרטי.':'אפשר ליצור רשימה משפחתית ולדרג ביחד. המעקב האישי יישאר פרטי.'}</small>
    ${room&&!p&&!pending&&room.board?btn('add','הוספת המעון ללוח','plus'):go('ללוח המשפחתי')}
   </div>`
  }
  function signup(){
-  return `<section class="fam-box fam-hero stack">
-   <div class="fam-mark">${icon('heart')}</div>
+  return `<section class="fam-box fam-join stack">
+   <div class="fam-mark">${pal(0)}${pal(3)}${icon('heart')}</div>
    <h2>${pending?'הוזמנתם ללוח משפחתי':'בוחרים מעון ביחד'}</h2>
-   <p>${pending?'אחרי ההצטרפות תוכלו לראות ולעדכן את הבחירות של המשפחה.':'צרו רשימה משותפת, הזמינו את המשפחה בקישור וגלו אילו מעונות כולם אוהבים. אפשר גם לתעד שיחות ולתאם ביקורים.'}</p>
-   <label>הכינוי שלי במכשיר הזה<input data-fam-field="name" maxlength="24" placeholder="למשל, אמא" autocomplete="off" value="${h(ui.name)}"></label>
-   <small>${privacy}</small><small>${permissions}</small>
+   <p>${pending?'אחרי ההצטרפות תוכלו לראות ולעדכן את הבחירות של המשפחה.':'הזמינו את המשפחה בקישור, השוו רשמים ותכננו את הביקור הבא.'}</p>
+   <label>איך לקרוא לך?<input data-fam-field="name" maxlength="24" placeholder="כינוי למכשיר הזה" autocomplete="off" value="${h(ui.name)}"></label>
+   <div class="fam-privacy"><small>${privacy}</small><small>${permissions}</small></div>
    <small hidden data-fam-progress role="status">מתחברים ללוח…</small>
    ${pending&&room?'<p class="fam-warning">הצטרפות תנתק את המכשיר מהלוח הקודם. שמרו את הקישור אליו כדי לחזור בהמשך.</p>':''}
    <div class="fam-row">${pending?btn('start','הצטרפות ללוח','check','primary')+btn('cancel','ביטול'):btn('start','יצירת לוח משפחתי','plus','primary')}</div>
@@ -293,7 +294,7 @@
   const remaining=config.getCenters().filter(d=>!idFor(b,keyOf(d)))
   const group=(list,title)=>list.length?`<optgroup label="${title}">${list.map(d=>`<option value="${h(keyOf(d))}" ${keyOf(d)===ui.selected?'selected':''}>${h([d.city,d.name,d.addr].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`:''
   const star=d=>config.local(keyOf(d))?.star
-  return `<section class="fam-box stack">
+  return `<section class="fam-box fam-picker stack">
    <label>בחירת מעון לשיתוף<select data-fam-field="selected"><option value="">בחרו מעון</option>${group(remaining.filter(star),'המועדפים שלי')}${group(remaining.filter(d=>!star(d)),'שאר המעונות')}</select></label>
    <div class="fam-row">${btn('add','הוספה ללוח','plus','primary')}${b.picks.length?btn('adding','סגירה','','linkbtn'):''}</div>
    <small>${privacy}</small>
@@ -309,15 +310,15 @@
   return `<section class="fam-box fam-card stack" data-fam-pick="${h(p.id)}">
    <div class="fam-row">${mutual(p)?`<strong class="fam-tag">${icon('heart')} בחירה משותפת</strong>`:''}<small>נוסף על ידי ${h(alias(b,p.by))}</small></div>
    <div><h2>${d?btn('open',h(d.name),'','fam-name'):h(p.key)}</h2><small>${h(d?[d.city,d.addr].filter(Boolean).join(' · '):'המעון כבר לא מופיע במאגר')}</small></div>
-   <div class="fam-row"><strong>הדירוג שלי</strong>
+   <div class="fam-row fam-between"><strong>הדירוג שלי</strong>
     <div class="fam-score" role="group" aria-label="דירוג מ־1 עד 5">${[1,2,3,4,5].map(n=>btn('rate',n,'','fam-value',`data-score="${n}" aria-label="${n} מתוך 5" aria-pressed="${score===n}"`)).join('')}</div>
    </div>
    ${p.scores.length?`<div class="fam-row">${p.scores.map(r=>`<span class="fam-chip">${h(alias(b,r.by))} <bdi>${r.value}/5</bdi></span>`).join('')}</div>`:''}
    ${recent?`<small>שיחה אחרונה · ${h(alias(b,recent.by))} · ${stamp(recent.at)}</small>`:''}
-    ${p.visit?`<div class="fam-row fam-visit">${icon('calendar')}<strong>ביקור ב־${displayDate(p.visit.date)} ${p.visit.time}</strong>
+    ${p.visit?`<div class="fam-row fam-visit">${icon('calendar')}<strong>ביקור ב־<bdi>${displayDate(p.visit.date)} ${p.visit.time}</bdi></strong>
     <small>נרשם על ידי ${h(alias(b,p.visit.by))}</small>
     ${calendar&&calendar.startsWith('https://')?`<a href="${h(calendar)}" target="_blank" rel="noopener noreferrer">הוספה ליומן</a>`:''}</div>`:''}
-   <div class="fam-row">
+   <div class="fam-row fam-actions">
     ${btn('log','שיחות והערות'+(p.log.length?' ('+p.log.length+')':''),'phone','soft',`aria-expanded="${!!draft.log}"`)}
     ${btn('visit',p.visit?'עריכת ביקור':'תכנון ביקור','calendar','soft',`aria-expanded="${!!draft.visit}"`)}
    </div>
@@ -340,8 +341,9 @@
   const b=room.board
   const count=b?.picks.filter(mutual).length||0
   const cards=b?.picks.filter(p=>!ui.filter||mutual(p)).sort((a,b)=>Number(mutual(b))-Number(mutual(a)))||[]
-  return `<section class="fam-box fam-hero stack">
-   <div class="fam-row fam-between"><h2>${b?'הלוח של '+h(b.members.map(m=>m.name).join(', ')):'הלוח שלנו'}</h2><small data-fam-status>${statusText()}</small></div>
+  return `<section class="fam-box fam-dash stack">
+   <div class="fam-row fam-between"><h2>הלוח שלנו</h2><small data-fam-status>${statusText()}</small></div>
+   ${b?`<div class="fam-row">${b.members.map((m,i)=>`<span class="fam-avatar">${pal([3,0,5,1,4,2][i%6])}<bdi>${h(m.name)}</bdi>${m.id===room.me?'<small>המכשיר הזה</small>':''}</span>`).join('')}</div>`:''}
    <div class="fam-row">${b?btn('invite','הזמנה למשפחה','share','primary'):''}${btn('refresh','רענון','refresh')}${btn('managing','ניהול','settings','linkbtn')}</div>
   </section>
   ${ui.invite?invite():''}${ui.managing?management():''}

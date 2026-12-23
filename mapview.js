@@ -15,7 +15,7 @@ function initMapView(city,callbacks){
     point:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     home:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
     area:'M16 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6',
-    group:'M3 9h7v11H3zm11-6h7v17h-7zM6.5 13v.1m11-6v.1m0 5v.1'
+    group:'M2 10.5 12 2l10 8.5M5 8.5V21h14V8.5M10 21v-7h4v7M16 5.5V3h3v5'
   }
   const icon=k=>'<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
   function control(tag,cls,html,title){
@@ -60,7 +60,7 @@ function initMapView(city,callbacks){
     areaBtn.hidden=picking
     clearBtn.hidden=!active||picking
     areaBtn.disabled=active&&!areaMoved
-    areaBtn.querySelector('span').textContent=active?(areaMoved?'חיפוש באזור החדש':'האזור הנבחר'):'חיפוש באזור המפה'
+    areaBtn.querySelector('span').textContent=active?(areaMoved?'חיפוש באזור החדש':'האזור הנבחר'):'חיפוש באזור הזה'
     empty.hidden=!!model.rows.length||picking
     motion(drag)
   }
@@ -135,8 +135,18 @@ function initMapView(city,callbacks){
       icon:L.divIcon({className:'mv-pin mv-'+cls,html,iconSize:size}),
       zIndexOffset:priority,title,keyboard:!!action,interactive:!!action
     }).addTo(pins)
-    marker.getElement().setAttribute('aria-label',title)
-    if(action)marker.on('click',action)
+    const el=marker.getElement()
+    el.setAttribute('aria-label',title)
+    if(action){
+      marker.on('click',action)
+      // Leaflet's divIcon is a focusable div, so activate it like a native button.
+      el.addEventListener('keydown',e=>{
+        if(e.key!=='Enter'&&e.key!==' ')return
+        e.preventDefault()
+        e.stopPropagation()
+        if(!e.repeat)action()
+      })
+    }
   }
   function ringOverlay(home,occupied,w,h){
     const {origin,radius}=model
@@ -151,7 +161,7 @@ function initMapView(city,callbacks){
       if(!selected&&(px-last<58||px>Math.hypot(w,h)))continue
       if(radius&&!selected&&kmPx*radius-px<58)continue
       last=px
-      L.circle(origin,{radius:km*1000,color:dark?'#84caff':'#346ac6',weight:selected?2:1.35,opacity:selected ? .85 : .54,
+      L.circle(origin,{radius:km*1000,color:dark?'#beadff':'#654ebe',weight:selected?2:1.35,opacity:selected ? .85 : .54,
         dashArray:selected?null:'5 6',fill:selected,fillOpacity:.053,interactive:false}).addTo(rings)
       const label=km>=1?km+' ק״מ':Math.round(km*1000)+' מ׳'
       for(let a of [-Math.PI/2,Math.PI/2,-.45,-2.7,0,Math.PI,.5,2.5]){
@@ -192,7 +202,7 @@ function initMapView(city,callbacks){
     const grouped=groups.some(g=>g.ds.length>1)
     const sing=groups.some(g=>g.ds.length===1)
     const home=origin?map.latLngToContainerPoint(origin):null
-    const size=w<460?30:34
+    const size=w<460?32:36
     if(home){
       addPin(home,'origin',icon('home'),[34,34],'נקודת המוצא',null,1300)
       occupied.push({x:home.x,y:home.y,dx:20,dy:20})
@@ -211,8 +221,8 @@ function initMapView(city,callbacks){
     }
     for(const {point,ds} of groups){
       const multiple=ds.length>1,d=ds[0]
-      const width=multiple?47:size,height=multiple?32:size
-      const dx=width/2+1,dy=height/2+1
+      const width=multiple?Math.max(48,31+String(ds.length).length*9):size,height=multiple?34:size
+      const dx=width/2+2,dy=height/2+(multiple?2:4)
       const inside=point.x>=0&&point.x<=w&&point.y>=0&&point.y<=h
       let p=point
       if(inside){
@@ -229,7 +239,7 @@ function initMapView(city,callbacks){
       occupied.push({x:p.x,y:p.y,dx,dy})
       if(p!==point){
         L.polyline([map.containerPointToLatLng(point),map.containerPointToLatLng(p)],
-          {color:document.body.classList.contains('dark')?'#bed4dd':'#435870',weight:1.3,opacity:.68,interactive:false}).addTo(lines)
+          {color:document.body.classList.contains('dark')?'#d3c8ef':'#635a7f',weight:1.4,opacity:.66,interactive:false}).addTo(lines)
       }
       if(multiple){
         const cityNames=[...new Set(ds.map(d=>d.city))].join(' · ')
