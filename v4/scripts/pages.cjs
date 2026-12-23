@@ -19,6 +19,7 @@ const shared = [
  'facts.json','fixes.json','notes.json'
 ]
 const own = ['registry.json','branches.json','national-address.js','addr-00.bin','addr-01.bin','addr-02.bin','addr-03.bin','addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
+own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
@@ -48,7 +49,9 @@ for(const [,url] of (html+info).matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"
 }
 for(const [name,data] of entries)if(name.endsWith('.json'))JSON.parse(data)
 const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json')))
-require('./directory.cjs').addDirectory(entries,rows)
+const archive = JSON.parse(entries.get('timeline.json'))
+require('./refresh.cjs').checkPair(rows,archive)
+require('./directory.cjs').addDirectory(entries,rows,archive)
 // Do not surface raw public data downloads as standalone search results.
 entries.set('_headers',entries.get('_headers')+'\n'+[...entries.keys()].filter(k=>/\.(json|bin|txt)$/.test(k)&&k!=='robots.txt').map(k=>'/'+k+'\n  X-Robots-Tag: noindex\n').join(''))
 // Emit only a clean set of public files, never the checkout or raw CSV.

@@ -34,12 +34,23 @@ if (el('filter')) {
   const blocks = [...document.querySelectorAll('.bucket')]
   const alphabet = document.querySelector('.alphabet')
   const input=el('find'), select=el('age')
+  const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'})
+  function matches(r,age,today){
+    if(!age)return true
+    if(age==='all')return r.free.some(Boolean)
+    if(['0','1','2'].includes(age))return r.free[age]>0
+    const {day,change}=r.node.dataset
+    if(age==='changed')return !!change
+    const ago=(today-Date.parse(day))/86400000
+    return ago>=0 && ago<7 && (age==='more'?['opened','more'].includes(change):change==='filled')
+  }
   function filter(){
     const terms = normalize(input.value).trim().split(/\s+/)
     const age = select?.value
+    const today=Date.parse(calendar.format(new Date()))
     let n=0
     for(const r of rows){
-      const match = !age || (age==='all' ? r.free.some(Boolean) : r.free[age]>0)
+      const match = matches(r,age,today)
       r.node.hidden=!(match && terms.every(t=>r.text.includes(t)))
       if(!r.node.hidden)n++
     }

@@ -2,6 +2,8 @@
 // Public HTML with plain links. Only filtering and sharing use JavaScript.
 const assert = require('node:assert/strict')
 const {buildDirectory} = require('./directory-data.cjs')
+const Timeline = require('../timeline.js')
+const TrendView = require('../trend-view.js')
 const guides = require('./guides.json')
 const {towns} = require('../towns.json')
 const site = 'https://maon-karov.pages.dev'
@@ -30,7 +32,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const css = '/directory.css?v=4.4.0'
+const css = '/directory.css?v=4.5.0'
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
 const icons = {
   map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',
@@ -48,7 +50,7 @@ const nav = (dir,active) => Object.entries(routes).map(([key,label])=>
 const search = href('/',icon('map')+'לחיפוש במפה','primary')
 const footer = `<footer><div class="wrap">
 <nav aria-label="מידע ועזרה">${link('/info#contact','יצירת קשר ותיקונים')}${link('/info#privacy','פרטיות')}${link('/info#accessibility','נגישות')}${link('/info#terms','תנאי שימוש')}${link('/info#sources','מקורות ורישיונות')}</nav>
-<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.4.0</p>
+<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.5.0</p>
 <p>נתונים מ<a href="https://daycareclasssearch.labor.gov.il/" rel="noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" rel="noreferrer">הסדנא לידע ציבורי</a>
 ברישיון <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a> · <a href="/snapshot.json" download>הורדת המאגר</a></p></div></footer>`
 const website = {'@type':'WebSite','@id':site+'/#website',name:brand,url:site+'/',inLanguage:'he-IL'}
@@ -92,13 +94,14 @@ function page({url,title,description,trail,body,entity,collection=false,error=fa
   return `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="maon-build" content="4.4.0">
+<meta name="maon-build" content="4.5.0">
 <meta name="theme-color" content="#fff4d1">
 ${head}
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
-<script src="/directory.js?v=4.4.0" defer></script></head>
+<link rel="stylesheet" href="/trend-view.css?v=4.5.0">
+<script src="/directory.js?v=4.5.0" defer></script></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast">${href('/',logo,'brand')}<nav aria-label="ניווט ראשי">${nav(dir,trail.length===1)}</nav>${search}</div></header>
 <main class="wrap" id="main" tabindex="-1">
@@ -112,7 +115,8 @@ function hero(tag,title,lead,actions='',kind='') {
 }
 function filters(prompt,withAge=false) {
   return `<div class="filter" hidden id="filter"><label>${icon('search')}<input id="find" type="search" aria-label="${prompt}" placeholder="${prompt}" autocomplete="off"></label>
-  ${withAge?`<select id="age" aria-label="הצגת מעונות עם מקום פנוי לפי גיל"><option value="">כל המעונות</option>
+  ${withAge?`<select id="age" aria-label="סינון לפי גיל או שינוי בזמינות"><option value="">כל המעונות</option>
+  <option value="more">נוספו מקומות בשבוע האחרון</option><option value="filled">אזלו המקומות בשבוע האחרון</option><option value="changed">שינוי בין דיווחים</option>
   <option value="all">רק פנויים</option>${ageLabels.map((age,i)=>`<option value="${i}">מקום ל${age}</option>`).join('')}</select>`:''}
   <span id="status" role="status"></span><button id="clear" type="button" hidden>ניקוי</button></div>`
 }
@@ -138,10 +142,11 @@ const stats = (r,large=false) => `<div class="stats">${ageLabels.map((age,i)=>{
   return `<div${r.available[i]?' class="open"':''}><span>${age}</span><strong>${n}</strong>${large?`<small>${has?'מתוך '+r.total[i]:'אין דיווח'}</small>`:''}</div>`
 }).join('')}</div>`
 function centerCard(r) {
-  return `<a class="card" href="${centerUrl(r)}" data-row data-free="${r.available.join(',')}" data-extra="${h(r.owner+' '+r.id)}">
+  const change=Timeline.last(r.points)
+  return `<a class="card" href="${centerUrl(r)}" data-row data-free="${r.available.join(',')}" data-day="${change?.date||''}" data-change="${change?.kind||''}" data-extra="${h(r.owner+' '+r.id)}">
   <div class="line"><i class="pal p${r.id%6}" aria-hidden="true"></i><div><h3>${h(r.name)}</h3><span>${h(cityName(r))}</span></div></div>
   <div class="row"><b class="flag ${r.free?'yes':''}">${freeLabel(r)}</b><small>סמל ${r.id}</small></div>
-  ${stats(r)}<div class="next">פרטי המעון ${icon('arrow')}</div></a>`
+  ${stats(r)}${TrendView.badge(r.points)}<div class="next">פרטי המעון ${icon('arrow')}</div></a>`
 }
 const report = date => `<span class="date">${icon('calendar')}דיווח מ־<bdi>${h(date.replaceAll('/','.'))}</bdi></span>`
 const hint = `<p class="muted">המספרים מציינים מקומות פנויים לפי קבוצת גיל. מקף מציין שאין דיווח על כיתה. הזמינות עשויה להשתנות, לכן כדאי לוודא אותה ישירות עם המעון.</p>`
@@ -190,7 +195,7 @@ function centerPage(r,group,data) {
   const label = name+(unique?'':' · סמל '+r.id)
   const extras = [r.phone&&'טלפון',r.reviews.length&&'ביקורות',r.hours?.scope==='branch'&&'שעות פעילות'].filter(Boolean)
   const title = label+' – '+[...extras,'מקומות פנויים'].join(', ')
-  const description = `${r.name}, ${cityName(r)} (סמל ${r.id}). ${freeLabel(r)} לפי הדיווח מ־${r.date}. באתר אפשר לבדוק זמינות לפי גיל, פרטי מפעיל ומעונות נוספים באזור.`
+  const description = `${r.name}, ${cityName(r)} (סמל ${r.id}). ${freeLabel(r)} לפי הדיווח מ־${r.date}. באתר אפשר לבדוק זמינות לפי גיל, ${r.points.length>1?'שינויים בין דיווחים, ':''}פרטי מפעיל ומעונות נוספים באזור.`
   const entity = {'@type':'ChildCare','@id':site+url+'#center',name:r.name,url:site+url,
     identifier:String(r.id),address:{'@type':'PostalAddress',addressLocality:r.city,addressCountry:'IL',
       ...(r.pos && {streetAddress:r.addr})},
@@ -223,7 +228,8 @@ function centerPage(r,group,data) {
   const body = hero('סמל מעון '+r.id+' · '+year,r.name,addressLine,action+share)+
     `<div class="detail"><div>
     <section class="box"><h2>מקומות פנויים לפי גיל</h2>${report(r.date)}${stats(r,true)}
-    ${hint}${link('/guides/age-groups/','איך בוחרים קבוצת גיל?')}</section>
+    ${hint}${link('/guides/age-groups/','איך בוחרים קבוצת גיל?')}
+    ${TrendView.panel(r.points)}${link('/#updates','לכל השינויים בזמינות')}</section>
     <section class="box"><h2>יצירת קשר והגעה</h2>
     <p>${addressLine}</p>${caution?`<p class="notice">${h(caution)}</p>`:''}
     <div class="actions">${contact}</div>${!r.phone?`<p>${link(deep,'לבדיקת פרטי קשר בכרטיס המעון')}</p>`:''}
@@ -276,8 +282,9 @@ function directoryIndex(dir,data) {
   return page({url,title,description:title+' בתשפ״ז. '+lead,trail:[[url,routes[dir]]],collection:true,
     body:hero(year,title,h(lead))+filters(prompt)+alpha+section})
 }
-function addDirectory(entries,rows) {
+function addDirectory(entries,rows,archive) {
   const data=buildDirectory(rows)
+  for(const r of data.centers)r.points=Timeline.points(archive,r)
   const urls=['/','/info']
   const add = (url,html)=>{
     assert(/^\/(?:[a-z0-9-]+\/){1,2}$/.test(url),'Invalid path '+url)
