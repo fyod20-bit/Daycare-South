@@ -22,7 +22,7 @@ const shared = [
 const own = ['registry.json','branches.json','national-address.js','addr-00.bin','addr-01.bin','addr-02.bin','addr-03.bin','addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
 own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
 own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.webmanifest')
-own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js')
+own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js','areas.css','areas.js','regions.json')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')

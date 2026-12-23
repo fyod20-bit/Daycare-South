@@ -1,0 +1,86 @@
+/* The geography picker shares the native dialog, keyboard and colour theme. */
+#myProfile{max-width:100%}
+#myProfile .i{flex:none}
+#myProfile span{min-width:0}
+#chips .chip{max-width:100%;overflow-wrap:anywhere}
+#chips .chip .i{flex:none}
+#chips .geoMore{max-width:100%;min-height:34px;border-radius:16px;padding:4px 12px;background:var(--wash);font-size:.87rem;color:var(--teal)}
+.areaTrigger{display:flex;align-items:center;gap:7px;border:1px solid var(--line);width:100%;min-width:0;min-height:46px;padding:9px 12px;border-radius:12px;background:var(--surface);color:var(--teal);text-align:start;font:560 .98rem var(--round)}
+.areaTrigger span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.areaTrigger .i{width:17px;height:17px;flex:none}
+.areaTrigger .i:last-child{margin-inline-start:auto}
+.areaField{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:610;font-size:.94rem}
+.areaField .areaTrigger{margin-top:0}
+.weekFilters .areaField{font-size:.91rem}
+.areaDialog{width:min(530px,96vw);height:min(770px,91dvh)}
+.areaDialog .modalhead{padding:12px 18px}
+.areaDialog .modalhead .ib{width:42px;height:42px}
+.areaDialog #modalBody{flex:1;min-height:0;padding:0;display:flex;flex-direction:column;background:var(--bg);overflow:auto}
+.areaPicker{display:flex;flex:1 0 auto;flex-direction:column;width:100%;max-height:100%;min-height:320px;--pad:18px}
+.areaHead{padding:12px var(--pad) 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.areaHead>p{font-size:.93rem;color:var(--muted);margin:0 0 10px}
+.areaBox{display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--wash);border-radius:15px;min-height:46px;color:var(--teal);border:1px solid var(--line)}
+.areaBox:focus-within{outline:2px solid var(--teal);outline-offset:1px}
+.areaBox .i{flex:none;width:19px;height:19px}
+#areaQuery{width:100%;min-width:0;min-height:44px;border:none;outline:0;background:transparent;font:450 1rem/1.25 var(--round);color:var(--ink)}
+#areaErase{display:grid;place-items:center;background:transparent;color:var(--muted);min-width:36px;min-height:40px;padding:0}
+.areaKinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--wash);padding:4px;border-radius:15px;margin-top:11px}
+.areaKinds button{min-height:40px;border-radius:12px;font:580 .93rem/1.22 var(--round);background:none;color:var(--teal);padding:3px;overflow-wrap:anywhere}
+.areaKinds button[aria-pressed=true]{background:var(--violet);color:white;box-shadow:0 1px 3px #32176d22}
+.areaKinds button:hover:not([aria-pressed=true]){background:var(--pale)}
+#areaSelected{display:flex;flex-wrap:wrap;max-height:83px;overflow:auto;gap:5px;margin-top:9px;padding:3px}
+#areaSelected .chip{font-size:.85rem;gap:5px;min-height:34px;text-align:right;white-space:normal;overflow-wrap:anywhere;max-width:100%;padding:5px 10px}
+#areaSelected .chip .i{flex:none}
+.areaSummary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.84rem;min-height:43px}
+#areaClear{display:inline-flex;flex:none;align-items:center;min-height:40px;background:transparent;color:var(--teal);font:600 .87rem/1.3 var(--round);text-decoration:underline;text-underline-offset:3px;padding:0 3px}
+#areaOptions{flex:1;overflow:auto;overscroll-behavior:contain;min-height:100px;padding:10px var(--pad) 16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.areaListTitle{color:var(--muted);font:560 .83rem/1.3 var(--round);margin-bottom:8px}
+.areaRow{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:6px}
+.areaRow>label{display:flex;align-items:center;cursor:pointer;gap:10px;padding:10px 13px;min-height:52px;}
+.areaRow input{flex:none;width:20px;height:20px;accent-color:var(--violet);margin:0;cursor:pointer}
+.areaRow:has(input:checked){border-color:var(--teal);background:var(--pale)}
+.areaRow:has(input:focus-visible){outline:2px solid var(--teal);outline-offset:1px}
+.areaRow:hover{border-color:var(--teal)}
+.areaName{font:610 1rem/1.3 var(--round);flex:1;min-width:0;overflow-wrap:anywhere}
+.areaName small{display:block;color:var(--muted);font-weight:440;font-size:.81rem;margin:3px 0 0}
+.areaN{font:550 .84rem/1.25 var(--round);color:var(--teal);text-align:end;max-width:35%}
+.areaRow details{color:var(--muted);font-size:.84rem;padding:0 13px 5px}
+.areaRow summary{font:510 .83rem/1.45 var(--round);color:var(--teal);padding:6px 0 7px}
+.areaRow details p{line-height:1.75;padding-bottom:5px;overflow-wrap:anywhere}
+.areaEmpty{padding:16px 0;text-align:center;color:var(--muted)}
+.areaFoot{display:flex;gap:9px;padding:12px var(--pad) max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.areaFoot button{min-height:46px;padding-inline:16px}
+#areaApply{flex:1;justify-content:center}
+#areaMore{margin:12px auto}
+@media(max-width:800px){
+ #myProfile{padding-inline:11px;gap:5px;font-size:.88rem}
+ .areaDialog{width:100%;height:91dvh;max-height:95dvh}
+ .areaPicker{--pad:14px}
+ .areaDialog .modalhead{padding:9px 16px}
+ .areaHead>p{font-size:.86rem}
+ .areaKinds button{font-size:.86rem}
+ .areaSummary{font-size:.81rem}
+ .areaRow>label{padding-inline:11px}
+}
+@media(max-width:365px){
+ #myProfile{font-size:.8rem;gap:4px;padding-inline:8px}
+ #myProfile .i{width:15px}
+ .areaPicker{--pad:11px}
+ .areaKinds button{font-size:.79rem}
+ .areaBox{padding-inline:9px}
+ .areaSummary,#areaClear{font-size:.77rem}
+ .areaName{font-size:.93rem}
+}
+@media(max-height:730px){
+ .areaHead>p{display:none}
+ #areaSelected{max-height:47px}
+ .areaDialog .modalhead{padding-block:6px}
+ .areaHead{padding-top:8px}
+ .areaKinds{margin-top:7px}
+ .areaFoot{padding-block:9px max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-height:525px){
+ .areaPicker{max-height:none;min-height:0;display:block}
+ #areaOptions{overflow:visible}
+ .areaFoot{position:sticky;bottom:0}
+}

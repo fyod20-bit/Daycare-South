@@ -28,6 +28,8 @@ async function verify(){
  for(const [q,scope,town,x,y] of [
   ['רוטשילד 1, תל אביב','','תל אביב-יפו',32.06303,34.76899],
   ['שדרות רוטשילד 1','תל אביב-יפו','תל אביב-יפו',32.06303,34.76899],
+  ['שדרות רוטשילד 1',['תל אביב-יפו','אשקלון'],'תל אביב-יפו',32.06303,34.76899],
+  ['הרצל 10, חיפה',['שדרות','אשקלון'],'חיפה',32.8124,34.99653],
   ['הרצל 10, חיפה','','חיפה',32.8124,34.99653],
   ['חיפה הרצל 5','','חיפה',32.81281,34.99609]
  ]){
@@ -36,6 +38,9 @@ async function verify(){
   assert.equal(item.type,'מספר בית')
   assert.deepEqual([...item.p],[x,y])
  }
+ const local=api.suggest('סמולנסקין 7',legacy,['אשקלון','שדרות'])
+ assert.equal(local[0].town,'אשקלון')
+ assert(local.every(x=>['אשקלון','שדרות'].includes(x.town)))
  const approx=api.suggest('יפו 10',legacy,'ירושלים')[0]
  assert.equal(approx.town,'ירושלים')
  assert.notEqual(approx.s,'')

@@ -55,27 +55,33 @@ const nationalAddresses=(()=>{
  function search(q,scope,legacy){
   const {lookup,towns,all}=index
   const parts=q.replace(/[,;]+/g,' ').trim().split(/\s+/)
-  const area=lookup.get(key(scope||''))
+  const multiple=Array.isArray(scope)
+  const selected=multiple?new Set(scope.map(t=>lookup.get(key(t))).filter(Boolean)):null
+  const area=multiple?'':lookup.get(key(scope||''))
   let town='',text=parts.join(' ')
   // City before or after street, including multi-word city aliases.
   for(let i=Math.min(6,parts.length-1);i>=1;i--){
    const end=lookup.get(key(parts.slice(-i).join(' ')))
    if(end){town=end;text=parts.slice(0,-i).join(' ');break}
    const start=lookup.get(key(parts.slice(0,i).join(' ')))
-   if(start&&area&&start!==area&&/^\d+$/.test(parts.slice(i).join(' ')))continue
-   if(start&&!(start==='שדרות'&&area&&area!==start&&!q.startsWith('שדרות,'))){
+   const outside=selected?!selected.has(start):area&&area!==start
+   if(start&&outside&&/^\d+$/.test(parts.slice(i).join(' ')))continue
+   if(start&&!(start==='שדרות'&&outside&&!q.startsWith('שדרות,'))){
     town=start;text=parts.slice(i).join(' ');break
    }
   }
   town=town||area
-  if(!town&&scope)return []
+  if(!town&&scope&&!selected?.size)return []
   const m=text.match(/(?:^|\s)(\d{1,4})$/)
   const number=m?String(+m[1]):''
   const street=m?text.slice(0,m.index).trim():text
   const term=streetKey(street||town)
-  if(!term||(!town&&!number)||(!town&&term.length<2))return []
+  if(!term||(!town&&!number&&!selected)||(!town&&term.length<2))return []
   const matches=[]
-  for(const row of (town?towns.get(town):all)){
+  // A qualified address may be an origin outside the selected areas.
+  // An unqualified street should match only towns within the chosen union.
+  const pool=town?towns.get(town):selected?[...selected].flatMap(t=>towns.get(t)):all
+  for(const row of pool){
    const a=row.term,b=row.reverse
    const score=a===term||b===term?0:'ה'+term===a?1:a.startsWith(term)||b.startsWith(term)?2:
      term.length>=2&&(a.includes(term)||b.includes(term))?3:9
@@ -104,6 +110,7 @@ const nationalAddresses=(()=>{
   if(!/[א-ת]/.test(q)||(!scope&&!/[\d\s,]/.test(q.trim())))return []
   if(index)return search(q,scope,legacy)
   load(refresh)
+  if(Array.isArray(scope))return []
   return legacy?suggestions(q,legacy,scope)
    .filter(x=>x.type!=='מרכז היישוב'&&(!scope||x.town===scope||q.includes(x.town)))
    .filter(x=>q.includes(x.town)||x.town===scope||/\d/.test(q)).slice(0,3):[]
