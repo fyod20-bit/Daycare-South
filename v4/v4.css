@@ -1,0 +1,54 @@
+/* National directory, geography hint and paged results */
+#profileHint{display:block;color:var(--muted);font-weight:600;margin:8px 0 0;font-size:.84rem}
+#myProfile span{color:inherit;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:15em}
+#options .opt span{min-width:0;overflow-wrap:anywhere;text-align:right}
+#options .opt small{max-width:48%;overflow-wrap:anywhere}
+#rows .loadNext{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0 24px}
+.loadNext .soft{padding-inline:34px}
+.loadNext small,#townStatus,.townRow small{color:var(--muted)}
+.townBar,.townBar label,.rail,.townRow{display:flex;align-items:center;gap:12px}
+.townBar{padding:18px;border-radius:23px;background:var(--hero);margin-top:16px}
+.townBar label{background:var(--surface);border:1px solid var(--line);border-radius:17px;flex:1;min-width:0;padding:0 13px;color:var(--teal)}
+.townBar label:focus-within{outline:2px solid var(--teal);outline-offset:1px}
+.townBar label svg{flex:none}
+.townBar #townQuery{background:transparent;min-height:50px;width:100%;min-width:0;outline:0;border:0;padding:6px 0;color:var(--ink);font-size:1rem}
+.townBar select{width:auto;min-height:50px;border-radius:17px;padding-inline:15px}
+.rail{margin-block:18px 14px;flex-wrap:wrap;gap:7px}
+.rail .townBtn{font-size:.94rem}
+#townResults{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px;padding-bottom:22px}
+#townResults .empty{grid-column:1/-1}
+.groupResults{display:grid;gap:8px}
+.townRow{justify-content:space-between;min-width:0;width:100%;padding:14px 16px;text-align:right;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);gap:7px;content-visibility:auto;contain-intrinsic-size:auto 53px}
+.townRow:hover,.townRow:focus-visible{border-color:var(--teal);background:var(--ghost)}
+.townRow span{min-width:0;overflow-wrap:anywhere;flex:1}
+.townRow strong{font:650 1.1rem/1.3 var(--round)}
+.townRow small{display:block;font-weight:450}
+.townRow b{padding:5px 10px;font:600 .86rem/1.3 var(--round);border-radius:14px;color:var(--good);background:var(--ok);max-width:45%}
+.townRow b.none{background:var(--wash);color:var(--muted)}
+.townRow .i{color:var(--teal);flex:none}
+#filterBtn.on{font-weight:750}
+#hint{overflow-wrap:anywhere}
+.card .name,.card .location,.chip{overflow-wrap:anywhere}
+.card .accuracy{color:var(--warn)}
+#other .help{max-width:70ch}
+#rows .card{content-visibility:auto;contain-intrinsic-size:auto 245px}
+@media(max-width:800px){
+ #myProfile span{max-width:10em}
+ #profileHint{font-size:.72rem;line-height:1.25;margin-top:8px}
+ .townBar{gap:6px;padding:9px;border-radius:20px}
+ .townBar label{gap:6px;padding:0 8px}
+ .townBar select{font-size:.84rem;max-width:44%;padding-inline:6px}
+ .rail{gap:6px;margin-block:13px}
+ .rail .townBtn{font-size:.85rem;padding:6px 12px}
+ #townResults{gap:9px}
+ .townRow{padding:12px}
+ .townRow strong{font-size:1.04rem}
+ #townStatus{font-size:.87rem}
+}
+@media(max-width:370px){
+ #profileHint{font-size:.65rem}
+ #myProfile span{max-width:8em}
+ .townBar label svg{display:none}
+ .townRow{padding-inline:10px}
+ .townRow b{font-size:.79rem}
+}
