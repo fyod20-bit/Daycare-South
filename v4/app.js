@@ -12,7 +12,7 @@ const navs=[['search','search','חיפוש'],['towns','pin','יישובים'],['
 const modes=[['list','רשימה'],['split','משולב'],['map','מפה']]
 const stages=['טרם בדקתי','התקשרתי','נקבע ביקור','מעוניין','לא מתאים']
 const questions=['ביררתי שיש מקום לקבוצת הגיל ולמועד הכניסה שלנו','ראיתי את הכיתה, החצר ואזורי השינה','שאלתי כמה אנשי צוות נמצאים עם הילדים בכל משמרת','בדקתי את הרישיון ואת פרטי המפעיל','שאלתי על מרחב מוגן ועל פינוי כל הילדים בשעת הצורך','ביררתי על הכשרת הצוות ועזרה ראשונה','שאלתי על הסתגלות, שינה, תזונה ואלרגיות','ביררתי איך מתקבלים דיווחים ועדכונים מהצוות','וידאתי שעות, ימי שישי, חופשות ועלויות']
-const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['reviews','חוות דעת ודירוגים'],['media','כתבות'],['posts','פוסטים וסרטונים'],['channels','עמודים רשמיים ברשתות'],['operator','פרסומי מפעילים ורשויות'],['testimonials','עדויות באתרי המפעילים'],['all','כל פרסום נוסף']]
+const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['site','אתר של הסניף'],['hours','שעות פעילות שפורסמו לסניף'],['address','מיקום ברמת כתובת'],['reviews','חוות דעת ודירוגים'],['media','כתבות'],['posts','פוסטים וסרטונים'],['channels','עמודים רשמיים ברשתות'],['operator','פרסומי מפעילים ורשויות'],['directory','דף במדריך ציבורי'],['testimonials','עדויות באתרי המפעילים'],['all','כל פרסום נוסף']]
 const sizeSmall=()=>matchMedia('(max-width: 800px)').matches
 const storage='maon-national-27:', homeURL=new URL('./',location.href).href
 const query=$('#query'),opts=$('#options'),modal=$('#modal'),mb=$('#modalBody')
@@ -78,13 +78,31 @@ function updateRec(k,v){
  return persistProfile()
 }
 const remember=persistProfile
-const stories=d=>notes.stories[key(d)]||[]
+let registry,extension
+function registryEntry(d){
+ const m=registry?.entries?.[key(d)]
+ return m&&m.moe===d.moe?m:{}
+}
+function extra(d){
+ const x=extension?.centers?.[key(d)]
+ return x&&x.moe===d.moe&&x.owner===d.owner?x:{}
+}
+function factsFor(d,type){return extra(d)[type]||facts[key(d)]?.[type]}
+const policies=d=>extension?.policies?.[d.owner]||[]
+function stories(d){
+ const first=notes.stories[key(d)]||[],added=extra(d).stories||[]
+ return first.concat(added.filter(s=>!first.some(p=>p.url===s.url&&p.kind===s.kind)),policies(d))
+}
 const networks=d=>notes.networks?.filter(o=>o.ids.includes(key(d)))||[]
 const isReview=s=>['חוות דעת','דירוג גולשים','ביקורת היסטורית'].includes(s.kind)
 const isPost=s=>['פוסט בארכיון','יוטיוב','טלגרם','פייסבוק','אינסטגרם','X','טיקטוק'].includes(s.kind)
 const isOrg=s=>['מידע מהמפעיל','פרסום הרשות','פרסום המפעיל','מידע מהיישוב','פרסום עמותה','מידע קהילתי','עלון הקיבוץ'].includes(s.kind)
 function hasSource(d,type){
  if(!type)return true
+ if(type==='directory')return !!(extra(d).directory||extra(d).listing||notes.refs[key(d)]?.length)
+ if(type==='site')return !!branchWebsite(d)
+ if(type==='address')return d.level==='exact'&&!extra(d).caution
+ if(type==='hours'){const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
  if(type==='channels')return networks(d).length>0
  const filter={reviews:isReview,media:s=>s.kind==='כתבה',posts:isPost,operator:isOrg,testimonials:s=>s.kind==='עדות באתר הרשת',all:()=>true}
  return stories(d).some(filter[type]||(()=>true))
@@ -94,13 +112,13 @@ const day=t=>new Date(t).toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',d
 const when=t=>day(t)+' · '+new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})
 const total=v=>v.reduce((s,t)=>s+t,0)
 const shortDist=m=>m<1000?Math.round(m)+' מ׳':Number((m/1000).toFixed(2))+' ק״מ'
-const dist=d=>origin&&!d.pos?'מרחק לא ידוע':origin?(originHint||d.level==='near'||d.level==='town'?'≈ ':'')+shortDist(d.distance):''
+const dist=d=>origin&&!d.pos?'מרחק לא ידוע':origin&&d.level==='town'?'למרכז היישוב ≈ '+shortDist(d.distance):origin?(originHint||d.level==='near'||d.level==='town'?'≈ ':'')+shortDist(d.distance):''
 const addr=d=>[d.city,d.addr==='כתובת לא מאומתת'?'':d.addr].filter(Boolean).join(' · ')
 const approx=d=>!d.pos?'אין מיקום מאומת במפה':d.level==='town'?'מיקום לפי מרכז היישוב':d.level==='near'?'מיקום משוער':''
 const available=(d,i)=>d.available==null?'לא ידוע':!d.total[i]?'—':d.available[i]
 const countLabel=n=>n===1?'מעון אחד':n.toLocaleString('he-IL')+' מעונות'
 const placeLabel=d=>d.free===null?'אין מידע':(age>=0?!d.total[age]:!total(d.total))?'אין כיתה מדווחת':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' פנויים'
-const phone=d=>d.phone?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)} ${h(d.phone)}">${icon('phone')}<bdi>${h(d.phone)}</bdi></a>`:''
+const phone=d=>d.phone&&!(d.id===100185&&d.phone.replace(/\D/g,'')==='0768009023')?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)} ${h(d.phone)}">${icon('phone')}<bdi>${h(d.phone)}</bdi></a>`:''
 function toast(message,ms=4300){
  clearTimeout(timer);let el=$('#toast')
  if(modal.open){if(!modal.contains(el))modal.append(el)}else if(el.parentElement!==document.body)document.body.append(el)
@@ -147,6 +165,7 @@ function closeDialog(){
  currentModal=''
  modal.close()
  returnFocus?.()
+ if(document.activeElement===query)closeSuggestions()
  returnFocus=null
  document.body.append($('#toast'));$('#toast').hidden=true
 }
@@ -262,7 +281,7 @@ const orderOptions=()=>[['auto',origin?'לפי מרחק אווירי':'לפי ש
 function sorter(){
  dialog('sorter','איך לסדר את המעונות?',`<div class="sortChoices">${orderOptions().map(([k,l])=>choice('chooseOrder',k,h(l),prefs.order===k)).join('')}</div>
  <p class="help">לחישוב מרחק בקו אווירי, בחרו נקודת מוצא. גם מיקום משוער נכלל במיון ומסומן ב־≈.</p><div class="wrap">
- ${button('here',icon('gps')+'המיקום שלי','soft')+button('pick',icon('pin')+'בחירה במפה','soft')+button('findaddress',icon('search')+'כתובת בדרום','soft')}</div>`)
+ ${button('here',icon('gps')+'המיקום שלי','soft')+button('pick',icon('pin')+'בחירה במפה','soft')+button('findaddress',icon('search')+'חיפוש כתובת','soft')}</div>`)
 }
 function closeSuggestions(){
  opts.hidden=true;cursor=-1
@@ -302,7 +321,7 @@ function showFilters(){
  ${!origin?'<div class="wrap">'+button('here',icon('gps')+'לידי','soft')+button('pick',icon('map')+'בחירת נקודה במפה','soft')+'</div>':`<small>מרחק בקו אווירי מ${h(originLabel)}</small>`}
  <label>סוג מעון<select id="program">${selectOpts(programs,'program','כל הסוגים')}</select></label>
  <label>רישוי מדווח<select id="license">${selectOpts(licenses,'license','כל המצבים')}</select></label>
- <label>סוג מידע נוסף · כיסוי חלקי בדרום<select id="source">${options(sources,prefs.source)}</select></label>
+ <label>מידע זמין על המעון<select id="source">${options(sources,prefs.source)}</select></label>
  <label>סדר התוצאות<select id="order">${options(orderOptions(),prefs.order)}</select></label>
  <div class="actionline">${button('apply-filters','הצגת תוצאות','primary')+button('reset','איפוס הכול','soft')}</div></div>`)
 }
@@ -432,9 +451,9 @@ function suggest(){
  const found=findTowns(q).slice(0,4)
  const places=found.map(({t})=>({place:t.name,name:t.name,type:countLabel(t.rows.length)}))
  const parts=terms(q)
- const local=localAddresses&&q.length>2?suggestions(q,localAddresses,prefs.scope)
-   .filter(x=>x.type!=='מרכז היישוב'&&(!prefs.scope||x.town===prefs.scope||q.includes(x.town)))
-   .filter(x=>q.includes(x.town)||x.town===prefs.scope||/\d/.test(q)).slice(0,3):[]
+ const local=q.length>2?nationalAddresses.suggest(q,localAddresses,prefs.scope,()=>{
+  if(!opts.hidden&&query.value&&cursor<0)suggest()
+ }):[]
  const output=centers.filter(d=>(!prefs.scope||d.city===prefs.scope)&&matches(d,parts))
  const names=output.slice(0,3).map(d=>({center:key(d),name:d.name,type:d.city+' · '+key(d)}))
  const search={term:q,name:'חיפוש ברשימה',type:q}
@@ -510,20 +529,23 @@ const factLabels={hours:'שעות פעילות',shelter:'מיגון',ratio:'יח
 // A source for opening hours may be a rulebook or directory. Promote only
 // links identified as the specific branch's own page in the source data.
 function branchWebsite(d){
+ const official=extra(d).website
+ if(official&&/^https:\/\//i.test(official))return official
  const hours=facts[key(d)]?.hours
  const url=(hours?.isBranchPage?hours:stories(d).find(s=>s.isBranchPage))?.url
  return /^https?:\/\//i.test(url)?url:''
 }
 function fact(d,type,shownSite=''){
- const data=facts[key(d)]?.[type],rec=entry(key(d))[type]
+ const data=factsFor(d,type),rec=entry(key(d))[type]
  const source=data && data.url!==shownSite?' '+link(data.url,h(data.by)+icon('ext')):''
- return (data?h(data.text)+source:!rec?'<small>יש לברר מול המעון</small>':'')+(rec?'<div class="own">רשמתי · '+h(rec)+'</div>':'')
+ const scope=data?.scope==='network'?'<span class="scopeLabel">מידע כללי של הרשת</span>':''
+ return (data?scope+h(data.text)+source:!rec?'<small>יש לברר מול המעון</small>':'')+(rec?'<div class="own">רשמתי · '+h(rec)+'</div>':'')
 }
 const titleLabel=d=>d.name+' · '+d.city
 function navigation(d,website){
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
  const route=content=>`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
- if(!d.pos||d.level==='town')return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
+ if(!d.pos||d.level==='town'||(d.addr==='כתובת לא מאומתת'&&d.level!=='exact')||(d.id!==100185&&extra(d).caution))return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
  const known=d.addr!=='כתובת לא מאומתת'
  const nameQ=encodeURIComponent((known?d.addr:'מעון '+d.name)+', '+d.city)
  const waze='https://www.waze.com/ul?'+(d.level==='exact'?'ll='+d.pos.join(',')+'&navigate=yes':'q='+nameQ)
@@ -532,15 +554,34 @@ function navigation(d,website){
 function ageStats(d){
  return d.available?`<div class="stats big">${ages.map((a,i)=>`<div class="${age===i?'chosen':''}"><span>${a}</span><strong>${available(d,i)}${d.total[i]?'<small> מתוך '+d.total[i]+'</small>':''}</strong></div>`).join('')}</div><small>מקומות פנויים מתוך סך המקומות המדווחים · ${h(d.date)}</small>`:'<div class="warn">אין נתוני זמינות לתשפ״ז</div>'
 }
+function displayDate(str){return str.split('-').reverse().join('.')}
+function publicRows(d){
+ const r=registryEntry(d),a=[]
+ if(r.opened)a.push(['פתיחה לפי המאגר',link(registry.labor,'<bdi>'+h(displayDate(r.opened))+'</bdi> · משרד העבודה')])
+ if(r.symbolDate&&r.symbolDate!==r.opened)a.push(['קבלת הסמל',link(registry.labor,'<bdi>'+h(displayDate(r.symbolDate))+'</bdi>')])
+ if(r.supervision)a.push(['סוג פיקוח',link(registry.edu,h(r.supervision)+' · משרד החינוך')])
+ if(r.status)a.push(['מעמד המוסד',h(r.status)])
+ if(d.corrected&&r.sources)a.push(['מקור המיקום',r.sources.map(([t,url])=>link(url,h(t))).join('<br>')])
+ return a
+}
 function details(d){
  const yr=notes.years[key(d)],website=branchWebsite(d)
- const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],['שנת פתיחה',yr?link(yr[1],h(yr[0])+' · eduGO'):'אין מידע'],...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
+ const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],...publicRows(d),...(!registryEntry(d).opened&&yr?[['שנת פתיחה',link(yr[1],h(yr[0])+' · eduGO')]]:[]),...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
  return `<div class="identity">${pal(pals.get(key(d))??0)}<div><b>${h(d.name)}</b><p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p></div></div>
- ${approx(d)||d.note?'<p class="warn">'+h([approx(d),d.note].filter(Boolean).join(' · '))+'</p>':''}
+ ${approx(d)||d.note||extra(d).caution?'<p class="warn">'+h([approx(d),d.note,extra(d).caution].filter(Boolean).join(' · '))+'</p>':''}
  ${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
+ ${badges(d)}
  <dl>${details.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
  <p class="help">נתוני הרישוי מופיעים כפי שדווחו במאגר. לפני הרשמה מומלץ לאמת זמינות, רישיון ופיקוח מול המעון ובאתר ${link('https://daycareclasssearch.labor.gov.il/','משרד העבודה')}.</p>`
+}
+function badges(d){
+ const labels=[]
+ if(stories(d).some(isReview))labels.push('חוות דעת')
+ if(stories(d).some(s=>s.kind==='כתבה'))labels.push('כתבות')
+ if(policies(d).length)labels.push('מידע מהרשת')
+ if(!labels.length&&(stories(d).length||extra(d).directory||extra(d).listing))labels.push('מידע נוסף')
+ return labels.length?button('tab',icon('book')+labels.join(' · ')+icon('left'),'soft dossierMore','evidence'):''
 }
 function publicText(txt){
  return txt.split(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|0[2-9]\d?-\d{3}-?\d{4})/ig).map((part,i)=>{
@@ -552,7 +593,9 @@ function publicText(txt){
 function evidence(d){
  const k=key(d),term=(d.name.startsWith('מעון')?'':'מעון ')+d.name+(d.name.includes(d.city)?'':' '+d.city)
  const q=encodeURIComponent(term), google=extra=>'https://www.google.com/search?q='+encodeURIComponent(extra+' '+term)
- const refs=(notes.refs[k]||[]).map(u=>link(u,u.includes('baderechlagan')?'בדרך לגן':u.includes('edudata')?'מפתח החינוך':u.includes('edugo')?'eduGO':'Israel.com','soft'))
+ const refs=[...new Set([...(notes.refs[k]||[]),extra(d).directory].filter(Boolean))].map(u=>link(u,u.includes('baderechlagan')?'בדרך לגן':u.includes('edudata')?'מפתח החינוך':u.includes('edugo')?'eduGO':'Israel.com','soft'))
+ const listing=extra(d).listing
+ if(listing)refs.push(link(listing[1],h(listing[0]),'soft'))
  const groups={positive:[],critical:[],reviews:[],news:[],posts:[],official:[],testimonials:[],other:[]}
  for(const s of stories(d)){
   if(s.kind==='חוות דעת'&&k==='8171'){
@@ -561,6 +604,7 @@ function evidence(d){
   }else if(isReview(s))groups.reviews.push(s)
   else if(isPost(s))groups.posts.push(s)
   else if(s.kind==='כתבה'||s.kind==='מידע לבדיקה')groups.news.push(s)
+  else if(policies(d).includes(s))continue
   else if(isOrg(s))groups.official.push(s)
   else if(s.kind==='עדות באתר הרשת')groups.testimonials.push(s)
   else groups.other.push(s)
@@ -573,11 +617,12 @@ function evidence(d){
  const channels=networks(d).map(o=>`<div class="profiles"><div>${link(o.url,h(o.name)+icon('ext'))}</div><div class="wrap">${Object.entries(o.social).map(([label,url])=>link(url,h(label)+icon('ext'),'soft')).join('')}</div></div>`).join('')
  const social=channels?`<section class="channelbox"><h3>עמודים רשמיים ברשתות</h3><small>העמודים שייכים למפעיל או לרשות ומכסים גם מסגרות אחרות.</small>${channels}</section>`:''
  const search=`<details class="searchweb"><summary>חיפוש נוסף ברשתות ובחדשות</summary><p class="help">חיפוש חיצוני לפי ״${h(term)}״. ייתכן שתידרש כניסה לחשבון. כדאי לבדוק את הכתובת ואת שם המפעיל בכל תוצאה.</p><div class="wrap">${urls.map(([url,t])=>link(url,t+icon('ext'),'soft')).join('')}</div></details>`
- return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+h(d.id):'סמל לא מאומת'}<br>${h(addr(d))}${(stories(d).length||refs.length)&&notes.reviewed?' · נבדק ב־'+h(notes.reviewed):''}</p>
+ return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+h(d.id):'סמל לא מאומת'}<br>${h(addr(d))}${stories(d).length||refs.length?' · איסוף מקורות עד '+h(extension?.checked||notes.reviewed):''}</p>
  ${social}${search}
  ${section(groups.posts,'פוסטים וסרטונים','posts')}
  ${section(groups.positive,'מה ההורים אהבו','positive')+section(groups.critical,'מה כדאי לשפר','critical')+section(groups.reviews,'חוות דעת ודירוגים','reviews')}
  ${!groups.positive.length&&!groups.critical.length&&!groups.reviews.length?'<p class="callout">עדיין אין בגרסה הזאת חוות דעת עצמאית משויכת למעון. אין בכך עדות לאיכות הטיפול.</p>':''}
+ ${section(policies(d),'מדיניות הרשת · יש לוודא מול הסניף','networkPolicy')}
  ${section(groups.news,'כתבות ודיווחים','press')+section(groups.testimonials,'עדויות שפרסם המפעיל','')+section(groups.official,'פרסומי מפעילים, יישובים ורשויות','')+section(groups.other,'מדריכים ומקורות נוספים','')}
  ${refs.length?'<h3>פרטי המסגרת במאגרים</h3><div class="wrap">'+refs.join('')+'</div>':''}
  <p class="help">המידע מבוסס על מקורות פומביים. פרסומים ישנים עשויים להתייחס לצוותים קודמים. כיסוי הרשתות חלקי ואינו כולל קבוצות פרטיות. עדכון הזמינות אינו מרענן את הפרסומים.</p>`
@@ -634,7 +679,7 @@ function compareTable(list){
  function td(d,i){return d.total?.[i]?'<strong>'+d.available[i]+'</strong> מתוך '+d.total[i]:d.total?'אין כיתה':'אין מידע'}
  const rows=[
 
- ['מרחק אווירי',d=>dist(d)||'חסר מיקום מוצא'],['כתובת',d=>h(addr(d))+'<small>'+approx(d)+'</small>'],
+ ['אתר המעון',d=>branchWebsite(d)?link(branchWebsite(d),'אתר המעון'+icon('ext')):'לא זמין'],['תאריך פתיחה',d=>registryEntry(d).opened?h(displayDate(registryEntry(d).opened)):'אין מידע'],['סוג פיקוח',d=>h(registryEntry(d).supervision||'אין מידע')],['מרחק אווירי',d=>dist(d)||'חסר מיקום מוצא'],['כתובת',d=>h(addr(d))+'<small>'+approx(d)+'</small>'],
  ...ages.map((a,i)=>[a,d=>td(d,i)]),
  ['מפעיל',d=>h(d.owner||'לא ידוע')],['סוג מעון',d=>h(d.program||'אין מידע')],['רישיון מדווח',d=>h(d.license||'אין מידע')+(d.date?'<small>'+h(d.date)+'</small>':'')],
  ...Object.entries(factLabels).map(([type,label])=>[label,d=>fact(d,type)]),
@@ -853,7 +898,7 @@ function syncFromTab(){
  const checked=read('lastOnlineCheck',0)
  if(!checked||checked<=lastCheck)return
  try{
-  const data=validateVacancySnapshot(centers,read('snapshot',[]))
+  const data=applyLocationUpdates(validateVacancySnapshot(centers,read('snapshot',[])),geo)
   lastCheck=checked;lastFailed=0
   historyList=read('history',historyList)
   useRefresh(data,[]);refreshControls()
@@ -1088,7 +1133,7 @@ function reconcile(){
  compare=compare.filter(item).slice(0,4)
  if(prefs.scope&&!centers.some(d=>d.city===prefs.scope))prefs.scope=''
 }
-async function asset(n){const r=await fetch(n+'.json');if(!r.ok)throw Error(n);return r.json()}
+async function asset(n){const r=await fetch(n+'.json?ui=4.3.0');if(!r.ok)throw Error(n);return r.json()}
 
 function group(ds){
  dialog('group',countLabel(ds.length)+' באזור הזה',`<div class="groupResults">${ds.map(d=>button('open',`<span><strong>${h(d.name)}</strong><small>${h(addr(d))} · סמל ${h(key(d))}</small><small>${h(approx(d))}</small></span><b class="${d.free?'':'none'}">${placeLabel(d)}</b>${icon('left')}`,'townRow',key(d))).join('')}</div>`)
@@ -1101,17 +1146,24 @@ function buildMap(){
  }catch(e){console.error(e);toast('המפה לא נטענה. ניתן להמשיך ברשימה.')}
 }
 async function init(){
- const [data,g,n,c,f]=await Promise.all(['snapshot','towns','../notes','../fixes','../facts'].map(asset))
+ const [data,g,n,c,f,reg,extraData]=await Promise.all(['snapshot','towns','../notes','../fixes','../facts','registry','branches'].map(asset))
+ registry=reg;extension=extraData
+ n.networks=n.networks||[]
+ for(const network of extension.networks){
+  const same=n.networks.find(o=>o.name===network.name)
+  if(same)same.ids=[...new Set([...same.ids,...network.ids])]
+  else n.networks.push(network)
+ }
  geo=g;notes=n;config=c;facts=f
  const saved=read('snapshot',null)
  centers=data
  if(saved?.length){
   try{
-   if(latest(saved)>latest(data)||latest(saved)===latest(data)&&lastCheck)centers=validateVacancySnapshot(data,saved)
+   if(latest(saved)>latest(data)||latest(saved)===latest(data)&&lastCheck)centers=applyLocationUpdates(validateVacancySnapshot(data,saved),geo)
    else{validateVacancySnapshot(saved,data);logChanges(vacancyChanges(saved,data))}
   }catch{lastCheck=0}
  }
- if(centers===data)snapshot(centers)
+ snapshot(centers)
  indexCenters();reconcile()
  if(sizeSmall()&&mode==='split')mode='list'
  ready=true;$('#refresh').disabled=false

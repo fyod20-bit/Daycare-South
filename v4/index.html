@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8">
-<meta name="maon-build" content="4.1.2">
+<meta name="maon-build" content="4.3.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>מעון קרוב | כל הארץ · V4.1.2 · תשפ״ז</title>
+<title>מעון קרוב | כל הארץ · V4.3 · תשפ״ז</title>
 <meta name="description" content="מעונות יום עם סמל בכל הארץ לשנת תשפ״ז, 2026–2027. בוחרים יישוב, בודקים מקום פנוי לפי גיל, משווים ומשתפים.">
-<meta property="og:title" content="מעון קרוב | כל הארץ · V4.1.2"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
-<link rel="icon" href="../icon.svg?ui=4.1.2" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.1.2">
-<link rel="preload" href="../rubik-hebrew-wght-normal.woff2?ui=4.1.2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../Heebo.ttf?ui=4.1.2" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../leaflet.css?ui=4.1.2"><link rel="stylesheet" href="../style.css?ui=4.1.2"><link rel="stylesheet" href="mapview.css?ui=4.1.2">
-<link rel="stylesheet" href="../profile.css?ui=4.1.2"><link rel="stylesheet" href="../v3.css?ui=4.1.2"><link rel="stylesheet" href="../garden.css?ui=4.1.2">
-<link rel="stylesheet" href="v4.css?ui=4.1.2">
+<meta property="og:title" content="מעון קרוב | כל הארץ · V4.3"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
+<link rel="icon" href="../icon.svg?ui=4.3.0" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.3.0">
+<link rel="preload" href="../rubik-hebrew-wght-normal.woff2?ui=4.3.0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../Heebo.ttf?ui=4.3.0" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../leaflet.css?ui=4.3.0"><link rel="stylesheet" href="../style.css?ui=4.3.0"><link rel="stylesheet" href="mapview.css?ui=4.3.0">
+<link rel="stylesheet" href="../profile.css?ui=4.3.0"><link rel="stylesheet" href="../v3.css?ui=4.3.0"><link rel="stylesheet" href="../garden.css?ui=4.3.0">
+<link rel="stylesheet" href="v4.css?ui=4.3.0">
 </head>
 <body>
 <button type="button" class="jumpTo" data-a="skip-main">דילוג לתוכן הראשי</button>
 <header class="mast">
- <button class="brand" data-a="home"><img src="../icon.svg?ui=4.1.2" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.1.2</small></span></button>
+ <button class="brand" data-a="home"><img src="../icon.svg?ui=4.3.0" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.3</small></span></button>
  <nav id="nav" aria-label="ניווט ראשי"></nav>
  <div class="actions">
   <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
@@ -49,7 +49,7 @@
        <button id="myProfile" data-a="goto" data-v="towns"><i data-i="pin"></i>בחירת יישוב<i data-i="left"></i></button>
        <small id="profileHint" hidden></small>
       </div>
-      <img src="../lookout.webp?ui=4.1.2" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+      <img src="../lookout.webp?ui=4.3.0" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
      </div>
    </div>
    <div class="filterbody">
@@ -57,7 +57,7 @@
      <form id="address">
       <div class="inputbar">
        <button aria-label="חיפוש כתובת או מעון" title="חיפוש" type="submit" class="ib lens"><i data-i="search"></i></button>
-       <input id="query" autocomplete="off" spellcheck="false" placeholder="יישוב, רחוב, שם מעון או סמל" aria-label="יישוב, רחוב, שם מעון או סמל" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options" aria-describedby="searchHelp">
+       <input id="query" autocomplete="off" spellcheck="false" placeholder="יישוב, כתובת, שם מעון או סמל" aria-label="יישוב, כתובת, שם מעון או סמל" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options" aria-describedby="searchHelp">
        <button type="button" class="ib" id="clear" data-a="clear" aria-label="ניקוי חיפוש" hidden><i data-i="close"></i></button>
        <button type="button" class="ib gps" data-a="gps" aria-label="לידי · שימוש במיקום שלי" title="לידי · שימוש במיקום שלי"><i data-i="gps"></i><span>לידי</span></button>
       </div>
@@ -97,20 +97,21 @@
 <div id="toast" hidden role="status"></div>
 <input type="file" id="csv" accept=".csv,text/csv" hidden>
 <template id="aboutText">
-<p>המפה הארצית כוללת את המעונות עם סמל שמופיעים בקובץ תשפ״ז. מאגר זה אינו כולל את כל המשפחתונים והגנים הפרטיים. חלק מהמידע הנוסף והביקורות נאספו באזור הדרום בלבד.</p>
+<p>המפה הארצית כוללת את המעונות עם סמל שמופיעים בקובץ תשפ״ז. מאגר זה אינו כולל את כל המשפחתונים והגנים הפרטיים. המידע הנוסף והביקורות נאספו ממקורות פומביים ברחבי הארץ. הכיסוי משתנה ממעון למעון.</p>
 <p><strong>זמינות לתשפ״ז · <span id="vdate"></span></strong><br>נתוני <a href="https://daycareclasssearch.labor.gov.il/" target="_blank" rel="noopener noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" target="_blank" rel="noopener noreferrer">הסדנא לידע ציבורי</a>. כברירת מחדל נבדק הפרסום האחרון בפתיחה הראשונה בכל יום לפי שעון ישראל. אפשר לרענן גם ידנית. ייתכן עיכוב בפרסום. יש לאמת את הזמינות ישירות עם המעון.</p>
 <p>המספר בכרטיס מציין מקומות פנויים בקבוצת הגיל שנבחרה. מקף מציין שאין דיווח על כיתה בקבוצה. רק מעונות עם מקום מדווח יופיעו בסינון ״רק פנויים״.</p>
-<p><strong>מיקום ומרחק</strong><br>המרחקים בקו אווירי. הנקודה יכולה לייצג את הכתובת המדווחת, מיקום משוער או את מרכז היישוב, כפי שמסומן בכרטיס. מעון ללא נקודה מופיע ברשימה ואינו נכלל בסינון לפי מרחק או אזור מפה. אפשר למיין מכל מקום בארץ בעזרת ״לידי״ או בבחירת נקודה במפה. השלמה של כתובת מגורים זמינה בחלק מיישובי הדרום.</p>
+<p><strong>מיקום ומרחק</strong><br>המרחקים בקו אווירי. הנקודה יכולה לייצג את הכתובת המדווחת, מיקום משוער או את מרכז היישוב, כפי שמסומן בכרטיס. מעון ללא נקודה מופיע ברשימה ואינו נכלל בסינון לפי מרחק או אזור מפה. אפשר למיין מכל מקום בארץ בעזרת ״לידי״ או בבחירת נקודה במפה. אפשר להקליד רחוב, מספר בית ויישוב. יש נתונים על רחובות ב־465 יישובים. הכיסוי חלקי, ובכתובת חסרה אפשר לבחור נקודה במפה.</p>
 <p>נתוני מעונות מעובדים לפי <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>. <a href="snapshot.json" download>הורדת מאגר המעונות</a>. מפה וכתובות © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך ״מידע לעם״ ברישיון CC BY. מרכזי יישובים לפי הלמ״ס ו־Wikidata. <a href="info.html#sources">כל המקורות והרישיונות</a>.</p>
 <p>המועדפים, המעקב וההשוואה נשמרים בדפדפן. השלמת כתובת וחישוב מרחק מתבצעים במכשיר. שכבת הרחובות החיצונית נטענת לבחירתכם. <a href="info.html#privacy">איך נשמרים הנתונים?</a></p>
 </template>
-<script src="../leaflet.js?ui=4.1.2"></script>
-<script src="../icons.js?ui=4.1.2"></script>
-<script src="../address.js?ui=4.1.2"></script>
-<script src="../age.js?ui=4.1.2"></script>
-<script src="feed.js?ui=4.1.2"></script>
-<script src="changes.js?ui=4.1.2"></script>
-<script src="map.js?ui=4.1.2"></script>
-<script src="mapview.js?ui=4.1.2"></script>
-<script src="app.js?ui=4.1.2"></script>
+<script src="../leaflet.js?ui=4.3.0"></script>
+<script src="../icons.js?ui=4.3.0"></script>
+<script src="../address.js?ui=4.3.0"></script>
+<script src="national-address.js?ui=4.3.0"></script>
+<script src="../age.js?ui=4.3.0"></script>
+<script src="feed.js?ui=4.3.0"></script>
+<script src="changes.js?ui=4.3.0"></script>
+<script src="map.js?ui=4.3.0"></script>
+<script src="mapview.js?ui=4.3.0"></script>
+<script src="app.js?ui=4.3.0"></script>
 </body></html>

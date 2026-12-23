@@ -18,11 +18,11 @@ const shared = [
  'leaflet.js','icons.js','address.js','age.js',
  'facts.json','fixes.json','notes.json'
 ]
-const own = ['addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
+const own = ['registry.json','branches.json','national-address.js','addr-00.bin','addr-01.bin','addr-02.bin','addr-03.bin','addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
-const info=read('info.html').replaceAll('"../','"shared/')
+const info=read('info.html').replace('https://github.com/fyod20-bit/Daycare-South/blob/main/v4/PLACES.md','places.txt').replaceAll('"../','"shared/')
  .replace(/ בגרסה המתארחת ב־GitHub Pages [^<]*<a [^>]+>[^<]*<\/a>\./,'')
 const infoCss=read('info.css').replaceAll('"../','"shared/')
 const app = read('app.js')

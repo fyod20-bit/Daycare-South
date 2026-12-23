@@ -145,6 +145,7 @@ function makeData(text, geo, config = {}) {
         r.admission_committee === 'False' ? false : null, license:r.license_status
     })
   }
+  applyLocationUpdates(result,geo)
   // Shared coordinates can mean a geocoder returned the middle of a street.
   // Downgrade conflicting street numbers to nearby rather than precise pins.
   const pointIndex = new Map()
@@ -159,4 +160,20 @@ function makeData(text, geo, config = {}) {
   nationalCoverage(result)
   return result
 }
-if (typeof module !== 'undefined') module.exports = { makeData, stamp, csvUrl, readCSV, nationalCoverage, validPoint }
+// Keep corrections on reload, daily refresh and user imports, including
+// snapshots saved before 4.3. A changed input address or operator wins.
+function applyLocationUpdates(rows,geo){
+  for (const row of rows) {
+    const change=geo?.locations?.[row.id]
+    if(!change || change.moe!==row.moe)continue
+    const [city,addr,pos,owner]=change.was
+    if(row.city!==city || row.addr!==addr || row.owner!==owner ||
+      JSON.stringify(pos)!==JSON.stringify(row.pos))continue
+    if(!validPoint(change.pos) || !geo.towns[change.city])continue
+    Object.assign(row,{city:change.city,addr:change.addr,pos:change.pos,level:change.level,
+      note:[row.note && !/(יישוב|מיקום|כתובת)/.test(row.note)?row.note:'',change.note].filter(Boolean).join(' '),
+      corrected:true})
+  }
+  return rows
+}
+if (typeof module !== 'undefined') module.exports = { applyLocationUpdates, makeData, stamp, csvUrl, readCSV, nationalCoverage, validPoint }
