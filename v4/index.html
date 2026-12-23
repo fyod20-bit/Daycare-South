@@ -1,24 +1,31 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8">
-<meta name="maon-build" content="4.3.0">
+<link rel="canonical" href="https://maon-karov.pages.dev/">
+<meta name="maon-build" content="4.4.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>מעון קרוב | כל הארץ · V4.3 · תשפ״ז</title>
+<title>מעון קרוב | כל הארץ · V4.4 · תשפ״ז</title>
 <meta name="description" content="מעונות יום עם סמל בכל הארץ לשנת תשפ״ז, 2026–2027. בוחרים יישוב, בודקים מקום פנוי לפי גיל, משווים ומשתפים.">
-<meta property="og:title" content="מעון קרוב | כל הארץ · V4.3"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
-<link rel="icon" href="../icon.svg?ui=4.3.0" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.3.0">
-<link rel="preload" href="../rubik-hebrew-wght-normal.woff2?ui=4.3.0" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../Heebo.ttf?ui=4.3.0" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../leaflet.css?ui=4.3.0"><link rel="stylesheet" href="../style.css?ui=4.3.0"><link rel="stylesheet" href="mapview.css?ui=4.3.0">
-<link rel="stylesheet" href="../profile.css?ui=4.3.0"><link rel="stylesheet" href="../v3.css?ui=4.3.0"><link rel="stylesheet" href="../garden.css?ui=4.3.0">
-<link rel="stylesheet" href="v4.css?ui=4.3.0">
+<meta property="og:title" content="מעון קרוב | כל הארץ · V4.4"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
+<link rel="icon" href="../icon.svg?ui=4.4.0" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=4.4.0">
+<link rel="preload" href="../rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="snapshot.json?ui=4.4.0" as="fetch" crossorigin>
+<link rel="preload" href="../Heebo.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../leaflet.css?ui=4.4.0"><link rel="stylesheet" href="../style.css?ui=4.4.0"><link rel="stylesheet" href="mapview.css?ui=4.4.0">
+<link rel="stylesheet" href="../profile.css?ui=4.4.0"><link rel="stylesheet" href="../v3.css?ui=4.4.0"><link rel="stylesheet" href="../garden.css?ui=4.4.0">
+<link rel="stylesheet" href="v4.css?ui=4.4.0">
+<noscript><style>
+.mast,.jumpTo,#myProfile,.searchTools,#originPrivacy,#browse .resulthead,#browse.split #panel,#rows{display:none}
+.guideBar{margin:1.5rem 0 1rem}.directoryLinks{background:var(--surface);border-radius:16px;padding:8px}
+</style></noscript>
 </head>
 <body>
 <button type="button" class="jumpTo" data-a="skip-main">דילוג לתוכן הראשי</button>
 <header class="mast">
- <button class="brand" data-a="home"><img src="../icon.svg?ui=4.3.0" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.3</small></span></button>
+ <button class="brand" data-a="home"><img src="../icon.svg?ui=4.4.0" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V4.4</small></span></button>
  <nav id="nav" aria-label="ניווט ראשי"></nav>
  <div class="actions">
   <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
@@ -49,7 +56,7 @@
        <button id="myProfile" data-a="goto" data-v="towns"><i data-i="pin"></i>בחירת יישוב<i data-i="left"></i></button>
        <small id="profileHint" hidden></small>
       </div>
-      <img src="../lookout.webp?ui=4.3.0" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+      <img src="../lookout.webp?ui=4.4.0" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
      </div>
    </div>
    <div class="filterbody">
@@ -73,6 +80,12 @@
     <div id="hint" role="status" hidden></div>
     <div id="chips"></div>
     <div class="guideBar">
+     <nav class="directoryLinks" aria-label="מדריך מעונות יום בישראל">
+       <a href="https://maon-karov.pages.dev/daycares/">כל המעונות</a>
+       <a href="https://maon-karov.pages.dev/cities/">לפי יישוב</a>
+       <a href="https://maon-karov.pages.dev/networks/">רשתות</a>
+       <a href="https://maon-karov.pages.dev/guides/"><i data-i="book"></i>מדריכים להורים</a>
+     </nav>
      <span id="originPrivacy">חיפוש ומיון לפי מרחק מתבצעים במכשיר</span>
      <nav class="guideLinks" aria-label="מידע ועזרה">
        <a href="info.html#accessibility">נגישות</a>
@@ -81,6 +94,7 @@
        <a href="info.html#contact">יצירת קשר</a>
      </nav>
     </div>
+    <noscript><p>לחיפוש במפה ולסינון לפי גיל יש להפעיל JavaScript. אפשר לעיין במעונות ובמדריכים דרך הקישורים למעלה.</p></noscript>
    </div>
   </section>
   <div class="resulthead"><div class="resultText"><h2 tabindex="-1" id="count" aria-live="polite">טוענים מעונות…</h2><button data-a="sorter" class="sorting" aria-haspopup="dialog" title="שינוי סדר התוצאות"><i data-i="sort"></i><span id="sort"></span></button></div><div id="views"></div><button data-a="top" class="ib topsearch" title="חזרה לחיפוש" aria-label="חזרה לחיפוש"><i data-i="search"></i></button></div>
@@ -104,14 +118,14 @@
 <p>נתוני מעונות מעובדים לפי <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>. <a href="snapshot.json" download>הורדת מאגר המעונות</a>. מפה וכתובות © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך ״מידע לעם״ ברישיון CC BY. מרכזי יישובים לפי הלמ״ס ו־Wikidata. <a href="info.html#sources">כל המקורות והרישיונות</a>.</p>
 <p>המועדפים, המעקב וההשוואה נשמרים בדפדפן. השלמת כתובת וחישוב מרחק מתבצעים במכשיר. שכבת הרחובות החיצונית נטענת לבחירתכם. <a href="info.html#privacy">איך נשמרים הנתונים?</a></p>
 </template>
-<script src="../leaflet.js?ui=4.3.0"></script>
-<script src="../icons.js?ui=4.3.0"></script>
-<script src="../address.js?ui=4.3.0"></script>
-<script src="national-address.js?ui=4.3.0"></script>
-<script src="../age.js?ui=4.3.0"></script>
-<script src="feed.js?ui=4.3.0"></script>
-<script src="changes.js?ui=4.3.0"></script>
-<script src="map.js?ui=4.3.0"></script>
-<script src="mapview.js?ui=4.3.0"></script>
-<script src="app.js?ui=4.3.0"></script>
+<script defer src="../leaflet.js?ui=4.4.0"></script>
+<script defer src="../icons.js?ui=4.4.0"></script>
+<script defer src="../address.js?ui=4.4.0"></script>
+<script defer src="national-address.js?ui=4.4.0"></script>
+<script defer src="../age.js?ui=4.4.0"></script>
+<script defer src="feed.js?ui=4.4.0"></script>
+<script defer src="changes.js?ui=4.4.0"></script>
+<script defer src="map.js?ui=4.4.0"></script>
+<script defer src="mapview.js?ui=4.4.0"></script>
+<script defer src="app.js?ui=4.4.0"></script>
 </body></html>

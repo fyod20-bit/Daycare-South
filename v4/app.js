@@ -17,7 +17,7 @@ const sizeSmall=()=>matchMedia('(max-width: 800px)').matches
 const storage='maon-national-27:', homeURL=new URL('./',location.href).href
 const query=$('#query'),opts=$('#options'),modal=$('#modal'),mb=$('#modalBody')
 
-const defaults={age:-1,scope:'',vacant:false,source:'',order:'auto',mode:'',theme:'system',program:'',license:'',auto:false,pauseDaily:false}
+const defaults={age:-1,scope:'',owner:'',vacant:false,source:'',order:'auto',mode:'',theme:'system',program:'',license:'',auto:false,pauseDaily:false}
 let storageWarn=false,timer
 function read(k,f){try{return JSON.parse(localStorage.getItem(storage+k))??f}catch{return f}}
 function save(k,x){try{localStorage.setItem(storage+k,JSON.stringify(x));return true}catch{if(!storageWarn){storageWarn=true;toast('האחסון במכשיר אינו זמין. השינויים יישמרו רק עד לסגירת העמוד.')}return false}}
@@ -53,6 +53,7 @@ if(sizeSmall()&&mode==='split')mode='list'
 let page='search',ready=false,centers=[],visible=[],geo,config,facts,notes,localAddresses,mapView,origin=null,originLabel='',originHint='',radius=0,area=null,keyword='',dob=''
 let records=initialProfile?.records||{},compare=initialProfile?.compare||[],historyList=read('history',[]),lastCheck=read('lastOnlineCheck',0),lastFailed=0
 let savedView='all',stageFilter='',eventFilter=false,shareKeys=[],shared=[],selectedKey='',tab='details',suggested=[],cursor=-1
+let addressRequest
 let previous='',currentModal='',manualCheck=false,locationRequest=0
 const item=k=>centers.find(x=>key(x)===k)
 const entry=k=>records[k]||{}
@@ -118,7 +119,8 @@ const approx=d=>!d.pos?'אין מיקום מאומת במפה':d.level==='town'?
 const available=(d,i)=>d.available==null?'לא ידוע':!d.total[i]?'—':d.available[i]
 const countLabel=n=>n===1?'מעון אחד':n.toLocaleString('he-IL')+' מעונות'
 const placeLabel=d=>d.free===null?'אין מידע':(age>=0?!d.total[age]:!total(d.total))?'אין כיתה מדווחת':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' פנויים'
-const phone=d=>d.phone&&!(d.id===100185&&d.phone.replace(/\D/g,'')==='0768009023')?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)} ${h(d.phone)}">${icon('phone')}<bdi>${h(d.phone)}</bdi></a>`:''
+const hasPhone=d=>d.phone&&!(d.id===100185&&d.phone.replace(/\D/g,'')==='0768009023')
+const phone=d=>hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)} ${h(d.phone)}">${icon('phone')}<bdi>${h(d.phone)}</bdi></a>`:''
 function toast(message,ms=4300){
  clearTimeout(timer);let el=$('#toast')
  if(modal.open){if(!modal.contains(el))modal.append(el)}else if(el.parentElement!==document.body)document.body.append(el)
@@ -207,7 +209,7 @@ const terms=q=>q.split(/[\s,]+/).map(norm).filter(Boolean)
 const townVariants={'תל אביב-יפו':['תל אביב','ת״א','ת״א יפו','יפו','tel aviv'],'ירושלים':['י-ם','jerusalem'],'חיפה':['haifa'],'באר שבע':['ב״ש','באר-שבע','beer sheva'],'פתח תקווה':['פ״ת','פתח תקוה'],'ראשון לציון':['ראשל״צ','ראשון לציון'],'רמת גן':['ר״ג'],'אשקלון':['ashkelon'],'שדרות':['sderot'],'כפר סבא':['כפ״ס'],'מודיעין-מכבים-רעות':['מודיעין']}
 const towns=new Map(),searchText=new Map()
 const matches=(d,parts)=>parts.every(s=>searchText.get(key(d)).includes(s))
-let townList=[],programs=[],licenses=[],directorySearch='',directoryOrder='size'
+let townList=[],owners=[],programs=[],licenses=[],directorySearch='',directoryOrder='size'
 const popular=['אשקלון','שדרות','ירושלים','תל אביב-יפו','חיפה','באר שבע']
 function indexCenters(){
  towns.clear();searchText.clear();setPals()
@@ -223,7 +225,7 @@ function indexCenters(){
  }
  townList=[...towns.values()].sort((a,b)=>abc(a.name,b.name))
  const choices=k=>[...new Set(centers.map(d=>d[k]).filter(Boolean))].sort(abc)
- programs=choices('program');licenses=choices('license')
+ owners=choices('owner');programs=choices('program');licenses=choices('license')
 }
 function findTowns(q){
  const n=norm(q)
@@ -244,7 +246,7 @@ function calc(){
   d.distance=home&&d.pos?home.distanceTo(d.pos):Infinity
  }
  visible=centers.filter(d=>{
-  if(prefs.scope&&d.city!==prefs.scope||prefs.vacant&&!d.free)return false
+  if(prefs.scope&&d.city!==prefs.scope||prefs.owner&&d.owner!==prefs.owner||prefs.vacant&&!d.free)return false
   if(prefs.program&&d.program!==prefs.program||prefs.license&&d.license!==prefs.license)return false
   if(keyword&&!matches(d,parts))return false
   if(origin&&radius&&d.distance>radius*1000)return false
@@ -319,6 +321,7 @@ function showFilters(){
  <label>יישוב<select id="scope">${selectOpts(townList.map(t=>t.name),'scope','כל הארץ')}</select></label>
  <label>מרחק מנקודת המוצא<select id="radius" ${!origin?'disabled':''}>${options(radii,radius)}</select></label>
  ${!origin?'<div class="wrap">'+button('here',icon('gps')+'לידי','soft')+button('pick',icon('map')+'בחירת נקודה במפה','soft')+'</div>':`<small>מרחק בקו אווירי מ${h(originLabel)}</small>`}
+ <label>רשת או מפעיל<select id="owner">${selectOpts(owners,'owner','כל המפעילים')}</select></label>
  <label>סוג מעון<select id="program">${selectOpts(programs,'program','כל הסוגים')}</select></label>
  <label>רישוי מדווח<select id="license">${selectOpts(licenses,'license','כל המצבים')}</select></label>
  <label>מידע זמין על המעון<select id="source">${options(sources,prefs.source)}</select></label>
@@ -339,7 +342,7 @@ function syncControls(){
  $('#views').innerHTML=modes.filter(([v])=>!sizeSmall()||v!=='split').map(([v,t])=>`<button data-a="mode" data-v="${v}" aria-pressed="${mode===v}" title="${t}" aria-label="${t}">${icon(v)}<span>${t}</span></button>`).join('')
  $('#browse').className=mode
  $('#clear').hidden=!query.value&&!origin&&!keyword
- let chips=[['scope',prefs.scope],['program',prefs.program],['license',prefs.license],['radius',radius?'עד '+radius+' ק״מ':''],['source',prefs.source?sources.find(x=>x[0]===prefs.source)?.[1]:''],['area',area?'אזור המפה':''],['keyword',keyword]]
+ let chips=[['scope',prefs.scope],['owner',prefs.owner],['program',prefs.program],['license',prefs.license],['radius',radius?'עד '+radius+' ק״מ':''],['source',prefs.source?sources.find(x=>x[0]===prefs.source)?.[1]:''],['area',area?'אזור המפה':''],['keyword',keyword]]
  let items=chips.filter(c=>c[1]).map(([k,t])=>button('remove-filter',h(t)+icon('close'),'chip',k)).join('')
  $('#chips').innerHTML=items+((items||age!==-1||prefs.vacant||origin||prefs.order!=='auto')?button('reset','איפוס החיפוש','resetAll'):'')
  $('#filterBtn').classList.toggle('on',!!items)
@@ -361,7 +364,7 @@ function card(d,tracking=false){
  ${counts}
  <div class="sourceStamp"><span>דיווח מ־<bdi>${h(d.date)}</bdi></span>${link('info.html#contact/'+encodeURIComponent(k),'דיווח על טעות','contactRoute')}</div>
  ${tracking?`<div class="tracker">${button('track',icon('check')+stages[r.stage||0],'chip',k)}<small>${h(sample)}</small></div>${r.notes?'<p class="excerpt">'+h(r.notes)+'</p>':''}`:''}
- <footer>${button('open','לפרטים'+icon('left'),'linkbtn readmore',k)}${button('review',icon('book')+'מידע וביקורות','linkbtn',k)}${button('compare',icon(com?'check':'compare')+(com?'בהשוואה':'השוואה'),com?'linkbtn added':'linkbtn',k)}${d.phone?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)}" title="${h(d.phone)}">${icon('phone')}</a>`:''}</footer></article>`
+ <footer>${button('open','לפרטים'+icon('left'),'linkbtn readmore',k)}${button('review',icon('book')+'מידע וביקורות','linkbtn',k)}${button('compare',icon(com?'check':'compare')+(com?'בהשוואה':'השוואה'),com?'linkbtn added':'linkbtn',k)}${hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)}" title="${h(d.phone)}">${icon('phone')}</a>`:''}</footer></article>`
 }
 
 const empty=(g,title,body,action='',label='')=>`<div class="empty">${pal(({heart:3,compare:5,search:0,bell:2})[g]??1)}<h3>${h(title)}</h3><p>${h(body)}</p>${action?button(action,label,'primary'):''}</div>`
@@ -421,7 +424,7 @@ function changeMode(v){
  else if(v==='map'||sizeSmall())showMap()
 }
 function reset(){
- Object.assign(prefs,{scope:'',source:'',program:'',license:'',vacant:false,order:'auto',age:-1});age=-1;area=null;radius=0;dob='';clearQuery();remember();draw();window.scrollTo(0,0)
+ Object.assign(prefs,{scope:'',owner:'',source:'',program:'',license:'',vacant:false,order:'auto',age:-1});age=-1;area=null;radius=0;dob='';clearQuery();remember();draw();window.scrollTo(0,0)
 }
 function clearQuery(){
  locationRequest++;origin=null;originHint=originLabel=keyword=query.value='';closeSuggestions();$('#clear').hidden=true
@@ -443,8 +446,16 @@ function locate(){
  },()=>{if(req===locationRequest)toast('אין גישה למיקום. אפשר לסמן נקודה במפה.')},{timeout:11000,maximumAge:300000})
 }
 
+// This fallback dictionary isn't needed until the user enters the search box.
+function prepareAddresses(){
+ if(!addressRequest)addressRequest=asset('addresses').then(a=>{
+  localAddresses=a
+  if(!opts.hidden&&query.value&&cursor<0)suggest()
+ }).catch(()=>{addressRequest=null})
+}
 function suggest(){
  if(!ready)return
+ prepareAddresses()
  const q=query.value.trim()
  if(!q)return suggestionsQuick()
  cursor=-1
@@ -454,7 +465,7 @@ function suggest(){
  const local=q.length>2?nationalAddresses.suggest(q,localAddresses,prefs.scope,()=>{
   if(!opts.hidden&&query.value&&cursor<0)suggest()
  }):[]
- const output=centers.filter(d=>(!prefs.scope||d.city===prefs.scope)&&matches(d,parts))
+ const output=centers.filter(d=>(!prefs.scope||d.city===prefs.scope)&&(!prefs.owner||d.owner===prefs.owner)&&matches(d,parts))
  const names=output.slice(0,3).map(d=>({center:key(d),name:d.name,type:d.city+' · '+key(d)}))
  const search={term:q,name:'חיפוש ברשימה',type:q}
  const coordinates=q.match(/^(3[0-3]\.\d+|29\.\d+)[,\s]+(3[4-6]\.\d+)$/)
@@ -478,7 +489,7 @@ function choose(it){
 }
 
 query.oninput=()=>{locationRequest++;if(!query.value){clearQuery();radius=0;draw()}suggest()}
-query.onfocus=()=>{if(origin||keyword)query.select();else suggest()}
+query.onfocus=()=>{prepareAddresses();if(origin||keyword)query.select();else suggest()}
 query.onclick=()=>{if(opts.hidden)suggest()}
 // Options are one tab stop with the input. Keep pointer activation available
 // without moving focus out of the combobox before the click is processed.
@@ -564,10 +575,15 @@ function publicRows(d){
  if(d.corrected&&r.sources)a.push(['מקור המיקום',r.sources.map(([t,url])=>link(url,h(t))).join('<br>')])
  return a
 }
+// New IDs arriving via a live refresh may not have a published page yet.
+const publishedCenters=new Set()
+const publicCenter=k=>publishedCenters.has(k)?'https://maon-karov.pages.dev/daycares/'+encodeURIComponent(k)+'/':''
 function details(d){
- const yr=notes.years[key(d)],website=branchWebsite(d)
+ const yr=notes.years[key(d)],website=branchWebsite(d),profileURL=publicCenter(key(d))
  const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],...publicRows(d),...(!registryEntry(d).opened&&yr?[['שנת פתיחה',link(yr[1],h(yr[0])+' · eduGO')]]:[]),...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
- return `<div class="identity">${pal(pals.get(key(d))??0)}<div><b>${h(d.name)}</b><p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p></div></div>
+ return `<div class="identity">${pal(pals.get(key(d))??0)}<div><b>${h(d.name)}</b><p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p>
+ <div class="wrap">${profileURL?link(profileURL,'לעמוד המעון'+icon('ext'),'publicProfile'):''}
+ ${button('refresh',icon('refresh')+'רענון זמינות','linkbtn')}</div></div></div>
  ${approx(d)||d.note||extra(d).caution?'<p class="warn">'+h([approx(d),d.note,extra(d).caution].filter(Boolean).join(' · '))+'</p>':''}
  ${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
@@ -654,6 +670,7 @@ function openCenter(k,section='details'){
  <div class="segment tabs">${buttons.map(([v,t])=>`<button data-a="tab" data-v="${v}" aria-pressed="${tab===v}">${t}</button>`).join('')}</div>`
  const contact=link('info.html#contact/'+encodeURIComponent(k)+(tab==='evidence'?'/review':''),'דיווח על טעות או בקשה להסרה','correction')
  dialog('center',d.name,toolbar+(tab==='track'?track(d):tab==='evidence'?evidence(d):details(d))+contact,'dossier')
+ if(tab==='details')refreshControls()
 }
 function toggle(k,what){
  if(what==='fav'){
@@ -771,28 +788,37 @@ function comparisonFrom(keys){
 function encodeKey(k){return encodeURIComponent(k)}
 function sharedLink(keys){
  if(keys.length)return homeURL+'#list='+keys.map(encodeKey).join(',')
- if(page==='search'&&prefs.scope)return homeURL+'#'+new URLSearchParams({town:prefs.scope,age,free:+prefs.vacant})
+ if(page==='search'&&(prefs.scope||prefs.owner)){
+  const filters=new URLSearchParams()
+  if(prefs.scope)filters.set('town',prefs.scope)
+  if(prefs.owner)filters.set('owner',prefs.owner)
+  filters.set('age',age)
+  filters.set('free',+prefs.vacant)
+  return homeURL+'#'+filters
+ }
  return homeURL
 }
-function sharing(keys=[]){
+function sharing(keys=[],single=false){
  shareKeys=[...new Set(keys.filter(k=>item(k)))]
  const general=!shareKeys.length
+ const publicURL=single&&shareKeys.length===1?publicCenter(shareKeys[0]):''
+ const areaName=page==='search'?[prefs.scope,prefs.owner].filter(Boolean).join(' · '):''
  const saved=centers.filter(d=>isSaved(key(d))).map(key)
  const chooseButtons=(saved.length?button('share-saved','מועדפים ('+saved.length+')','soft'):'')+(compare.length?button('share-compare','השוואה ('+compare.length+')','soft'):'')
- dialog('share',general?'שיתוף המפה':'שיתוף רשימה',`<div class="stack">
- <p>${general?(page==='search'&&prefs.scope?'הקישור יפתח את '+h(prefs.scope)+' עם קבוצת הגיל ובחירת ״רק פנויים״. שאר המסננים לא יועברו.':'הקישור פותח את האתר לכל מי שיקבל אותו.'):'רק מזהי המעונות שבחרתם ייכללו בקישור. מי שיקבל אותו יוכל לפתוח את הרשימה ולשמור עותק משלו.'}</p>
- ${general?(chooseButtons?'<div class="wrap">'+chooseButtons+'</div>':''):'<div class="picker">'+shareKeys.map(k=>check('share',titleLabel(item(k))+' · '+(item(k).id||item(k).addr),true,k)).join('')+'</div>'}
+ dialog('share',general?'שיתוף המפה':publicURL?'שיתוף המעון':'שיתוף רשימה',`<div class="stack">
+ <p>${publicURL?'הקישור פותח את עמוד המעון הציבורי של '+h(titleLabel(item(shareKeys[0])))+'.':general?(areaName?'הקישור יפתח את '+h(areaName)+' עם קבוצת הגיל ובחירת ״רק פנויים״. שאר המסננים לא יועברו.':'הקישור פותח את האתר לכל מי שיקבל אותו.'):'רק מזהי המעונות שבחרתם ייכללו בקישור. מי שיקבל אותו יוכל לפתוח את הרשימה ולשמור עותק משלו.'}</p>
+ ${publicURL?'':general?(chooseButtons?'<div class="wrap">'+chooseButtons+'</div>':''):'<div class="picker">'+shareKeys.map(k=>check('share',titleLabel(item(k))+' · '+(item(k).id||item(k).addr),true,k)).join('')+'</div>'}
  <small>כתובת המוצא, תאריך הלידה, הסטטוסים וההערות האישיות נשארים פרטיים.</small>
- <input aria-label="קישור לשיתוף" readonly id="url" dir="ltr" value="${h(sharedLink(shareKeys))}">
+ <input aria-label="קישור לשיתוף" readonly id="url" dir="ltr" value="${h(publicURL||sharedLink(shareKeys))}">
  <div class="actionline">${button('copy',icon('copy')+'העתקת קישור','primary')+(navigator.share?button('send',icon('share')+'שיתוף','soft'):'')}</div>
- ${!general?button('share','שיתוף האתר ללא הרשימה','linkbtn'):''}</div>`)
+ ${!general?button('share',publicURL?'שיתוף המפה':'שיתוף האתר ללא הרשימה','linkbtn'):''}</div>`)
  $('#url').onclick=()=>$('#url').select()
 }
 async function shareAction(send){
  const url=$('#url').value
  if(!url)return
  if(send){
-  try{await navigator.share({title:'מעון קרוב',text:shareKeys.length?'רשימת מעונות לבדיקה ביחד':'מעונות יום בכל הארץ · תשפ״ז',url})}
+  try{await navigator.share({title:'מעון קרוב',text:shareKeys.length===1&&url===publicCenter(shareKeys[0])&&item(shareKeys[0])?titleLabel(item(shareKeys[0])):shareKeys.length?'רשימת מעונות לבדיקה ביחד':'מעונות יום בכל הארץ · תשפ״ז',url})}
   catch(e){if(e.name!=='AbortError')toast('אפשר להעתיק את הקישור במקום זאת.')}
  }else{
   try{await navigator.clipboard.writeText(url);toast('הקישור הועתק')}
@@ -802,14 +828,24 @@ async function shareAction(send){
 function hashPage(){
  if(!ready)return
  const hash=location.hash.slice(1)
- if(hash.startsWith('town=')){
-  const p=new URLSearchParams(hash),name=p.get('town')
-  if(towns.has(name)){
-   age=prefs.age=[-1,0,1,2].includes(+p.get('age'))?+p.get('age'):-1
-   Object.assign(prefs,{vacant:p.get('free')==='1',source:'',license:'',program:'',order:'auto'})
+ if(hash.startsWith('daycare=')){
+  const id=new URLSearchParams(hash).get('daycare')
+  navigate('search')
+  if(item(id))openCenter(id)
+  else toast('המעון אינו מופיע בנתונים הנוכחיים. אפשר לחפש לפי יישוב או שם.')
+  return
+ }
+ if(hash.startsWith('town=')||hash.startsWith('owner=')){
+  const p=new URLSearchParams(hash),name=p.get('town')||'',owner=p.get('owner')||''
+  if((name||owner)&&(!name||towns.has(name))&&(!owner||owners.includes(owner))){
+   age=prefs.age=['0','1','2'].includes(p.get('age'))?+p.get('age'):-1
+   dob=''
+   Object.assign(prefs,{owner,vacant:p.get('free')==='1',source:'',license:'',program:'',order:'auto'})
    history.replaceState(null,'',homeURL)
    return setTown(name)
   }
+  navigate('search')
+  return toast('היישוב או המפעיל אינם מופיעים בנתונים הנוכחיים.')
  }
  if(hash.startsWith('list=')){
   try{shared=[...new Set(hash.slice(5,5000).split(',').filter(Boolean).map(decodeURIComponent))].slice(0,160)}
@@ -1043,7 +1079,7 @@ function about(){
 function changeAge(i){age=prefs.age=i;remember();draw(!area)}
 function showPoint(d){
  const keep=visible.includes(d)
- if(!keep){prefs.program=prefs.license=prefs.scope='';prefs.source='';prefs.vacant=false;area=null;keyword='';query.value=originLabel;radius=0}
+ if(!keep){prefs.owner=prefs.program=prefs.license=prefs.scope='';prefs.source='';prefs.vacant=false;area=null;keyword='';query.value=originLabel;radius=0}
  navigate('map');requestAnimationFrame(()=>{mapView?.focus(d);if(!keep)toast('הסינון הורחב כדי להציג את המעון שנבחר')})
 }
 const actions={
@@ -1056,7 +1092,7 @@ const actions={
  findaddress:()=>{closeDialog();if(page!=='search')navigate('search');window.scrollTo(0,0);query.focus()},
  setage:v=>{closeDialog();dob='';changeAge(+v)},
  chooseOrder:v=>{prefs.order=v;closeDialog();remember();draw(false)},
- 'apply-filters':()=>{radius=+$('#radius').value;prefs.scope=$('#scope').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
+ 'apply-filters':()=>{radius=+$('#radius').value;prefs.scope=$('#scope').value;prefs.owner=$('#owner').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
  'apply-age':()=>{dob=$('#birth').value;const x=ageForDOB(dob);if(x.age===-1)return;closeDialog();changeAge(x.age);toast(x.message,6000)},
  'clear-age':()=>{dob='';closeDialog();changeAge(-1)},
  'remove-filter':v=>{if(v==='radius')radius=0;else if(v==='area')area=null;else if(v==='keyword'){keyword='';query.value=originLabel}else prefs[v]=v==='order'?'auto':'';remember();draw(!area)},
@@ -1070,7 +1106,7 @@ const actions={
  'compare-saved':()=>comparisonFrom(centers.filter(d=>isSaved(key(d))).map(key)),
  'compare-list':()=>comparisonFrom(shared.filter(item)),
  'save-list':()=>{shared.filter(item).forEach(k=>updateRec(k,{star:true}));navigate('saved');toast('המעונות נוספו למועדפים במכשיר זה')},
- share:()=>sharing(),'share-one':v=>sharing([v]),'share-list':()=>sharing(shared),'share-saved':()=>sharing(centers.filter(d=>isSaved(key(d))).map(key)),'share-compare':()=>sharing(compare),
+ share:()=>sharing(),'share-one':v=>sharing([v],true),'share-list':()=>sharing(shared),'share-saved':()=>sharing(centers.filter(d=>isSaved(key(d))).map(key)),'share-compare':()=>sharing(compare),
  copy:()=>shareAction(false),send:()=>shareAction(true),
  menu,about,refresh:()=>refresh(),import:()=>$('#csv').click(),
  wipe:()=>dialog('confirm','מחיקת נתוני הגרסה הארצית','<p>למחוק את המועדפים, ההשוואה, המעקב וההעדפות מהגרסה הארצית בדפדפן הזה? ההגדרות יחזרו לברירת המחדל, כולל הבדיקה היומית. סגרו לשוניות של גרסאות ישנות. הפעולה אינה מוחקת עותקים ששיתפתם או נתונים בדפדפנים אחרים. אי אפשר לבטל אותה.</p><div class="actionline">'+button('erase','מחיקה','danger')+button('menu','ביטול','soft')+'</div>'),
@@ -1131,9 +1167,10 @@ document.addEventListener('change',async e=>{
 })
 function reconcile(){
  compare=compare.filter(item).slice(0,4)
- if(prefs.scope&&!centers.some(d=>d.city===prefs.scope))prefs.scope=''
+ if(prefs.scope&&!towns.has(prefs.scope))prefs.scope=''
+ if(prefs.owner&&!owners.includes(prefs.owner))prefs.owner=''
 }
-async function asset(n){const r=await fetch(n+'.json?ui=4.3.0');if(!r.ok)throw Error(n);return r.json()}
+async function asset(n){const r=await fetch(n+'.json?ui=4.4.0');if(!r.ok)throw Error(n);return r.json()}
 
 function group(ds){
  dialog('group',countLabel(ds.length)+' באזור הזה',`<div class="groupResults">${ds.map(d=>button('open',`<span><strong>${h(d.name)}</strong><small>${h(addr(d))} · סמל ${h(key(d))}</small><small>${h(approx(d))}</small></span><b class="${d.free?'':'none'}">${placeLabel(d)}</b>${icon('left')}`,'townRow',key(d))).join('')}</div>`)
@@ -1157,6 +1194,7 @@ async function init(){
  geo=g;notes=n;config=c;facts=f
  const saved=read('snapshot',null)
  centers=data
+ for(const d of data)publishedCenters.add(key(d))
  if(saved?.length){
   try{
    if(latest(saved)>latest(data)||latest(saved)===latest(data)&&lastCheck)centers=applyLocationUpdates(validateVacancySnapshot(data,saved),geo)
@@ -1169,7 +1207,6 @@ async function init(){
  ready=true;$('#refresh').disabled=false
  if(location.hash)hashPage();else draw()
  online()
- asset('addresses').then(a=>{localAddresses=a;if(!opts.hidden&&query.value&&cursor<0)suggest()}).catch(()=>{})
 }
 init().catch(e=>{console.error(e);$('#count').textContent='טעינת הנתונים נכשלה';$('#rows').innerHTML='<div class="empty"><p>נדרש חיבור לאינטרנט בפתיחה הראשונה.</p><a href="./">טעינה מחדש</a></div>'})
 

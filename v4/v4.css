@@ -113,3 +113,23 @@ body.dark #panel .mk-road{stroke:#5a5166}
 .dossierMore{margin:10px 0 12px;width:100%;font-size:.93rem}
 .dossierMore .i:last-child{margin-inline-start:auto}
 .networkPolicy{border-inline-start:3px solid var(--teal)}
+
+/* Directory links stay available before the app and map load. */
+.directoryLinks{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
+.directoryLinks a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--teal);font:560 .89rem/1.35 var(--round);border-radius:12px;padding:4px 9px;min-height:36px;text-decoration:none}
+.directoryLinks .i{width:16px;height:16px}
+.directoryLinks a:last-child,.directoryLinks a:hover{background:var(--pale)}
+.directoryLinks a:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.publicProfile{display:inline-flex;align-items:center;gap:5px;min-height:38px;font-weight:590;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.publicProfile .i{height:16px;width:16px}
+@media(min-width:801px) and (max-width:1140px){.guideBar #originPrivacy{display:none}}
+@media(max-width:800px){
+ .directoryLinks{width:100%;max-width:420px;justify-content:space-between;gap:2px}
+ .directoryLinks a{font-size:.84rem;padding-inline:4px}
+ .directoryLinks a:last-child{padding-inline:8px}
+}
+@media(max-width:375px){
+ .directoryLinks a{font-size:.8rem;padding-inline:3px}
+ .directoryLinks a:last-child{padding-inline:6px}
+ .directoryLinks .i{display:none}
+}

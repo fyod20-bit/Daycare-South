@@ -11,7 +11,7 @@ const v4 = path.resolve(__dirname,'..')
 const root = path.dirname(v4)
 const read = file => fs.readFileSync(path.join(v4,file),'utf8')
 const shared = [
- 'icon.svg','icon-192.png','lookout.webp','animals.webp','coast.svg','landscape.svg',
+ 'icon.svg','icon-192.png','icon-512.png','coast.svg','landscape.svg',
  'Heebo.ttf','rubik-hebrew-wght-normal.woff2','rubik-latin-wght-normal.woff2',
  'OFL.txt','Rubik-OFL.txt','leaflet-LICENSE.txt',
  'style.css','garden.css','v3.css','profile.css','leaflet.css',
@@ -39,26 +39,54 @@ const entries = new Map([
  ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://opendata.hasadna.org.il https://storage.googleapis.com; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
 ])
 for(const f of shared)entries.set('shared/'+f,fs.readFileSync(path.join(root,f)))
+entries.set('shared/lookout.webp',fs.readFileSync(path.join(v4,'directory/bear.webp')))
+entries.set('shared/animals.webp',fs.readFileSync(path.join(v4,'directory/friends.webp')))
+for(const file of ['directory.css','directory.js']) entries.set(file,read('directory/'+file))
 for(const f of own)entries.set(f,fs.readFileSync(path.join(v4,f)))
 for(const [,url] of (html+info).matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)){
  if(!/^(https:\/\/|mailto:|\.\/$)/.test(url))assert(entries.has(url),'Unpublished resource '+url)
 }
 for(const [name,data] of entries)if(name.endsWith('.json'))JSON.parse(data)
 const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json')))
+require('./directory.cjs').addDirectory(entries,rows)
+// Do not surface raw public data downloads as standalone search results.
+entries.set('_headers',entries.get('_headers')+'\n'+[...entries.keys()].filter(k=>/\.(json|bin|txt)$/.test(k)&&k!=='robots.txt').map(k=>'/'+k+'\n  X-Robots-Tag: noindex\n').join(''))
 // Emit only a clean set of public files, never the checkout or raw CSV.
 const output = path.join(root,'pages-dist')
+const dirs = new Set()
+for(const name of entries.keys()){
+ const parts = name.split('/')
+ parts.pop()
+ while(parts.length){dirs.add(parts.join('/'));parts.pop()}
+}
 if(fs.existsSync(output)) {
+ assert(!fs.lstatSync(output).isSymbolicLink())
+
  for(const file of fs.readdirSync(output,{recursive:true})){
-  if(file.split(path.sep).join('/')==='shared/towns.json'){
+  const relative = file.split(path.sep).join('/')
+  const target = path.join(output,file)
+  const stat = fs.lstatSync(target)
+  assert(!stat.isSymbolicLink())
+  if(stat.isDirectory() && dirs.has(relative))continue
+  if(stat.isFile() && entries.has(relative))continue
+  if(relative==='shared/towns.json'){
    // Remove only a previous build's matching V4.0 address cache.
    assert(fs.readFileSync(path.join(output,file)).equals(fs.readFileSync(path.join(root,'towns.json'))))
    fs.unlinkSync(path.join(output,file))
    continue
   }
-  if(file!=='shared' && !entries.has(file.split(path.sep).join('/')))throw Error('Unexpected file in pages-dist: '+file)
+  // A removed center or changed city must not survive an incremental build.
+  if(/^(daycares|cities|networks|guides)\/[a-z0-9-]+(?:\/index\.html)?$/.test(relative)){
+   if(stat.isDirectory())continue
+   if(stat.isFile() && fs.readFileSync(target,'utf8').includes('<meta name="maon-build"')){
+    fs.unlinkSync(target)
+    continue
+   }
+  }
+  throw Error('Unexpected file in pages-dist: '+file)
  }
 }
-fs.mkdirSync(path.join(output,'shared'),{recursive:true})
+for(const dir of dirs)fs.mkdirSync(path.join(output,dir),{recursive:true})
 for(const [name,data] of entries)fs.writeFileSync(path.join(output,name),data)
 console.log('National site ready at / with '+rows.length+' records in '+entries.size+' files.')
 
