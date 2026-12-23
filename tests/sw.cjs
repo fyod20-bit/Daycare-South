@@ -13,7 +13,9 @@ const store={
    assert.ok(request.url.startsWith(scope))
    assert.equal(request.cache,'reload')
    assert.ok(!stored.has(request.url),request.url)
-   stored.set(request.url,Response.json({original:true}))
+   const file=new URL(request.url).pathname.split('/').pop()||'index.html'
+   const html=file.endsWith('.html')
+   stored.set(request.url,html?new Response(fs.readFileSync(path.join(root,file),'utf8')):Response.json({original:true}))
   }
  },
  async match(url){return stored.get(url)?.clone()},
@@ -47,12 +49,27 @@ async function run(){
  await fire('install')
  assert.ok(waiting)
  assert.match(version,/^maon-karov-south-3\./)
+ const build=version.slice('maon-karov-south-'.length)
+ const key=f=>scope+f+(f.endsWith('.json')?'':'?ui='+build)
+ for(const name of ['index.html','update.html']){
+  const markup=fs.readFileSync(path.join(root,name),'utf8')
+  assert.ok(markup.includes('<meta name="maon-build" content="'+build+'">'))
+  for(const [,path] of markup.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|svg|png|webp|ttf|woff2|webmanifest)(?:\?[^"]*)?)"/g)){
+   assert.ok(path.endsWith('?ui='+build),path)
+   assert.ok(stored.has(scope+path),'missing asset '+path)
+  }
+ }
  for(const f of fs.readdirSync(root)){
   if(f!=='sw.js'&&/\.(css|js|ttf|woff2|png|webp|svg|html|webmanifest|json)$/.test(f))
-   assert.ok(stored.has(scope+f),'missing from precache: '+f)
+   assert.ok(stored.has(key(f)),'missing from precache: '+f)
  }
- for(const f of ['landscape.svg','v3.css','history.json'])assert.ok(stored.has(scope+f))
+ for(const f of ['landscape.svg','v3.css','history.json'])assert.ok(stored.has(key(f)))
  await fire('activate')
+ let reply
+ fire('message',{data:'maon:version',source:{postMessage:r=>{reply=r}}})
+ assert.equal(reply.type,'maon:version')
+ assert.equal(reply.build,build)
+ assert.equal(read('app.js?ui=99.1.0'),undefined)
  assert.ok(claimed)
  assert.deepEqual(removed,['maon-karov-south-2.1.0'])
  assert.equal(read('private'),undefined)
@@ -62,6 +79,19 @@ async function run(){
  network=()=>{fetched=true;throw Error()}
  assert.ok((await (await read('app.js?v=3')).json()).original)
  assert.equal(fetched,false)
+ assert.match(await (await read('')).text(),/maon-build/)
+ assert.ok(fetched,'navigation should try network first')
+ assert.match(await (await read('update.html')).text(),/upgrade.js/)
+ network=async()=>new Response('stale cached markup')
+ assert.match(await (await read('index.html')).text(),/maon-build/)
+ network=async()=>new Response('<meta name="maon-build" content="3.0.0"></html>')
+ assert.match(await (await read('')).text(),/garden.css/)
+ const freshHTML='<meta name="maon-build" content="99.1.0">new UI</html>'
+ network=async()=>new Response(freshHTML)
+ assert.equal(await (await read('')).text(),freshHTML)
+ network=async()=>new Response('offline',{status:503})
+ assert.match(await (await read('?ui='+build)).text(),/garden.css/)
+ assert.equal((await (await read('app.js?ui='+build)).json()).original,true)
  for(const [name,fresh,invalid] of [
   ['history.json',{v:1,days:{'2026-12-15':{123:[0,1,2]}}},[{v:0,days:{}},{v:1},{v:1,days:[]}]],
   ['centers.json',Array.from({length:80},(_,id)=>({id})),[[],{bad:true}]]

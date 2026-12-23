@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="maon-build" content="3.1.1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff4d1">
+<meta name="referrer" content="no-referrer">
+<title>מעדכנים את מעון קרוב</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;font:17px/1.55 system-ui,sans-serif;background:#fff9e8;color:#302a47;text-align:center}
+main{background:white;width:min(92vw,410px);border-radius:28px;padding:32px 18px;box-shadow:0 6px 28px #3a245712}
+h1{font-size:1.55rem;margin:.4em 0}p{margin:.5em auto;color:#5b566f}a{color:#5841bb;display:inline-block;padding:10px}
+#retry{background:#5e4ac6;color:white;text-decoration:none;border-radius:15px;padding:10px 22px;margin-top:8px}
+[hidden]{display:none}progress{margin:14px;accent-color:#5e4ac6}
+</style>
+</head>
+<body>
+<main id="updating">
+<img width="76" height="76" src="icon.svg?ui=3.1.1" alt="">
+<h1>מעדכנים את מעון קרוב</h1>
+<p id="message" role="status">המועדפים וההעדפות שלכם נשמרים במכשיר.</p>
+<progress aria-label="טעינת גרסת האתר"></progress>
+<div><a id="retry" href="update.html" hidden>ניסיון נוסף</a></div>
+<a id="home" href="./">חזרה לאתר</a>
+</main>
+<script src="upgrade.js?ui=3.1.1"></script>
+</body>
+</html>

@@ -1,21 +1,22 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8">
+<meta name="maon-build" content="3.1.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4d1">
 <meta name="referrer" content="no-referrer">
 <title>מעון קרוב | אשקלון, שדרות והסביבה · תשפ״ז</title>
 <meta name="description" content="מפת מעונות יום בדרום לתשפ״ז. חיפוש לפי כתובת, גיל וזמינות, התאמה אישית, לוח משפחתי, מעקב והתראות.">
 <meta property="og:title" content="מעון קרוב | אשקלון, שדרות והסביבה"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="Heebo.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mapview.css">
-<link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="trends.css"><link rel="stylesheet" href="push.css"><link rel="stylesheet" href="v3.css"><link rel="stylesheet" href="garden.css">
+<link rel="icon" href="icon.svg?ui=3.1.1" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png?ui=3.1.1"><link rel="manifest" href="manifest.webmanifest?ui=3.1.1">
+<link rel="preload" href="rubik-hebrew-wght-normal.woff2?ui=3.1.1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Heebo.ttf?ui=3.1.1" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="leaflet.css?ui=3.1.1"><link rel="stylesheet" href="style.css?ui=3.1.1"><link rel="stylesheet" href="mapview.css?ui=3.1.1">
+<link rel="stylesheet" href="profile.css?ui=3.1.1"><link rel="stylesheet" href="family.css?ui=3.1.1"><link rel="stylesheet" href="trends.css?ui=3.1.1"><link rel="stylesheet" href="push.css?ui=3.1.1"><link rel="stylesheet" href="v3.css?ui=3.1.1"><link rel="stylesheet" href="garden.css?ui=3.1.1">
 </head>
 <body>
 <header class="mast">
- <button class="brand" data-a="home"><img src="icon.svg" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>אשקלון, שדרות והסביבה</small></span></button>
+ <button class="brand" data-a="home"><img src="icon.svg?ui=3.1.1" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>אשקלון, שדרות והסביבה</small></span></button>
  <nav id="nav" aria-label="ניווט ראשי"></nav>
  <div class="actions">
   <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון<small id="asof">תשפ״ז</small></span></button>
@@ -46,7 +47,7 @@
        <button id="myProfile" data-a="profile"><i data-i="spark"></i>התאמה אישית<i data-i="left"></i></button>
        <small id="profileHint" hidden></small>
       </div>
-      <img src="lookout.webp" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+      <img src="lookout.webp?ui=3.1.1" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
      </div>
    </div>
    <div class="filterbody">
@@ -77,6 +78,10 @@
  <section id="other" hidden></section>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modalhead"><h2 id="modalTitle"></h2><button class="ib" data-a="close" aria-label="סגירה"><i data-i="close"></i></button></div><div id="modalBody"></div></dialog>
+<div id="upgradeNotice" hidden role="status">
+ <a href="update.html">גרסה חדשה מוכנה · לפתיחה</a>
+ <button type="button" aria-label="סגירת הודעת העדכון">×</button>
+</div>
 <div id="toast" hidden role="status"></div>
 <input type="file" id="csv" accept=".csv,text/csv" hidden>
 <template id="aboutText"><p>מעונות יום עם סמל באשקלון, בשדרות וביישובים שמרכזם במרחק של עד כ־15 ק״מ מאחת מהן. הרשימה כוללת גם מסגרות משלימות שסומנו בנפרד. בחלק מהכרטיסים מוצג מידע על מערכת הגיל הרך ביישוב או ברשת. אין כאן כיסוי של כל המשפחתונים והגנים הפרטיים.</p>
@@ -86,7 +91,8 @@
 <p>חיפוש כתובת מתבצע במכשיר. אפשר להזין כתובת עם שם יישוב או לסמן נקודה על המפה. המרחקים בקו אווירי. כשחסר מיקום מדויק, מופיעה הערה לצד המרחק. סיכות חופפות מופרדות מעט וקו מציין את מיקומן. המספר בסיכה מציין מקומות פנויים. באזורים צפופים כמה מעונות מוצגים יחד.</p>
 <p>מפה וכתובות © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך <a href="https://www.odata.org.il/he/dataset/ac1ae1fa-6d43-4685-8434-9953e950ca9b/resource/19c5be7f-e3d3-4fc6-9d65-c1d84e3256e8" target="_blank" rel="noopener">מידע לעם</a> (CC BY) ונתוני מיקום משלימים מאתר ad.co.il. <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="centers.json" download>נתוני המעונות</a> · <a href="city.json" download>נתוני המפה</a></p></template>
 <noscript>להצגת המעונות יש להפעיל JavaScript בדפדפן.</noscript>
-<script src="leaflet.js"></script><script src="icons.js"></script><script src="feed.js"></script>
-<script src="age.js"></script><script src="changes.js"></script><script src="map.js"></script><script src="mapview.js"></script>
-<script src="address.js"></script><script src="match.js"></script><script src="profile.js"></script><script src="trends.js"></script><script src="family.js"></script><script src="push.js"></script><script src="app.js"></script>
+<script src="upgrade.js?ui=3.1.1"></script>
+<script src="leaflet.js?ui=3.1.1"></script><script src="icons.js?ui=3.1.1"></script><script src="feed.js?ui=3.1.1"></script>
+<script src="age.js?ui=3.1.1"></script><script src="changes.js?ui=3.1.1"></script><script src="map.js?ui=3.1.1"></script><script src="mapview.js?ui=3.1.1"></script>
+<script src="address.js?ui=3.1.1"></script><script src="match.js?ui=3.1.1"></script><script src="profile.js?ui=3.1.1"></script><script src="trends.js?ui=3.1.1"></script><script src="family.js?ui=3.1.1"></script><script src="push.js?ui=3.1.1"></script><script src="app.js?ui=3.1.1"></script>
 </body></html>

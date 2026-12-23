@@ -714,8 +714,9 @@ function menu(){
  ${button('goto',icon('bell')+'שינויים והתראות','soft','updates')}
  ${installed?'<p>האפליקציה מותקנת במכשיר.</p>':button('install',icon('install')+'התקנה במסך הבית','primary')}
  <small>${offlineReady?'הגרסה זמינה גם ללא אינטרנט. רענון, ניווט ומקורות חיצוניים דורשים חיבור.':'הורדת קובצי המפה לשימוש ללא אינטרנט תלויה בתמיכת הדפדפן ובמקום הפנוי.'}</small>
+ <a class="soft" href="update.html">${icon('refresh')}בדיקת עדכון לגרסת האתר</a>
  ${button('wipe','מחיקת הנתונים האישיים במכשיר','danger')}
- <small>מעון קרוב · גרסה 3.1 · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
+ <small>מעון קרוב · גרסה ${h(document.querySelector('meta[name="maon-build"]').content)} · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
 }
 function about(){
  dialog('about','מקורות ועדכונים',`<div class="stack"><div class="box">נתוני המקור מ־${day(latest(centers))}<br><small>${checkStatus()}</small>
@@ -859,7 +860,7 @@ async function init(){
 }
 init().catch(e=>{console.error(e);$('#count').textContent='טעינת הנתונים נכשלה';$('#rows').innerHTML='<div class="empty"><p>נדרש חיבור לאינטרנט בפתיחה הראשונה.</p><a href="./">טעינה מחדש</a></div>'})
 if('serviceWorker'in navigator){
- navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true}).catch(()=>{})
+ navigator.serviceWorker.ready.then(reg=>{offlineReady=reg.scope===homeURL}).catch(()=>{})
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='updates')navigate('updates')})
 }
 
