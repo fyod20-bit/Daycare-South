@@ -72,7 +72,7 @@ ${json({'@context':'https://schema.org','@graph':graph})}`
 function decorate(original,url,title,desc) {
   const page = {'@type':'WebPage',url:site+url,name:title,description:desc,isPartOf:siteRef,inLanguage:'he-IL'}
   // Keep the public ownership token, if present, only on the canonical homepage.
-  const verification = process.env.GOOGLE_SITE_VERIFICATION
+  const verification = process.env.GOOGLE_SITE_VERIFICATION || 'jiTvVstA7bNRxoGUkGN5NfLqmOT_EA28R2qEMy10ULQ'
   if (verification) assert(/^[a-zA-Z0-9_-]{12,160}$/.test(verification),'Invalid Search Console token')
   const meta = verification && url==='/' && !original.includes('name="google-site-verification"')
     ? `<meta name="google-site-verification" content="${verification}">\n` : ''
