@@ -17,7 +17,7 @@ function setOffline(entries) {
   for (const [name, bytes] of entries) {
     if (name === 'alerts-sw.js' || name.startsWith('directory.') || /^center[.-]/.test(name) || name.startsWith('info.')) continue
     if (/^(?:shared\/)?[a-z0-9_-]+\.(?:css|js|woff2|ttf|webp|png|svg|webmanifest)$/i.test(name) ||
-        /^(?:addresses|branches|overview|registry|regions|snapshot|supplement|timeline|towns|shared\/(?:facts|fixes|notes))\.json$/.test(name) ||
+        /^(?:addresses|branches|overview|registry|regions|listings|sources|snapshot|supplement|timeline|towns|shared\/(?:facts|fixes|notes))\.json$/.test(name) ||
         /^addr-0[0-3]\.bin$/.test(name)) files[name] = sha(bytes)
   }
   for (const [,name] of html.matchAll(/<(?:script|img|link) [^>]*?(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)) {

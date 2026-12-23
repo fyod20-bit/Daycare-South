@@ -8,7 +8,7 @@ window.SearchComfort=(()=>{
  function mount(){
   mounted=true
   $('#views').insertAdjacentHTML('afterend',
-   '<button type="button" id="compactToggle" data-a="compact-results" aria-controls="rows" aria-label="תצוגה קומפקטית" aria-pressed="false">'+densityGlyph+'<span>קומפקטי</span></button>'+
+   '<button type="button" id="compactToggle" data-a="compact-results" aria-controls="rows" aria-label="מצב קומפקטי" aria-pressed="false">'+densityGlyph+'<span>קומפקטי</span></button>'+
    '<button type="button" id="dockFilter" data-a="filter" aria-haspopup="dialog" aria-label="סינון מעונות" title="סינון מעונות">'+icon('settings')+'<span>סינון</span></button>')
   // Existing visitors and shared deep links go directly to their results.
   if(profileText||prefs.tourDone||location.hash||prefs.scope||prefs.owner)return

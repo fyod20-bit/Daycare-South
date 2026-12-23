@@ -24,6 +24,7 @@ own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
 own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.webmanifest')
 own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js','areas.css','areas.js','regions.json')
 own.push('searches.js','searches.css','insights.js','insights.css','comfort.js','comfort.css')
+own.push('providers.js','providers.css','listing-ui.js')
 own.push('contact.js','community.js','community.css','metrics.js')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
@@ -48,17 +49,26 @@ const entries = new Map([
 for(const f of shared)entries.set('shared/'+f,fs.readFileSync(path.join(root,f)))
 entries.set('shared/lookout.webp',fs.readFileSync(path.join(v4,'directory/bear.webp')))
 entries.set('shared/animals.webp',fs.readFileSync(path.join(v4,'directory/friends.webp')))
-for(const file of ['directory.css','directory.js','center.css','center.js','center-community.js','center-personal.js']) entries.set(file,read('directory/'+file))
+for(const file of ['directory.css','directory.js','center.css','center.js','center-community.js','center-personal.js','care.js']) entries.set(file,read('directory/'+file))
 for(const f of own)entries.set(f,fs.readFileSync(path.join(v4,f)))
+const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json')))
+const archive = JSON.parse(entries.get('timeline.json'))
+require('./refresh.cjs').checkPair(rows,archive)
+entries.set('quality.json',JSON.stringify(require('./quality.cjs')()))
+const files=fs.readdirSync(path.join(v4,'listings')).filter(f=>/^(families|education)-[0-9]+\.json$/.test(f)).sort()
+const officialIds=new Set(rows.map(d=>String(d.moe)))
+const listings=files.flatMap(f=>JSON.parse(read('listings/'+f))).filter(d=>!d.moe||![d.moe,...(d.alsoMoe||[])].some(code=>officialIds.has(String(code))))
+for(const d of listings)require('./public-listing.cjs').validate(d)
+entries.set('listings.json',JSON.stringify(listings))
+entries.set('sources.json',read('listings/sources.json'))
 for(const [,url] of (html+info).matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)){
  if(!/^(https:\/\/|mailto:|\.\/$)/.test(url))assert(entries.has(url),'Unpublished resource '+url)
 }
 for(const [name,data] of entries)if(name.endsWith('.json'))JSON.parse(data)
-const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json')))
-const archive = JSON.parse(entries.get('timeline.json'))
-require('./refresh.cjs').checkPair(rows,archive)
-require('./directory.cjs').addDirectory(entries,rows,archive)
-entries.set('quality.json',JSON.stringify(require('./quality.cjs')()))
+require('./directory.cjs').addDirectory(entries,rows,archive,listings,JSON.parse(entries.get('sources.json')))
+const digest=d=>require('node:crypto').createHash('sha256').update(JSON.stringify([d.id,d.moe,d.name,d.city,d.owner])).digest('hex').slice(0,32)
+entries.set('provider-ids.json',JSON.stringify(Object.fromEntries([...rows,...listings].map(d=>[String(d.id),[digest(d),d.name,d.city]]))))
+require('./additional.cjs')(entries,listings,html.match(/name="maon-build" content="([^"]+)"/)[1])
 require('./offline.cjs').setOffline(entries)
 entries.set('_headers',entries.get('_headers')+'\n/alerts-sw.js\n  Cache-Control: no-cache, must-revalidate\n  X-Robots-Tag: noindex\n')
 // Do not surface raw public data downloads as standalone search results.
@@ -88,7 +98,7 @@ if(fs.existsSync(output)) {
    continue
   }
   // A removed center or changed city must not survive an incremental build.
-  if(/^(daycares|cities|networks|guides)\/[a-z0-9-]+(?:\/index\.html)?$/.test(relative)){
+  if(/^(daycares|cities|networks|guides|care)\/[a-z0-9-]+(?:\/index\.html)?$/.test(relative)){
    if(stat.isDirectory())continue
    if(stat.isFile() && fs.readFileSync(target,'utf8').includes('<meta name="maon-build"')){
     fs.unlinkSync(target)
@@ -100,5 +110,5 @@ if(fs.existsSync(output)) {
 }
 for(const dir of dirs)fs.mkdirSync(path.join(output,dir),{recursive:true})
 for(const [name,data] of entries)fs.writeFileSync(path.join(output,name),data)
-console.log('National site ready at / with '+rows.length+' records in '+entries.size+' files.')
+console.log('National site ready at / with '+rows.length+' availability records, '+listings.length+' additional profiles, '+JSON.parse(entries.get('supplement.json')).length+' legacy cards in '+entries.size+' files.')
 

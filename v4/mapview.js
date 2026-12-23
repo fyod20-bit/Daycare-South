@@ -31,7 +31,7 @@ function initMapView(city,callbacks){
   const fitBtn=control('button','fit',icon('fit'),'הצגת כל התוצאות במפה')
   const moveBtn=control('button','move',icon('move')+'<span>הזזה</span>','הזזת המפה באצבע')
   const pointBtn=control('button','point',icon('point'),'בחירת נקודת מוצא במפה')
-  const searches=control('button','searches',icon('saved')+'<span>חיפושים</span>','מעבר לחיפוש שמור או אחרון')
+  const searches=control('button','searches',icon('saved')+'<span>חיפושים</span>','חיפושים שמורים ואחרונים')
   searches.setAttribute('aria-haspopup','dialog')
   searches.onclick=()=>callbacks.searches?.()
   const areaBtn=control('button','area',icon('area')+'<span>חיפוש באזור המפה</span>')
@@ -274,6 +274,9 @@ function initMapView(city,callbacks){
     pins.clearLayers();lines.clearLayers();rings.clearLayers()
     const occupied=[],groups=makeGroups(z,rows,w,h)
     const grouped=groups.some(g=>g.ds.length>1)
+    const atTown=d=>d.level==='town'
+    const hasTown=groups.some(g=>g.ds.some(atTown))
+    const familyOnly=grouped&&groups.every(g=>g.ds.every(d=>d.kind==='family'))
     const singles=groups.filter(g=>g.ds.length===1).map(g=>g.ds[0])
     const noClass=d=>age>=0&&d.total&&!d.total[age]
     const places=personalPlaces()
@@ -286,7 +289,8 @@ function initMapView(city,callbacks){
       (singles.some(d=>d.free===0&&!noClass(d))?'<span><b class="mv-full">0</b>מלא</span>':'')+
       (singles.some(d=>d.free==null)?'<span><b class="mv-unknown">?</b>לא ידוע</span>':'')+
       (singles.some(d=>d.free!=null&&noClass(d))?'<span><b class="mv-unknown">–</b>אין כיתה</span>':'')+
-      (grouped?'<span><b class="mv-group">'+icon('group')+'</b>מעונות</span>':'')+
+      (grouped?'<span><b class="mv-group">'+icon('group')+'</b>'+(familyOnly?'משפחתונים':'מסגרות')+'</span>':'')+
+      (hasTown?'<span><b class="mv-town-key" aria-hidden="true">≈</b>מרכז יישוב</span>':'')+
       (groups.some(g=>g.ds.some(fresh))?'<span>'+star+'התפנה מקום לפי הדיווח</span>':'')+
       (places.length?'<div class="mv-places">'+radiusLabel+places.map(placeLegend).join('')+'</div>':'')
     legend.hidden=!legendHtml
@@ -335,8 +339,10 @@ function initMapView(city,callbacks){
       const multiple=ds.length>1,d=ds[0]
       const newly=ds.filter(fresh).length
       const badge=newly?star:'',highlight=newly?' mv-fresh':''
+      const townCount=ds.filter(atTown).length
+      const locationClass=townCount?' mv-town'+(townCount===ds.length?' mv-approx':''):''
       const width=multiple?Math.max(48,31+String(ds.length).length*9):size,height=multiple?34:size
-      const extra=newly?5:0
+      const extra=newly||townCount?5:0
       const p=placePin(point,width/2+2+extra,height/2+(multiple?2:4)+extra)
       if(multiple){
         const towns=[...new Set(ds.map(d=>d.city))]
@@ -344,9 +350,12 @@ function initMapView(city,callbacks){
         const bounds=L.latLngBounds(ds.map(d=>d.pos))
         const same=bounds.getSouthWest().distanceTo(bounds.getNorthEast())<8
         const showList=same||z>=17.7
-        const action=showList?'הצגת המעונות':'התקרבות למעונות'
+        const label=ds.every(d=>d.kind==='family')?'משפחתונים':ds.some(d=>d.kind)?'מסגרות':'מעונות'
+        const action=showList?'הצגת הרשימה':'התקרבות במפה'
+        const precision=!townCount?'':townCount!==ds.length?' · '+townCount+' במרכז היישוב בלבד':
+          towns.length===1?' · מרכז היישוב בלבד':' · מרכזי יישובים בלבד'
         const note=newly?(newly===1?' · התפנה מקום במעון אחד':' · התפנה מקום ב־'+newly+' מעונות'):''
-        addPin(p,'group'+highlight,icon('group')+'<span>'+ds.length+'</span>'+badge,[width,height],ds.length+' מעונות · '+cityNames+note+' · '+action,()=>{
+        addPin(p,'group'+highlight+locationClass,icon('group')+'<span>'+ds.length+'</span>'+badge,[width,height],ds.length+' '+label+' · '+cityNames+precision+note+' · '+action,()=>{
           if(picking){const at=map.containerPointToLatLng(point);choose([at.lat,at.lng]);return}
           manualView=true;focused=null
           if(showList&&callbacks.group){callbacks.group(ds.slice().sort((a,b)=>a.rank-b.rank));return}
@@ -358,7 +367,7 @@ function initMapView(city,callbacks){
         const description=d.free==null?'אין נתונים':noClass(d)?'אין כיתה':d.free===0?'מלא':d.free===1?'מקום פנוי אחד':d.free+' מקומות פנויים'
         const title=d.name+' · '+d.city+' · '+description+(newly?' · התפנה מקום':'')+(d.level==='town'?' · מרכז היישוב':d.level==='near'?' · מיקום משוער':'')
         const markerText=d.free==null?'?':noClass(d)?'–':String(d.free)
-        addPin(p,state+highlight+(focused===d?' mv-selected':'')+(d.level==='town'||d.level==='near'?' mv-approx':''),markerText+badge,[width,height],title,()=>{
+        addPin(p,state+highlight+locationClass+(focused===d?' mv-selected':'')+(d.level==='near'?' mv-approx':''),markerText+badge,[width,height],title,()=>{
           if(picking){choose(d.pos);return}
           focused=d;requestPaint();callbacks.open(d)
         },focused===d?1000:0)

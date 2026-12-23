@@ -13,7 +13,7 @@
     call.querySelector('bdi').textContent=number
     call.hidden=copy.hidden=false
     status.replaceChildren()
-    copy.setAttribute('aria-label','העתקת מספר הטלפון')
+    copy.setAttribute('aria-label','העתקה של מספר הטלפון')
     copy.onclick=async()=>{
       try{
         await navigator.clipboard.writeText(digits)

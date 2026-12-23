@@ -137,6 +137,11 @@ body.dark #panel .leaflet-tile-pane{filter:invert(.91) hue-rotate(175deg) satura
   #panel .mv-legend{max-width:calc(100% - 126px)}
 }
 #panel .mv-pin.mv-approx{border-style:dashed}
+#panel .mv-pin.mv-town::before,#panel .mv-legend .mv-town-key{
+  display:grid;place-items:center;background:#fff3cb;color:#583c14;
+  border-radius:50%;width:17px;height:17px;font:800 15px/1 Arial,sans-serif
+}
+#panel .mv-pin.mv-town::before{content:"≈";position:absolute;left:-7px;top:-7px;box-shadow:0 0 0 1.5px var(--mv-outline),0 1px 4px #49336550}
 #panel .mv-status{
   position:absolute;z-index:2;left:50%;top:calc(var(--mv-gap) + var(--mv-btn) + 8px);
   transform:translateX(-50%);background:var(--mv-control);color:var(--mv-ink);

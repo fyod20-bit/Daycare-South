@@ -24,7 +24,7 @@ function drawCity(map,city,onStatusChange){
   function updateStatus(){
     const msg=[]
     if(failed)msg.push('מפת הרחובות לא נטענה במלואה')
-    if(missing)msg.push(missing===1?'מעון אחד ללא מיקום מופיע רק ברשימה':missing+' מעונות ללא מיקום מופיעים רק ברשימה')
+    if(missing)msg.push(missing===1?'מסגרת אחת ללא מיקום מופיעה רק ברשימה':missing+' מסגרות ללא מיקום מופיעות רק ברשימה')
     const text=msg.join(' · ')
     note.hidden=!text
     if(note.textContent!==text){

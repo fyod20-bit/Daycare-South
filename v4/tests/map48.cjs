@@ -32,7 +32,7 @@ const viewport={
 const attach={addTo(){}}
 function layer(options){
   const node=element()
-  return {options,addTo(g){g.add(this);return this},getElement:()=>node,on(){}}
+  return {options,addTo(g){g.add(this);return this},getElement:()=>node,on(k,fn){this[k]=fn;return this}}
 }
 const layers=new Set()
 const L={
@@ -48,8 +48,8 @@ const L={
 const env={document,L,drawCity:()=>({paint(){}}),matchMedia:()=>({matches:false,addEventListener(){}}),
   ResizeObserver:class {observe(){}},requestAnimationFrame:fn=>frames.push(fn)}
 runInNewContext(readFileSync(require.resolve('../mapview.js'),'utf8'),env)
-let switches=0
-const view=env.initMapView(null,{searches:()=>switches++})
+let switches=0,openedGroup,openedCenter
+const view=env.initMapView(null,{searches:()=>switches++,group:ds=>{openedGroup=ds},open:d=>{openedCenter=d}})
 function draw(state){
   view.update(state)
   while(frames.length)frames.shift()()
@@ -88,9 +88,40 @@ assert.equal(markers('origin').length,1)
 assert.equal(markers('fresh').length,0)
 assert.equal(shortcut.hidden,true)
 assert(![...layers].some(m=>m.options.className==='mv-active-radius'))
+
+// Hundreds of family-care listings can share one locality point. Open a
+// sorted list directly, even with one more listing that has no coordinates.
+const families=Array.from({length:506},(_,i)=>({
+  ...center('f'+i,0,null),kind:'family',level:'town',rank:506-i,total:null
+}))
+const familyView={age:0,mode:'map',rows:[...families,{...families[0],id:'missing',pos:null}]}
+draw(familyView)
+assert.equal(markers('group').length,1)
+const cluster=markers('group')[0]
+assert.equal(markers('town')[0],cluster)
+assert.equal(markers('approx')[0],cluster)
+assert.match(cluster.getElement()['aria-label'],/506 משפחתונים.*מרכז היישוב בלבד.*הצגת הרשימה/)
+assert.match(legend.innerHTML,/מרכז יישוב/)
+cluster.click()
+assert.equal(openedGroup.length,families.length)
+assert(openedGroup.every((d,i)=>d===families.at(-i-1)))
+
+draw({...familyView,rows:[families[0]]})
+const single=markers('town')[0]
+assert.equal(markers('unknown')[0],single)
+assert.equal(single.options.icon.html,'?')
+assert.match(single.getElement()['aria-label'],/אין נתונים.*מרכז היישוב/)
+single.getElement().keydown({key:'Enter',preventDefault(){},stopPropagation(){}})
+assert.equal(openedCenter,families[0])
+draw({...familyView,rows:[families[1],center(8,0,2)]})
+assert.equal(markers('approx').length,0)
+assert.match(markers('town')[0].getElement()['aria-label'],/2 מסגרות.*1 במרכז היישוב בלבד/)
+draw({...familyView,rows:[center(8,0,2)]})
+assert.equal(markers('town').length,0)
+assert(!legend.innerHTML.includes('מרכז יישוב'))
 host.clientWidth=0
 draw({rows:[],origin:null,mode:'list'})
 assert.equal(layers.size,0,'private locations must be removable even if the map is hidden')
 assert.equal(legend.hidden,true)
 assert.equal(legend.innerHTML,'')
-console.log('Map radius, private places, saved search switch, vacancy badges and hidden map reset passed.')
+console.log('Map radius, private places, saved search switch, vacancy badges, family clusters and hidden map reset passed.')

@@ -35,9 +35,10 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='4.9.1'
+const version='5.0.0'
 const css = '/directory.css?v='+version
-const detailAssets = ['insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
+const source5=require('../listings/sources.json')
+const detailAssets = ['providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
   'unified-match.js','center-personal.js','community.js','center-community.js'].map(name=>name.endsWith('.css')?
   `<link rel="stylesheet" href="/${name}?v=${version}">`:`<script src="/${name}?v=${version}" defer></script>`).join('\n')
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
@@ -174,6 +175,13 @@ function nearby(group,cities) {
     .sort((a,b)=>distance(towns[a.name])-distance(towns[b.name])).slice(0,6)
   return close.length ? `<section class="more"><h2>יישובים בסביבה</h2><p class="muted">לפי מרחק בקו אווירי בין מרכזי היישובים. כדאי לבדוק את מסלול הנסיעה בפועל.</p><div class="chips">${close.map(c=>link(urlFor('cities',c.slug),c.name+' · '+count(c.rows.length))).join('')}</div></section>`:''
 }
+function moreFrames(data,town=''){
+  const types=data.byFrame?.get(town)
+  if(!types?.size)return ''
+  const buttons=[['family','משפחתונים'],['private','פרטיים'],['other','עוד מסגרות ממשרד החינוך']]
+    .filter(([v])=>types.has(v)).map(([v,label])=>link('/#frame='+v+(town?'&town='+encodeURIComponent(town):''),label)).join('')
+  return '<div class="chips" aria-label="סוגי מסגרות במפה">'+buttons+'</div>'
+}
 function groupPage(group,dir,data) {
   const city = dir==='cities'
   const url = urlFor(dir,group.slug)
@@ -191,7 +199,7 @@ function groupPage(group,dir,data) {
   return page({url,metricCity:city?name:null,title:title+' – מקומות פנויים לפי גיל בתשפ״ז',trail:guideTrail(dir,url,name),
     description:`${title} לשנת תשפ״ז (2026–2027). ${lead} נכון ל־${data.date}. בדקו כתובות, זמינות לתינוקות, פעוטות ובוגרים ופרטי קשר.`,
     collection:true,entity:listSchema(list.map(r=>[centerUrl(r),r.name+' · '+r.city])),
-    body:hero(year,title,h(lead),action+share)+
+    body:hero(year,title,h(lead),action+share)+(city?moreFrames(data,name):'')+
       `${heading('מקומות פנויים לפי גיל',data.date)}${hint}
       ${!city?'<p class="muted">השמות והשיוך למפעיל מופיעים כפי שדווחו במאגר, לעיתים בקיצור. '+(group.website?external(group.website,'אתר המפעיל'):'')+'</p>':''}
       ${filters(city?'שם מעון, רחוב, מפעיל או סמל':'יישוב, שם מעון או סמל',true)}
@@ -257,7 +265,7 @@ function centerPage(r,group,data) {
       ${caution?`<p class="placeNote">${r.addressConflict?'<span id="addressConflict" data-nosnippet></span>':''}${h(caution)}</p>`:''}
     </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>`
   const jumps=`<nav class="jumpCenter" aria-label="מעבר בין חלקי עמוד המעון">
-    ${link('#availability','זמינות')}${link('#practical','שעות ומיגון')}${link('#centerCommunity','דיווחי הורים')}
+    ${link('#availability','זמינות')}${link('#photos','תמונות ואימות')}${link('#practical','שעות ומיגון')}${link('#centerCommunity','דיווחי הורים')}
     ${link('#evidence','ביקורות ומקורות')}${link('#aboutCenter','על המעון')}${action}</nav>`
   const availability=`<section class="box" id="availability">
     <div class="row"><h2>מקומות פנויים לפי גיל</h2>${report(r.date)}</div>${stats(r,true)}
@@ -271,8 +279,13 @@ function centerPage(r,group,data) {
     <dl>${details.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="muted">המידע מבוסס על הדיווח מ־${h(r.date)} ועל מאגרי ${external(data.labor,'משרד העבודה')} ו${external(data.edu,'משרד החינוך')}. לפני הרישום כדאי לבדוק את הרישוי והפיקוח גם ב${external('https://daycareclasssearch.labor.gov.il/','אתר משרד העבודה')}.</p>
     ${link('/info#contact/'+r.id,'דיווח על טעות או בקשה להסרה')}</section>`
+  const g=source5.galleries[r.id],proof=source5.owners[r.id]
+  const same=x=>x&&x.moe===r.moe&&x.owner===r.owner
+  const photos='<section class="box" id="photos" data-provider="'+r.id+'"><h2>תמונות המסגרת</h2>'+
+    (same(g)?'<a class="pvExternal" target="_blank" rel="noopener noreferrer" href="'+h(g.url)+'">'+h(g.label)+'</a>':'<small>תמונות של נציג המסגרת יוצגו כאן לאחר אישור.</small>')+
+    (same(proof)?'<p>'+h(proof.brand)+' · '+external(proof.brandSource,'מקור הסיווג')+'</p>':'')+'</section>'
   const body=identity+jumps+`<div class="centerGrid">
-    <div>${availability}${community}${personal.panel(r,r.points)}</div>
+    <div>${availability}${photos}${community}${personal.panel(r,r.points)}</div>
     <div>${renderPractical(r)}${about}</div></div>${renderEvidence(r)}
     ${others}${reading(['first-call','visit','supervision'])}`
   return page({url,metricCenter:r.id,title,description,trail:[[urlFor('cities'),routes.cities],[cityUrl(r),r.city],[url,r.name]],body,entity})
@@ -318,10 +331,22 @@ function directoryIndex(dir,data) {
     `<a data-row href="${all?centerUrl(item):urlFor(dir,item.slug)}"><b>${h(item.name)}</b><span>${all?h(item.city)+' · '+item.id:count(item.rows.length)}</span></a>`
   ).join('')}</div></section>`).join('')
   return page({url,title,description:title+' בתשפ״ז. '+lead,trail:[[url,routes[dir]]],collection:true,
-    body:hero(year,title,h(lead))+filters(prompt)+alpha+section})
+    body:hero(year,title,h(lead))+(all||cities?moreFrames(data):'')+filters(prompt)+alpha+section})
 }
-function addDirectory(entries,rows,archive) {
+function addDirectory(entries,rows,archive,listings=[],sources={}) {
   const data=buildDirectory(rows)
+  data.byFrame=new Map()
+  function include(name,kind){
+    for(const town of ['',name]){
+      if(!data.byFrame.has(town))data.byFrame.set(town,new Set())
+      data.byFrame.get(town).add(kind)
+    }
+  }
+  for(const r of listings)include(r.city,r.kind)
+  for(const r of rows){
+    const proof=sources.owners?.[r.id]
+    if(proof&&proof.owner===r.owner&&proof.moe===r.moe)include(r.city,'private')
+  }
   for(const r of data.centers)r.points=Timeline.points(archive,r)
   const urls=['/','/info']
   const add = (url,html)=>{
@@ -332,7 +357,7 @@ function addDirectory(entries,rows,archive) {
     urls.push(url)
   }
   entries.set('index.html',decorate(entries.get('index.html'),'/','מעון קרוב – חיפוש מעונות יום ומקומות פנויים לפי גיל | תשפ״ז',
-    `מפה של ${count(rows.length)} עם סמל ב־${data.cities.length} יישובים לשנת 2026–2027. חפשו מעון קרוב לפי כתובת, בדקו זמינות לפי גיל והשוו בין מעונות.`))
+    `מעונות פרטיים, משפחתונים ומפה של ${count(rows.length)} עם סמל ב־${data.cities.length} יישובים לשנת 2026–2027. חפשו מעון קרוב לפי כתובת, בדקו זמינות לפי גיל והשוו בין מעונות.`))
   entries.set('info.html',decorate(entries.get('info.html'),'/info','מידע ועזרה | מעון קרוב',
     'פרטיות, נגישות, תנאי שימוש ומקורות המידע של מעון קרוב. כאן אפשר לפנות למפעיל האתר ולבקש תיקון פרטים.'))
   const cityBySlug=new Map(data.cities.map(c=>[c.slug,c]))
