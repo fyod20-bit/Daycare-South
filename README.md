@@ -1,5 +1,7 @@
 # מעון קרוב · 4.7.2 · תשפ״ז 2026–2027
 
+[יומן הגרסאות המלא](CHANGELOG.md) · [מדריך השימוש והתחזוקה](v4/README.md)
+
 [פתיחת האתר הארצי](https://maon-karov.pages.dev/) · [אשקלון](https://maon-karov.pages.dev/cities/ashkelon/) · [שדרות](https://maon-karov.pages.dev/cities/sderot/) · [לוח משפחתי](https://maon-karov.pages.dev/#family) · [התראות](https://maon-karov.pages.dev/#alerts) · [פרטיות ונגישות](https://maon-karov.pages.dev/info)
 
 מעון קרוב עוזר להורים למצוא מעונות לפי יישוב, כתובת, מרחק וזמינות בקבוצת גיל. אפשר לשמור מעונות, להשוות ביניהם, לחשב התאמה לבית ולעבודה, לתאם ביקורים בלוח משפחתי ולבחור התראות. זהו מיזם עצמאי. תאריך הדיווח מופיע באתר ומומלץ לוודא מקום פנוי ישירות עם המעון.

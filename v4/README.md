@@ -1,5 +1,7 @@
 # מעון קרוב · גרסה ארצית 4.7.2
 
+[יומן הגרסאות המלא](../CHANGELOG.md)
+
 [המפה הארצית](https://maon-karov.pages.dev/) · [כל המעונות](https://maon-karov.pages.dev/daycares/) · [יישובים](https://maon-karov.pages.dev/cities/) · [רשתות ומפעילים](https://maon-karov.pages.dev/networks/) · [מדריכים להורים](https://maon-karov.pages.dev/guides/) · [מעבר מגרסת הדרום](https://maon-karov.pages.dev/#transfer)
 
 ## בחירה משולבת בגרסה 4.7.2
@@ -125,6 +127,7 @@
 
 ```sh
 node v4/tests/feed.cjs
+node v4/tests/changelog.cjs
 node v4/tests/privacy.cjs
 node v4/tests/addresses.cjs
 node v4/tests/areas.cjs
@@ -149,6 +152,17 @@ node v4/scripts/build.cjs ../national.csv --check
 node v4/tests/feed.cjs ../national.csv
 ```
 
+
+## תיעוד גרסה חדשה
+
+בכל שינוי גרסה מעדכנים את מספר הגרסה באתר ובכותרות שני קובצי ה־README. מוסיפים ל[יומן הגרסאות](../CHANGELOG.md) כותרת קצרה ותיאור של מה שהשתנה למשתמשים. הפקודה קוראת את המספר מתוך `maon-build` בקובץ `v4/index.html`, מוסיפה בראש היומן את התאריך לפי שעון ישראל ויוצרת סעיף לכל שינוי. מחליפים את הטקסט במרכאות בתוכן הגרסה.
+
+```sh
+node v4/scripts/changelog.cjs add "כותרת הגרסה" "מה נוסף" "מה תוקן"
+node v4/scripts/changelog.cjs check
+```
+
+שומרים את היומן באותו עדכון Git עם קוד הגרסה. אפשר גם לערוך ידנית לפי המבנה הקיים. בניית האתר בודקת שהגרסה בראש היומן תואמת לאתר, כוללת תאריך ותיאור ומופיעה פעם אחת. רענון זמינות ללא שינוי גרסה משאיר את היומן כפי שהוא.
 
 ## פרסום הגרסה הארצית
 

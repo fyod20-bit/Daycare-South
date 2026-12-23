@@ -26,6 +26,7 @@ own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unifie
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
+require('./changelog.cjs').check(html)
 const info=read('info.html').replace('https://github.com/fyod20-bit/Daycare-South/blob/main/v4/PLACES.md','places.txt').replaceAll('"../','"shared/')
  .replace(/ בגרסה המתארחת ב־GitHub Pages [^<]*<a [^>]+>[^<]*<\/a>\./,'')
 const infoCss=read('info.css').replaceAll('"../','"shared/')
