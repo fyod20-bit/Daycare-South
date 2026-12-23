@@ -104,3 +104,7 @@ body.dark #panel .mk-road{stroke:#5a5166}
  #streets{font-size:.84rem;padding-inline:9px}
 }
 @media(max-width:355px){.guideLinks a{font-size:.78rem;padding:0}.sourceStamp{font-size:.765rem}}
+
+/* Keep the four contact and directions actions in matched pairs. */
+.route.has-site>a{flex:1 1 calc(50% - 4px);min-height:44px;padding-inline:5px;border-radius:15px}
+.route.has-site>small{flex-basis:100%}

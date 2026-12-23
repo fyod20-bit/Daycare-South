@@ -507,27 +507,37 @@ function personal(){
  };$('#birth').oninput()
 }
 const factLabels={hours:'שעות פעילות',shelter:'מיגון',ratio:'יחס צוות וילדים'}
-function fact(d,type){
+// A source for opening hours may be a rulebook or directory. Promote only
+// links identified as the specific branch's own page in the source data.
+function branchWebsite(d){
+ const hours=facts[key(d)]?.hours
+ const url=(hours?.isBranchPage?hours:stories(d).find(s=>s.isBranchPage))?.url
+ return /^https?:\/\//i.test(url)?url:''
+}
+function fact(d,type,shownSite=''){
  const data=facts[key(d)]?.[type],rec=entry(key(d))[type]
- return (data?h(data.text)+' '+link(data.url,h(data.by)+icon('ext')):!rec?'<small>יש לברר מול המעון</small>':'')+(rec?'<div class="own">רשמתי · '+h(rec)+'</div>':'')
+ const source=data && data.url!==shownSite?' '+link(data.url,h(data.by)+icon('ext')):''
+ return (data?h(data.text)+source:!rec?'<small>יש לברר מול המעון</small>':'')+(rec?'<div class="own">רשמתי · '+h(rec)+'</div>':'')
 }
 const titleLabel=d=>d.name+' · '+d.city
-function navigation(d){
+function navigation(d,website){
+ const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
+ const route=content=>`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
+ if(!d.pos||d.level==='town')return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
  const known=d.addr!=='כתובת לא מאומתת'
- if(!d.pos||d.level==='town')return `<div class="route">${phone(d)}<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small></div>`
  const nameQ=encodeURIComponent((known?d.addr:'מעון '+d.name)+', '+d.city)
- const waze='https://www.waze.com/ul?'+(d.level==='exact'?'ll='+d.pos.join(',')+'&amp;navigate=yes':'q='+nameQ)
- return `<div class="route">${phone(d)}${link(waze.replace('&amp;','&'),icon('nav')+'Waze','soft')}${link('https://www.google.com/maps/search/?api=1&query='+nameQ,icon('map')+'Google Maps','soft')}</div>`
+ const waze='https://www.waze.com/ul?'+(d.level==='exact'?'ll='+d.pos.join(',')+'&navigate=yes':'q='+nameQ)
+ return route(link(waze,icon('nav')+'Waze','soft')+link('https://www.google.com/maps/search/?api=1&query='+nameQ,icon('map')+'Google Maps','soft')+site)
 }
 function ageStats(d){
  return d.available?`<div class="stats big">${ages.map((a,i)=>`<div class="${age===i?'chosen':''}"><span>${a}</span><strong>${available(d,i)}${d.total[i]?'<small> מתוך '+d.total[i]+'</small>':''}</strong></div>`).join('')}</div><small>מקומות פנויים מתוך סך המקומות המדווחים · ${h(d.date)}</small>`:'<div class="warn">אין נתוני זמינות לתשפ״ז</div>'
 }
 function details(d){
- const yr=notes.years[key(d)]
- const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],['שנת פתיחה',yr?link(yr[1],h(yr[0])+' · eduGO'):'אין מידע'],...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type)])]
+ const yr=notes.years[key(d)],website=branchWebsite(d)
+ const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')],['שנת פתיחה',yr?link(yr[1],h(yr[0])+' · eduGO'):'אין מידע'],...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
  return `<div class="identity">${pal(pals.get(key(d))??0)}<div><b>${h(d.name)}</b><p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p></div></div>
  ${approx(d)||d.note?'<p class="warn">'+h([approx(d),d.note].filter(Boolean).join(' · '))+'</p>':''}
- ${ageStats(d)}${navigation(d)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
+ ${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
  <dl>${details.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
  <p class="help">נתוני הרישוי מופיעים כפי שדווחו במאגר. לפני הרשמה מומלץ לאמת זמינות, רישיון ופיקוח מול המעון ובאתר ${link('https://daycareclasssearch.labor.gov.il/','משרד העבודה')}.</p>`
