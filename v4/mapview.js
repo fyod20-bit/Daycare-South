@@ -2,7 +2,7 @@
 function initMapView(city,callbacks){
   const panel=document.getElementById('mapCanvas'),mapNode=panel.querySelector('#map')
   const map=L.map(mapNode,{
-    scrollWheelZoom:false,zoomControl:false,zoomSnap:.1,zoomDelta:1,minZoom:6,maxZoom:19,
+    scrollWheelZoom:true,zoomControl:false,zoomSnap:.1,zoomDelta:1,minZoom:6,maxZoom:19,
     zoomAnimation:false,attributionControl:false,maxBounds:[[28.6,32.2],[34.2,37.5]],maxBoundsViscosity:1
   }).setView([31.46,35.05],7)
   const base=drawCity(map,city,requestPaint)
@@ -42,8 +42,6 @@ function initMapView(city,callbacks){
     drag=allow&&model.mode!=='map'&&small.matches
     const active=!small.matches||drag||model.mode==='map'
     for(const h of [map.dragging,map.touchZoom])active?h.enable():h.disable()
-    if(model.mode==='map')map.scrollWheelZoom.enable()
-    else map.scrollWheelZoom.disable()
     mapNode.classList.toggle('mv-scroll',!active)
     moveBtn.hidden=!small.matches||model.mode==='map'
     moveBtn.setAttribute('aria-pressed',String(drag))

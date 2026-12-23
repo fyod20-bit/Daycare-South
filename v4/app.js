@@ -967,7 +967,7 @@ function online(){$('#network').hidden=navigator.onLine;if(navigator.onLine){las
 window.addEventListener('online',online);window.addEventListener('offline',online)
 function menu(){
  dialog('menu','הגדרות ומידע',`<div class="stack">
- <div class="callout"><strong>מעון קרוב · 4.1</strong><br>גרסה ארצית לתשפ״ז. המועדפים וההעדפות נשמרים בדפדפן הזה.<br><a href="../">לגרסת אשקלון, שדרות והסביבה</a></div>
+ <div class="callout"><strong>מעון קרוב · ${h(document.querySelector('meta[name="maon-build"]').content)}</strong><br>גרסה ארצית לתשפ״ז. המועדפים וההעדפות נשמרים בדפדפן הזה.<br><a href="../">לגרסת אשקלון, שדרות והסביבה</a></div>
  <nav class="menuInfo" aria-label="מידע ופניות">${[['accessibility','הצהרת נגישות'],['privacy','פרטיות ועוגיות'],['terms','תנאי שימוש'],['contact','יצירת קשר']].map(([dest,label])=>link('info.html#'+dest,label,'infoJump')).join('')}</nav>
  <label>תצוגה<select data-change="theme">${options([['system','לפי המכשיר'],['light','מצב בהיר'],['dark','מצב כהה']],prefs.theme)}</select></label>
  ${check('daily','בדיקה יומית אוטומטית של הזמינות',!prefs.pauseDaily)}
