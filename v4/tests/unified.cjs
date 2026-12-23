@@ -31,6 +31,15 @@ const current={...supplemental[0],supplemental:false,available:[0,0,1]}
 const out=add([current])
 assert.equal(out.length,8)
 assert.equal(out[0],current)
-for(const name of ['unified-match.js','transfer.js','watch-saved.js','offline.js','family.js']) assert(html.includes(name+'?ui=4.7.0'))
+const build=html.match(/<meta name="maon-build" content="([0-9.]+)">/)[1]
+for(const name of ['unified-match.js','transfer.js','watch-saved.js','offline.js','family.js']) assert(html.includes(name+'?ui='+build))
+// Keep the main search uninterrupted and all eight crawlable links below results.
+const bar=html.match(/<footer class="guideBar"[\s\S]*?<\/footer>/)[0]
+assert(html.indexOf(bar)>html.indexOf('id="rows"'))
+assert(!html.slice(html.indexOf('id="chips"'),html.indexOf('class="resulthead"')).includes('<nav'))
+const destinations=[...bar.matchAll(/<a href="([^"]+)"/g)].map(m=>new URL(m[1],'https://maon-karov.pages.dev/'))
+assert.deepEqual(destinations.map(u=>u.pathname+u.hash),['/daycares/','/cities/','/networks/','/guides/','/info.html#accessibility','/info.html#privacy','/info.html#terms','/info.html#contact'])
+assert(destinations.every(u=>u.origin==='https://maon-karov.pages.dev'))
+assert(app.includes("menuLinks('.directoryLinks')")&&app.includes("menuLinks('.guideLinks')"))
 assert(app.includes('FamilyBoard')&&app.includes('SavedAlerts')&&app.includes('publicSnapshot'))
 console.log('Unified search, supplemental precedence, opt-in favorite notifications and preservation of manual alerts passed.')

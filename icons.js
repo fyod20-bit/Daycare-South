@@ -1,5 +1,6 @@
 'use strict'
 const glyphs={
+ networks:'M4 21V4h10v17M14 10h6v11M2 21h20M8 8h2m-2 4h2m-2 4h2m7-2h.3m-.3 3h.3',
  spark:'M11 3 13.5 9.6 20 12 13.5 14.4 11 21 8.6 14.4 2 12 8.6 9.6z M19.5 2v5M17 4.5h5',
  sort:'M7 3v18L3 17M17 21V3l4 4',
 

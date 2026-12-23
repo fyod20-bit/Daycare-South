@@ -67,15 +67,35 @@ h1[tabindex]:focus-visible,#count:focus-visible,#modalTitle:focus-visible,#rows:
  #options [role="option"][aria-selected="true"],#panel .mv-pin:focus-visible{outline:3px solid Highlight}
 }
 
-/* Optional street tiles and an always-visible route to the information page. */
-.guideBar,.guideLinks,.streetChoice{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.guideBar{justify-content:space-between;gap:2px 12px;padding:5px 6px 0;color:var(--muted);font-size:.86rem}
-.guideLinks{gap:4px 18px}
-.guideLinks a,.menuInfo a,.correction,.contactRoute{color:var(--teal);font-weight:560;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:34px}
-.guideLinks a:focus-visible,.menuInfo a:focus-visible,.correction:focus-visible,.contactRoute:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.menuInfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
-.menuInfo a{justify-content:center;border-radius:12px;background:var(--wash);font-size:.94rem;min-height:44px}
-.correction{margin-block:.65rem .2rem}
+/* The menu and the bottom of the results share the same links. */
+#browse[hidden]+.guideBar{display:none}
+.guideBar{width:var(--span);margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:12px 0 26px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.guideBar nav{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:center;max-width:100%}
+.guideBar a,.menuInfo a,.correction,.contactRoute{color:var(--teal);font-weight:560;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:34px}
+.guideBar a{min-height:44px;scroll-margin-block:calc(var(--head) + 90px) calc(var(--bottom) + 14px)}
+.guideBar a:focus-visible,.siteMenu nav a:focus-visible,.correction:focus-visible,.contactRoute:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#originPrivacy{margin-top:6px;text-align:center}
+.guideBar .backSearch{min-height:44px;margin-top:13px;font-size:.9rem;padding-inline:22px}
+.navigationMenu .modalhead .ib{height:44px;width:44px}
+.navigationMenu #modalBody{background:var(--bg)}
+.siteMenu>section{min-width:0}
+.siteMenu h3{font:620 .94rem/1.45 var(--round);color:var(--muted);margin:0 0 7px}
+.siteMenu #preferencesTitle{margin-bottom:-7px}
+.siteMenu nav{display:grid;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:0 14px}
+.siteMenu nav a{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.siteMenu nav a:focus-visible{border-radius:9px;outline-offset:-2px}
+.menuDirectory a{min-height:56px;padding-block:6px;color:var(--ink);font:550 1rem/1.35 var(--round);text-decoration:none}
+.menuDirectory a+a,.menuInfo a:nth-child(n+3){border-top:1px solid var(--line)}
+.menuDirectory a:is(:focus-visible,:hover){color:var(--teal)}
+.menuDirectory .i-left{width:17px;height:17px;margin-inline-start:auto;color:var(--muted);flex:none}
+.menuGlyph{flex:none;display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:#edeaff;color:#5942ba}
+.menuGlyph .i{width:19px;height:19px}
+.menuDirectory a:nth-child(2) .menuGlyph{color:#14735b;background:#ddf5ec}
+.menuDirectory a:nth-child(3) .menuGlyph{color:#99410f;background:#ffebd4}
+.menuDirectory a:nth-child(4) .menuGlyph{color:#375ca1;background:#e1efff}
+.menuInfo{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.menuInfo a{font-size:.92rem;min-height:48px;padding-block:6px}
+.streetChoice{display:flex;align-items:center;gap:12px}
 #browse:is(.map,.split) #panel{display:flex;flex-direction:column}
 #mapCanvas{position:relative;min-height:0;flex:1;overflow:hidden}
 .streetChoice{background:var(--surface);flex-wrap:nowrap;padding:9px 14px;gap:14px;border-bottom:1px solid var(--line)}
@@ -93,17 +113,16 @@ body.dark #panel .mk-road{stroke:#5a5166}
 .sourceStamp span{font-weight:510}
 .sourceStamp a{min-height:28px}
 @media(max-width:800px){
- .guideBar{justify-content:center;padding:5px 1px 0}
- #originPrivacy{display:none}
- .guideLinks{justify-content:space-between;gap:4px;width:100%;max-width:420px}
- .guideLinks a{font-size:.82rem;min-height:34px;padding-inline:3px}
+ .guideBar{font-size:.84rem;padding-bottom:18px}
+ .guideBar nav{gap:0 13px}
+ .navigationMenu .modalhead{padding:12px 16px}
 }
 @container (max-width:480px){
  .streetChoice{padding:9px 10px;gap:10px}
  #streetInfo{font-size:.76rem}
  #streets{font-size:.84rem;padding-inline:9px}
 }
-@media(max-width:355px){.guideLinks a{font-size:.78rem;padding:0}.sourceStamp{font-size:.765rem}}
+@media(max-width:355px){.guideBar nav{gap:0 9px;font-size:.8rem}.siteMenu nav{padding-inline:10px}.menuInfo a{font-size:.84rem}.sourceStamp{font-size:.765rem}}
 
 /* Keep the four contact and directions actions in matched pairs. */
 .route.has-site>a{flex:1 1 calc(50% - 4px);min-height:44px;padding-inline:5px;border-radius:15px}
@@ -114,25 +133,8 @@ body.dark #panel .mk-road{stroke:#5a5166}
 .dossierMore .i:last-child{margin-inline-start:auto}
 .networkPolicy{border-inline-start:3px solid var(--teal)}
 
-/* Directory links stay available before the app and map load. */
-.directoryLinks{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
-.directoryLinks a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--teal);font:560 .89rem/1.35 var(--round);border-radius:12px;padding:4px 9px;min-height:36px;text-decoration:none}
-.directoryLinks .i{width:16px;height:16px}
-.directoryLinks a:last-child,.directoryLinks a:hover{background:var(--pale)}
-.directoryLinks a:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 .publicProfile{display:inline-flex;align-items:center;gap:5px;min-height:38px;font-weight:590;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .publicProfile .i{height:16px;width:16px}
-@media(min-width:801px) and (max-width:1140px){.guideBar #originPrivacy{display:none}}
-@media(max-width:800px){
- .directoryLinks{width:100%;max-width:420px;justify-content:space-between;gap:2px}
- .directoryLinks a{font-size:.84rem;padding-inline:4px}
- .directoryLinks a:last-child{padding-inline:8px}
-}
-@media(max-width:375px){
- .directoryLinks a{font-size:.8rem;padding-inline:3px}
- .directoryLinks a:last-child{padding-inline:6px}
- .directoryLinks .i{display:none}
-}
 
 /* Availability reports are public. The device log is a separate disclosure. */
 .weekDates{display:flex;gap:10px 28px;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:.92rem}

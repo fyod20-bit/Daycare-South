@@ -1,4 +1,4 @@
-# מעון קרוב · 4.7.0 · תשפ״ז 2026–2027
+# מעון קרוב · 4.7.1 · תשפ״ז 2026–2027
 
 [פתיחת האתר הארצי](https://maon-karov.pages.dev/) · [אשקלון](https://maon-karov.pages.dev/cities/ashkelon/) · [שדרות](https://maon-karov.pages.dev/cities/sderot/) · [לוח משפחתי](https://maon-karov.pages.dev/#family) · [התראות](https://maon-karov.pages.dev/#alerts) · [פרטיות ונגישות](https://maon-karov.pages.dev/info)
 

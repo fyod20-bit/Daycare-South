@@ -1104,7 +1104,7 @@ function updatePage(){
  <div class="box stack">
  <p><strong>נתוני ${localFile?'הקובץ המקומי':'החיפוש במכשיר'} מ־${day(latest(centers))}</strong><br><small>${checkStatus()}</small></p>
  <div class="callout">${prefs.pauseDaily?'הבדיקות האוטומטיות כבויות. אפשר לרענן ידנית או להפעיל מחדש בהגדרות.':'בפתיחה הראשונה בכל יום לפי שעון ישראל נבדק אם התפרסמו נתונים חדשים. אחרי פתיחה ללא חיבור, הבדיקה תתבצע כשהרשת תחזור.'}</div>
- ${prefs.pauseDaily?button('menu','הגדרות רענון','soft'):check('auto','בדיקה נוספת כל ארבע שעות כשהאתר פתוח',prefs.auto)}
+ ${prefs.pauseDaily?button('menu','הגדרות רענון','soft','settings'):check('auto','בדיקה נוספת כל ארבע שעות כשהאתר פתוח',prefs.auto)}
  ${button('about','מקורות וטעינה מקובץ','linkbtn')}</div>
  <div class="toolstrip"><strong>היסטוריה במכשיר</strong>${check('chgfilter','רק מועדפים',eventFilter)}</div>
  ${events||empty('bell','טרם נצפו שינויים'+(eventFilter?' במועדפים':''),'כשיתפרסמו נתונים חדשים, כאן יופיעו מקומות שהתפנו, כיתות שהתמלאו ומעונות שנוספו.') }</details>`
@@ -1307,10 +1307,23 @@ for(const type of ['input','change','click','submit']){
 setInterval(maybeRefresh,300000)
 function online(){$('#network').hidden=navigator.onLine;if(navigator.onLine){lastFailed=0;maybeRefresh()}}
 window.addEventListener('online',online);window.addEventListener('offline',online)
-function menu(){
- dialog('menu','הגדרות ומידע',`<div class="stack">
- <div class="callout"><strong>מעון קרוב · ${h(document.querySelector('meta[name="maon-build"]').content)}</strong><br>גרסה ארצית לתשפ״ז. המועדפים וההעדפות נשמרים בדפדפן הזה.<br><a href="../">לגרסת אשקלון, שדרות והסביבה</a></div>
- <nav class="menuInfo" aria-label="מידע ופניות">${[['accessibility','הצהרת נגישות'],['privacy','פרטיות ועוגיות'],['terms','תנאי שימוש'],['contact','יצירת קשר']].map(([dest,label])=>link('info.html#'+dest,label,'infoJump')).join('')}</nav>
+// The static footer is also the source for the menu. All destinations
+// remain discoverable before the data loads and without JavaScript.
+function menuLinks(selector){
+ return $$('.guideBar '+selector+' a').map(a=>{
+  const label=h(a.dataset.label||a.textContent)
+  const glyph=a.dataset.icon
+  const content=glyph?'<span class="menuGlyph">'+icon(glyph)+'</span><span>'+label+'</span>'+icon('left'):label
+  return link(a.getAttribute('href'),content,glyph?'directoryJump':'infoJump')
+ }).join('')
+}
+function menu(section){
+ dialog('menu','תפריט',`<div class="stack siteMenu">
+ <section><h3 id="directoryTitle">מעונות ומדריכים</h3>
+ <nav class="menuDirectory" aria-labelledby="directoryTitle">${menuLinks('.directoryLinks')}</nav></section>
+ <section><h3 id="helpTitle">מידע ועזרה</h3>
+ <nav class="menuInfo" aria-labelledby="helpTitle">${menuLinks('.guideLinks')}</nav></section>
+ <h3 id="preferencesTitle" tabindex="-1">הגדרות ומידע</h3>
  <label>תצוגה<select data-change="theme">${options([['system','לפי המכשיר'],['light','מצב בהיר'],['dark','מצב כהה']],prefs.theme)}</select></label>
  ${button('profile',icon('spark')+'החיפוש שלי','soft')}
  <div class="box">${check('rememberAddresses','לזכור את חמש הכתובות האחרונות במכשיר',prefs.recent)}
@@ -1321,9 +1334,15 @@ function menu(){
  ${button('about',icon('info')+'מקורות, תאריך עדכון וייבוא קובץ','soft')}
  ${button('goto',icon('bell')+'התראות ושינויים בזמינות','soft','updates')}
  ${button('import-south','ייבוא מגרסת הדרום','soft')}
+ <small>המועדפים וההעדפות נשמרים בדפדפן הזה.</small>
  <p id="offlineStatus" role="status"></p>
  ${button('wipe','מחיקת הנתונים האישיים במכשיר','danger')}
- <small>מעון קרוב · גרסה ${h(document.querySelector('meta[name="maon-build"]').content)} · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
+ <small>מעון קרוב · גרסה ${h(document.querySelector('meta[name="maon-build"]').content)} · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`,'navigationMenu')
+ if(section==='settings'){
+  const heading=$('#preferencesTitle')
+  heading.scrollIntoView({block:'start'})
+  focusOn(heading)
+ }
 }
 function about(){
  dialog('about','מקורות ועדכונים',`<div class="stack"><div class="box">בדיקת האתר האחרונה · ${archiveChecked()}<br>נתוני החיפוש במכשיר מ־${day(latest(centers))}<br><small>${checkStatus()}</small>
@@ -1377,7 +1396,7 @@ const actions={
  share:()=>sharing(),'share-one':v=>sharing([v],true),'share-list':()=>sharing(shared),'share-saved':()=>sharing(centers.filter(d=>isSaved(key(d))).map(key)),'share-compare':()=>sharing(compare),
  copy:()=>shareAction(false),send:()=>shareAction(true),
  menu,about,refresh:()=>refresh(),import:()=>$('#csv').click(),
- wipe:()=>dialog('confirm','מחיקת נתוני הגרסה הארצית','<p>למחוק את המועדפים, ההשוואה, המעקב וההעדפות מהגרסה הארצית בדפדפן הזה? גם ההתראות יופסקו והמינוי בשירות ההתראות יבוטל. אם אין חיבור, נשמור מזהה זמני להשלמת הביטול. ההגדרות יחזרו לברירת המחדל, כולל הבדיקה היומית. סגרו לשוניות של גרסאות ישנות. הפעולה אינה מוחקת עותקים ששיתפתם או נתונים בדפדפנים אחרים. אי אפשר לבטל אותה.</p><div class="actionline">'+button('erase','מחיקה','danger')+button('menu','ביטול','soft')+'</div>'),
+ wipe:()=>dialog('confirm','מחיקת נתוני הגרסה הארצית','<p>למחוק את המועדפים, ההשוואה, המעקב וההעדפות מהגרסה הארצית בדפדפן הזה? גם ההתראות יופסקו והמינוי בשירות ההתראות יבוטל. אם אין חיבור, נשמור מזהה זמני להשלמת הביטול. ההגדרות יחזרו לברירת המחדל, כולל הבדיקה היומית. סגרו לשוניות של גרסאות ישנות. הפעולה אינה מוחקת עותקים ששיתפתם או נתונים בדפדפנים אחרים. אי אפשר לבטל אותה.</p><div class="actionline">'+button('erase','מחיקה','danger')+button('menu','ביטול','soft','settings')+'</div>'),
  erase:eraseProfile
 }
 document.addEventListener('click',e=>{
@@ -1452,7 +1471,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=4.7.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=4.7.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
