@@ -1,12 +1,11 @@
 'use strict'
 function initMapView(city,callbacks){
-  const panel=document.getElementById('panel'),mapNode=panel.querySelector('#map')
+  const panel=document.getElementById('mapCanvas'),mapNode=panel.querySelector('#map')
   const map=L.map(mapNode,{
     scrollWheelZoom:false,zoomControl:false,zoomSnap:.1,zoomDelta:1,minZoom:6,maxZoom:19,
     zoomAnimation:false,attributionControl:false,maxBounds:[[28.6,32.2],[34.2,37.5]],maxBoundsViscosity:1
   }).setView([31.46,35.05],7)
   const base=drawCity(map,city,requestPaint)
-  L.control.attribution({prefix:false,position:'bottomleft'}).addTo(map)
   L.control.zoom({zoomInTitle:'התקרבות',zoomOutTitle:'התרחקות'}).addTo(map)
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map)
   const icons={
@@ -49,7 +48,7 @@ function initMapView(city,callbacks){
     moveBtn.hidden=!small.matches||model.mode==='map'
     moveBtn.setAttribute('aria-pressed',String(drag))
     moveBtn.querySelector('span').textContent=drag?'סיום':'הזזה'
-    moveBtn.setAttribute('aria-label',drag?'סיום הזזת המפה':'הזזת המפה באצבע')
+    moveBtn.setAttribute('aria-label',drag?'סיום הזזת המפה':'הזזה של המפה באצבע')
   }
   function controls(){
     const active=!!model.area
@@ -64,10 +63,18 @@ function initMapView(city,callbacks){
     empty.hidden=!!model.rows.length||picking||!!model.missing
     motion(drag)
   }
+  const keyboardHelp=document.createElement('span')
+  keyboardHelp.className='assistText'
+  keyboardHelp.id='pickHelp'
+  keyboardHelp.textContent='הזיזו את המפה בעזרת החצים. לחצו Enter לבחירת מרכז המפה או Escape לביטול.'
+  panel.append(keyboardHelp)
   function pick(flag=!picking){
     picking=!!flag
     controls()
-    if(picking)mapNode.focus({preventScroll:true})
+    if(picking){
+      mapNode.setAttribute('aria-describedby',keyboardHelp.id)
+      mapNode.focus({preventScroll:true})
+    }else mapNode.removeAttribute('aria-describedby')
   }
   mapNode.addEventListener('keydown',e=>{
     if(!picking||e.target!==mapNode||e.key!=='Enter')return
@@ -87,7 +94,7 @@ function initMapView(city,callbacks){
   }
   clearBtn.onclick=()=>{areaMoved=false;callbacks.area(null)}
   fitBtn.onclick=()=>{pick(false);focused=null;fit();requestPaint()}
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picking)pick(false)})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picking){pick(false);pointBtn.focus()}})
   map.on('click',e=>{
     if(picking)choose([e.latlng.lat,e.latlng.lng])
     else if(focused){focused=null;requestPaint()}
@@ -146,7 +153,7 @@ function initMapView(city,callbacks){
       zIndexOffset:priority,title,keyboard:!!action,interactive:!!action,autoPanOnFocus:false
     }).addTo(pins)
     const el=marker.getElement()
-    if(action)el.setAttribute('role','button')
+    el.setAttribute('role',action?'button':'img')
     el.setAttribute('aria-label',title)
     if(action){
       marker.on('click',action)
@@ -314,5 +321,5 @@ function initMapView(city,callbacks){
   }
   function theme(){requestPaint()}
   controls()
-  return {update,focus,pick,resize,theme}
+  return {update,focus,pick,resize,theme,hideStreets:base.hideStreets}
 }

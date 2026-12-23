@@ -36,7 +36,7 @@ function drawCity(map,city,onStatusChange){
   // legal boundaries or town centroids. Avoid an overlap with any control.
   function drawLabels(){
     labels.replaceChildren()
-    if(!failed)return
+    if(attached&&!failed)return
     const {x:w,y:h}=map.getSize()
     const towns=new Map()
     for(const d of rows){
@@ -82,10 +82,41 @@ function drawCity(map,city,onStatusChange){
   window.addEventListener('online',()=>{
     if(attached&&failed&&host.clientWidth&&host.clientHeight)tiles.redraw()
   })
+  // The first layer is a generalised, local OSM extract. Street tiles
+  // are opt-in per page. Never store the viewer's position or tile consent.
+  const toggle=document.getElementById('streets')
+  const info=document.getElementById('streetInfo')
+  const notice=info.textContent
+  const local=map.createPane('overview')
+  local.style.zIndex='165'
+  local.style.pointerEvents='none'
+  const credit='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+  L.control.attribution({prefix:false,position:'bottomleft'}).addTo(map).addAttribution(credit)
+  fetch('overview.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(geo=>{
+    const draw=(shape,data,css,weight)=>{
+      if(data?.length)shape(data,{pane:'overview',interactive:false,className:css,weight,smoothFactor:1,fillOpacity:1}).addTo(map)
+    }
+    draw(L.polygon,geo.water,'mk-water',1)
+    draw(L.polyline,geo.rivers,'mk-river',1.4)
+    draw(L.polyline,geo.roads,'mk-road',1.6)
+  }).catch(()=>{if(!attached)info.textContent='כעת מוצגים סמנים בלבד. '+notice})
+  function setStreets(enable){
+    if(attached===enable)return
+    attached=enable
+    if(enable)tiles.addTo(map)
+    else {tiles.remove();issues.clear();failed=false}
+    toggle.textContent=enable?'הסתרת רחובות':'הצגת רחובות'
+    toggle.setAttribute('aria-pressed',String(enable))
+    info.textContent=enable?'שכבת הרחובות של OpenStreetMap פעילה בלשונית זו.':notice
+    updateStatus();drawLabels();onStatusChange?.()
+  }
+  toggle.disabled=false
+  toggle.onclick=()=>setStreets(!attached)
   return {
+    hideStreets:()=>setStreets(false),
     paint(occupied,selected,unlocated){
       blocks=occupied;rows=selected;missing=unlocated
-      if(!attached){attached=true;tiles.addTo(map)}
+
       updateStatus()
       drawLabels()
     }

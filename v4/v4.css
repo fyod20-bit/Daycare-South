@@ -52,3 +52,55 @@
  .townRow{padding-inline:10px}
  .townRow b{font-size:.79rem}
 }
+
+/* Keep shortcuts outside the layout, including the two-column desktop grid. */
+.assistText,.jumpTo:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}
+.jumpTo:focus{position:fixed;z-index:10000;top:12px;right:12px;max-width:calc(100vw - 24px);padding:12px 18px;background:var(--surface);color:var(--teal);border-radius:12px;box-shadow:var(--shadow)}
+#browse:not(.split) .jumpResults{display:none}
+body:not(.dark) .danger{color:#ad3047}
+#options [role="option"][aria-selected="true"]{background:var(--pale);color:var(--ink);outline:2px solid var(--teal);outline-offset:-3px}
+h1[tabindex]:focus-visible,#count:focus-visible,#modalTitle:focus-visible,#rows:focus-visible,#map:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#rows:focus-visible,#map:focus-visible{outline-offset:-4px}
+#rows :is(a,button),#other :is(a,button,input,select),#rows{scroll-margin-block:calc(var(--head) + 94px) calc(var(--bottom) + 16px)}
+#panel .mv-pin:focus-visible{outline:3px solid #211455;box-shadow:0 0 0 6px #fff}
+@media(forced-colors:active){
+ #options [role="option"][aria-selected="true"],#panel .mv-pin:focus-visible{outline:3px solid Highlight}
+}
+
+/* Optional street tiles and an always-visible route to the information page. */
+.guideBar,.guideLinks,.streetChoice{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guideBar{justify-content:space-between;gap:2px 12px;padding:5px 6px 0;color:var(--muted);font-size:.86rem}
+.guideLinks{gap:4px 18px}
+.guideLinks a,.menuInfo a,.correction,.contactRoute{color:var(--teal);font-weight:560;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:34px}
+.guideLinks a:focus-visible,.menuInfo a:focus-visible,.correction:focus-visible,.contactRoute:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.menuInfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+.menuInfo a{justify-content:center;border-radius:12px;background:var(--wash);font-size:.94rem;min-height:44px}
+.correction{margin-block:.65rem .2rem}
+#browse:is(.map,.split) #panel{display:flex;flex-direction:column}
+#mapCanvas{position:relative;min-height:0;flex:1;overflow:hidden}
+.streetChoice{background:var(--surface);flex-wrap:nowrap;padding:9px 14px;gap:14px;border-bottom:1px solid var(--line)}
+#streetInfo{font-size:.82rem;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+#streets{background:var(--pale);color:var(--teal);font:600 .92rem/1.25 var(--round);border-radius:14px;padding:9px 13px;min-height:43px;flex:none}
+#streets[aria-pressed=true]{color:white;background:var(--violet)}
+#panel .mv-localities span{font-size:13px;line-height:20px;padding-inline:4px;background:var(--mv-control);border-radius:7px}
+#panel .mk-water{stroke:#98cfdd;fill:#c1e7ed}
+#panel .mk-river{stroke:#75c1d4}
+#panel .mk-road{stroke:#d8c9b2}
+body.dark #panel .mk-water{fill:#273e57;stroke:#3e5b73}
+body.dark #panel .mk-river{stroke:#4b7e9b}
+body.dark #panel .mk-road{stroke:#5a5166}
+.sourceStamp{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);line-height:1.4;font-size:.8rem;margin:10px 1px 0}
+.sourceStamp span{font-weight:510}
+.sourceStamp a{min-height:28px}
+@media(max-width:800px){
+ .guideBar{justify-content:center;padding:5px 1px 0}
+ #originPrivacy{display:none}
+ .guideLinks{justify-content:space-between;gap:4px;width:100%;max-width:420px}
+ .guideLinks a{font-size:.82rem;min-height:34px;padding-inline:3px}
+}
+@container (max-width:480px){
+ .streetChoice{padding:9px 10px;gap:10px}
+ #streetInfo{font-size:.76rem}
+ #streets{font-size:.84rem;padding-inline:9px}
+}
+@media(max-width:355px){.guideLinks a{font-size:.78rem;padding:0}.sourceStamp{font-size:.765rem}}
