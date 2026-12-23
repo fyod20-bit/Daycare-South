@@ -32,9 +32,10 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const css = '/directory.css?v=4.5.0'
+const css = '/directory.css?v=4.6.0'
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
 const icons = {
+  bell:'M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8M10 20a2.3 2.3 0 0 0 4 0',
   map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',
   share:'M8 12h.1M8 11l8-5m-8 7 8 5M8 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0M22 5a3 3 0 1 0-6 0 3 3 0 1 0 6 0M22 19a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
   pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -50,7 +51,7 @@ const nav = (dir,active) => Object.entries(routes).map(([key,label])=>
 const search = href('/',icon('map')+'לחיפוש במפה','primary')
 const footer = `<footer><div class="wrap">
 <nav aria-label="מידע ועזרה">${link('/info#contact','יצירת קשר ותיקונים')}${link('/info#privacy','פרטיות')}${link('/info#accessibility','נגישות')}${link('/info#terms','תנאי שימוש')}${link('/info#sources','מקורות ורישיונות')}</nav>
-<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.5.0</p>
+<p>מעון קרוב · מיזם עצמאי להורים · גרסה 4.6.0</p>
 <p>נתונים מ<a href="https://daycareclasssearch.labor.gov.il/" rel="noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" rel="noreferrer">הסדנא לידע ציבורי</a>
 ברישיון <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a> · <a href="/snapshot.json" download>הורדת המאגר</a></p></div></footer>`
 const website = {'@type':'WebSite','@id':site+'/#website',name:brand,url:site+'/',inLanguage:'he-IL'}
@@ -94,14 +95,14 @@ function page({url,title,description,trail,body,entity,collection=false,error=fa
   return `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="maon-build" content="4.5.0">
+<meta name="maon-build" content="4.6.0">
 <meta name="theme-color" content="#fff4d1">
 ${head}
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/trend-view.css?v=4.5.0">
-<script src="/directory.js?v=4.5.0" defer></script></head>
+<link rel="stylesheet" href="/trend-view.css?v=4.6.0">
+<script src="/directory.js?v=4.6.0" defer></script></head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast">${href('/',logo,'brand')}<nav aria-label="ניווט ראשי">${nav(dir,trail.length===1)}</nav>${search}</div></header>
 <main class="wrap" id="main" tabindex="-1">
@@ -202,6 +203,7 @@ function centerPage(r,group,data) {
     ...(r.phone && {telephone:r.phone}),...(r.website && {sameAs:r.website}),
     ...(r.pos && {geo:{'@type':'GeoCoordinates',latitude:r.pos[0],longitude:r.pos[1]}})}
   const action = href(deep,icon('map')+'לכרטיס במפה ולרענון','primary')
+  const notify = href('/#alert='+r.id,icon('bell')+'התראה כשמתפנה מקום','soft')
   const contact = [r.phone && href('tel:'+r.phone.replaceAll('-',''),'<bdi>'+h(r.phone)+'</bdi>','primary'),
     r.pos && external('https://www.waze.com/ul?ll='+r.pos.join(',')+'&navigate=yes','Waze','soft'),
     r.pos && external('https://www.google.com/maps/search/?api=1&query='+r.pos.join(','),'Google Maps','soft'),
@@ -225,7 +227,7 @@ function centerPage(r,group,data) {
   const others = alternatives.length?
     `<section class="more"><div class="row"><h2>עוד מעונות ב${h(r.city)}</h2>${link(cityUrl(r),'לכל המעונות ביישוב')}</div><div class="grid">${alternatives.slice(0,3).map(centerCard).join('')}</div></section>`:nearby(group,data.cities)
   const addressLine=icon('pin')+' '+(r.addr?h(r.addr)+', ':'')+link(cityUrl(r),r.city)
-  const body = hero('סמל מעון '+r.id+' · '+year,r.name,addressLine,action+share)+
+  const body = hero('סמל מעון '+r.id+' · '+year,r.name,addressLine,action+notify+share)+
     `<div class="detail"><div>
     <section class="box"><h2>מקומות פנויים לפי גיל</h2>${report(r.date)}${stats(r,true)}
     ${hint}${link('/guides/age-groups/','איך בוחרים קבוצת גיל?')}

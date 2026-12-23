@@ -1,0 +1,64 @@
+/* Per-center, per-age vacancy notifications */
+#watchPanel{padding:clamp(14px,2.2vw,30px);border-radius:22px;margin-bottom:18px;background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.watchLead,.watchHeading,.watchActions,.watchHeading h2,.watchFoot,.watchPick,.watchCounts,.watchGroup{display:flex;align-items:center;gap:10px}
+.watchHeading,.watchActions,.watchCounts{flex-wrap:wrap}
+.watchLead{justify-content:space-between;gap:14px}
+.watchIntro{max-width:68ch}
+.watchHeading h2{font-size:1.26rem;margin:0}
+.watchHeading h2 .i{background:var(--pale);color:var(--teal);border-radius:12px;width:37px;height:37px;padding:8px}
+.watchIntro p,.watchHint{color:var(--muted);font-size:.96rem;line-height:1.5;margin:7px 0 0}
+.watchStatus{font:570 .91rem/1.3 var(--round);color:var(--muted);background:var(--wash);border-radius:14px;padding:5px 12px}
+.watchLead .watchActions{flex:none}
+#centerWatch{margin-block:12px}
+#centerWatch .watchEntry{width:100%;justify-content:flex-start;gap:10px;text-align:right}
+.watchEntry .i:last-child,.watchPick .i:last-child{margin-inline-start:auto}
+.watchStatus.isWatching,#centerWatch .isWatching{background:var(--ok);color:var(--good)}
+.watchNotice{font-size:.94rem;border-radius:14px;background:var(--cream);padding:10px 14px;color:var(--warn);overflow-wrap:anywhere}
+#watchPanel .watchNotice{margin:12px 0 0}
+.watchFoot,.watchList .watchActions{justify-content:flex-end}
+.watchFoot{margin:10px 0 -6px}
+.watchList{list-style:none;max-height:min(52dvh,35rem);overflow:auto;margin:16px 0 0;padding:0 3px;scrollbar-width:thin}
+.watchList li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:14px;padding-block:11px;border-top:1px solid var(--line)}
+.watchName,.watchPick{min-width:0;text-align:start;overflow-wrap:anywhere}
+.watchName strong,.watchPick strong{display:block;font:620 1.05rem/1.35 var(--round)}
+button.watchName strong{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.watchName small,.watchPick small{display:block;margin-top:4px;font-size:.91rem;font-weight:460}
+.watchCounts{gap:5px}
+.watchCounts span{font-size:.91rem;font-weight:550;color:var(--ink);background:var(--wash);border-radius:12px;padding:6px 10px}
+#watchChoices{display:grid;gap:9px}
+.watchPick{padding:10px 13px;width:100%;border-radius:14px;border:1px solid var(--line)}
+.watchPick:hover,.watchPick:focus-visible{background:var(--wash)}
+.watchPick .i{color:var(--teal)}
+#watchEditor .watchName{background:var(--ghost);border-radius:14px;padding:12px 15px}
+#watchEditor fieldset{padding:0;margin:0;border:0;min-width:0;display:grid;gap:8px}
+#watchEditor legend{font-weight:600;margin-bottom:8px;padding:0;font-size:1rem}
+.watchGroup{border:1px solid var(--line);min-height:48px;border-radius:14px;padding:10px 12px;font-size:1rem;font-weight:600;gap:11px;cursor:pointer}
+.watchGroup input{flex:none;accent-color:var(--violet);width:20px;height:20px;margin:0}
+.watchGroup small{font-size:.89rem;margin-inline-start:auto;font-weight:480;text-align:end}
+.watchGroup:has(input:checked){background:var(--pale);border-color:var(--teal);color:var(--teal)}
+.watchGroup:has(input:checked) small{color:var(--teal)}
+#watchEditor .watchActions{justify-content:space-between}
+#watchEditor p{margin:0}
+#watchEditor>small{font-size:.89rem}
+#watchEditor .danger,#modal [data-a=watch-confirm]{color:var(--ink);border:1px solid var(--rose)}
+#watchPanel .linkbtn,#watchEditor .linkbtn{min-height:42px;font-size:.93rem}
+@media(max-width:960px){
+ .watchLead{flex-direction:column;align-items:stretch}
+ .watchList li{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ .watchList .watchActions{grid-area:1/2/3}
+ .watchCounts{grid-column:1}
+}
+@media(max-width:620px){
+ .watchIntro p,.watchHint{font-size:.93rem}
+ .watchHeading{gap:7px}
+ .watchHeading h2{font-size:1.13rem;gap:7px}
+ .watchHeading h2 .i{width:32px;height:32px;padding:7px}
+ .watchStatus{font-size:.85rem;padding:4px 10px}
+ .watchLead .watchActions>*{flex:1 0 auto;padding-inline:12px}
+ .watchList li{display:flex;align-items:stretch;flex-direction:column;gap:7px}
+ .watchList .watchActions{justify-content:space-between}
+ .watchName small,.watchCounts span,.watchPick small{font-size:.88rem}
+ .watchGroup{gap:8px;padding-inline:10px}
+ #watchEditor{gap:12px}
+ .watchFoot{border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+}

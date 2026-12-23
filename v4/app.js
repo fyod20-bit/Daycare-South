@@ -618,6 +618,7 @@ function details(d){
  ${approx(d)||d.note||extra(d).caution?'<p class="warn">'+h([approx(d),d.note,extra(d).caution].filter(Boolean).join(' · '))+'</p>':''}
  ${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
+ ${window.AlertControls?.entryPoint(d)||''}
  <div id="centerHistory">${centerHistory(d)}</div>
  ${badges(d)}
  <dl>${details.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
@@ -784,7 +785,7 @@ function drawOther(){
   if(list.length>1)content=button('compare-list',icon('compare')+'השוואת מעונות מהרשימה','soft')
  }else{
   title='עדכונים וזמינות';actions=button('refresh',icon('refresh')+'בדיקה עכשיו','primary')
-  content=updatePage()
+  content=(window.AlertControls?.panel()||'')+updatePage()
  }
  main.innerHTML=`<div class="pagehead"><h1 tabindex="-1">${title}</h1><div class="wrap">${actions}</div></div>${desc?'<p class="help">'+desc+'</p>':''}${content}
  <div class="grid">${list.map(d=>card(d,page==='saved')).join('')}</div>`
@@ -866,6 +867,11 @@ async function shareAction(send){
 function hashPage(){
  if(!ready)return
  const hash=location.hash.slice(1)
+ if(hash==='alerts'||hash.startsWith('alert=')){
+  navigate('updates')
+  if(hash!=='alerts')window.AlertControls?.actions['watch-edit'](new URLSearchParams(hash).get('alert'))
+  return
+ }
  if(hash.startsWith('daycare=')){
   const id=new URLSearchParams(hash).get('daycare')
   navigate('search')
@@ -1123,6 +1129,8 @@ function syncPersonal(){
 function eraseProfile(){
  // Replace the whole profile in one write, including a new generation to
  // invalidate a suspended form even if the profile was previously empty.
+ const alerts=window.VacancyAlerts
+ const revoke=alerts?.clear()
  const empty={epoch:Math.max(Date.now(),epoch+1)}
  const retained=save(profileKey,empty)
  let ok=removeStored([...legacyKeys,'seen','history'])
@@ -1134,6 +1142,9 @@ function eraseProfile(){
  clearPrivateViews()
  mode=sizeSmall()?'list':'split';palette();navigate('search')
  toast(ok&&retained?'הנתונים האישיים של הגרסה הארצית נמחקו מהדפדפן הזה.':storageProblem,ok&&retained?4300:9000)
+ revoke?.then(success=>{
+  if(!success)toast('ביטול ההתראות טרם הושלם. להשלמת הביטול חזרו לרשת ופתחו את מסך העדכונים.',9000)
+ })
 }
 function deleteTracking(){
  const current=records[selectedKey],before=profileText
@@ -1183,7 +1194,7 @@ function menu(){
  <small>הבדיקה מורידה את קובץ המעונות מהסדנא לידע ציבורי. אפשר לכבות אותה ולרענן ידנית בכל עת.</small>
  ${button('pick',icon('pin')+'בחירת נקודה במפה','soft')}
  ${button('about',icon('info')+'מקורות, תאריך עדכון וייבוא קובץ','soft')}
- ${button('goto',icon('bell')+'שינויים בזמינות','soft','updates')}
+ ${button('goto',icon('bell')+'התראות ושינויים בזמינות','soft','updates')}
  ${button('wipe','מחיקת הנתונים האישיים במכשיר','danger')}
  <small>מעון קרוב · גרסה ${h(document.querySelector('meta[name="maon-build"]').content)} · תשפ״ז · ${link('https://github.com/fyod20-bit/Daycare-South','קוד המקור')}</small></div>`)
 }
@@ -1201,6 +1212,7 @@ function showPoint(d){
  navigate('map');requestAnimationFrame(()=>{mapView?.focus(d);if(!keep)toast('הסינון הורחב כדי להציג את המעון שנבחר')})
 }
 const actions={
+ ...window.AlertControls?.actions,
  home:()=>navigate('search'),goto:navigate,mode:changeMode,top:()=>{window.scrollTo(0,0);query.focus()},close:closeDialog,
  'skip-main':()=>pageHeading()?.focus(),
  'skip-results':()=>($('#rows .card .name')||$('#rows')).focus(),
@@ -1236,7 +1248,7 @@ const actions={
  share:()=>sharing(),'share-one':v=>sharing([v],true),'share-list':()=>sharing(shared),'share-saved':()=>sharing(centers.filter(d=>isSaved(key(d))).map(key)),'share-compare':()=>sharing(compare),
  copy:()=>shareAction(false),send:()=>shareAction(true),
  menu,about,refresh:()=>refresh(),import:()=>$('#csv').click(),
- wipe:()=>dialog('confirm','מחיקת נתוני הגרסה הארצית','<p>למחוק את המועדפים, ההשוואה, המעקב וההעדפות מהגרסה הארצית בדפדפן הזה? ההגדרות יחזרו לברירת המחדל, כולל הבדיקה היומית. סגרו לשוניות של גרסאות ישנות. הפעולה אינה מוחקת עותקים ששיתפתם או נתונים בדפדפנים אחרים. אי אפשר לבטל אותה.</p><div class="actionline">'+button('erase','מחיקה','danger')+button('menu','ביטול','soft')+'</div>'),
+ wipe:()=>dialog('confirm','מחיקת נתוני הגרסה הארצית','<p>למחוק את המועדפים, ההשוואה, המעקב וההעדפות מהגרסה הארצית בדפדפן הזה? גם ההתראות יופסקו והמינוי בשירות ההתראות יבוטל. אם אין חיבור, נשמור מזהה זמני להשלמת הביטול. ההגדרות יחזרו לברירת המחדל, כולל הבדיקה היומית. סגרו לשוניות של גרסאות ישנות. הפעולה אינה מוחקת עותקים ששיתפתם או נתונים בדפדפנים אחרים. אי אפשר לבטל אותה.</p><div class="actionline">'+button('erase','מחיקה','danger')+button('menu','ביטול','soft')+'</div>'),
  erase:eraseProfile
 }
 document.addEventListener('click',e=>{
@@ -1306,7 +1318,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=4.5.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=4.6.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1383,6 +1395,7 @@ async function init(){
  indexCenters();reconcile()
  if(sizeSmall()&&mode==='split')mode='list'
  ready=true;$('#refresh').disabled=false
+ window.AlertControls?.init()
  if(location.hash)hashPage();else draw()
  online()
 }

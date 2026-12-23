@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "מעון קרוב · מעונות יום בכל הארץ",
+  "short_name": "מעון קרוב",
+  "description": "חיפוש מעונות יום ומעקב אחר מקומות פנויים לפי גיל ויישוב",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#fff4d1",
+  "background_color": "#fffdf8",
+  "icons": [
+    {"src":"shared/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"shared/icon-512.png","sizes":"512x512","type":"image/png"}
+  ],
+  "shortcuts": [
+    {"name":"התראות","url":"./#alerts"},
+    {"name":"שמורים","url":"./#saved"},
+    {"name":"עדכונים","url":"./#updates"}
+  ]
+}

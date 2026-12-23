@@ -44,6 +44,7 @@ jobs:
           node v4/tests/addresses.cjs
           node v4/tests/coverage.cjs
           node v4/tests/timeline.cjs
+          node v4/tests/alerts.cjs
           node v4/scripts/pages.cjs
           node v4/tests/directory.cjs
       - name: Publish the verified snapshot and timeline together

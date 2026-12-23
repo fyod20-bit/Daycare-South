@@ -20,6 +20,7 @@ const shared = [
 ]
 const own = ['registry.json','branches.json','national-address.js','addr-00.bin','addr-01.bin','addr-02.bin','addr-03.bin','addresses.json','overview.json','info.js','map.js','mapview.js','mapview.css','v4.css','changes.js','feed.js','snapshot.json','towns.json']
 own.push('timeline.js','timeline.json','trend-view.js','trend-view.css')
+own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.webmanifest')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
@@ -37,7 +38,7 @@ const entries = new Map([
  ['info.html',info],['info.css',infoCss],
  ['index.html',html],['app.js',app],['places.txt',read('PLACES.md')],
  ['_redirects','/v4 / 302\n/v4/ / 302\n'],
- ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://opendata.hasadna.org.il https://storage.googleapis.com; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
+ ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://opendata.hasadna.org.il https://storage.googleapis.com https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4/; worker-src \'self\'; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
 ])
 for(const f of shared)entries.set('shared/'+f,fs.readFileSync(path.join(root,f)))
 entries.set('shared/lookout.webp',fs.readFileSync(path.join(v4,'directory/bear.webp')))
@@ -52,6 +53,7 @@ const rows = validateVacancySnapshot([],JSON.parse(entries.get('snapshot.json'))
 const archive = JSON.parse(entries.get('timeline.json'))
 require('./refresh.cjs').checkPair(rows,archive)
 require('./directory.cjs').addDirectory(entries,rows,archive)
+entries.set('_headers',entries.get('_headers')+'\n/alerts-sw.js\n  Cache-Control: no-cache, must-revalidate\n  X-Robots-Tag: noindex\n')
 // Do not surface raw public data downloads as standalone search results.
 entries.set('_headers',entries.get('_headers')+'\n'+[...entries.keys()].filter(k=>/\.(json|bin|txt)$/.test(k)&&k!=='robots.txt').map(k=>'/'+k+'\n  X-Robots-Tag: noindex\n').join(''))
 // Emit only a clean set of public files, never the checkout or raw CSV.
