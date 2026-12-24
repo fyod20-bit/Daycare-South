@@ -201,7 +201,7 @@ modal.addEventListener('cancel',e=>{e.preventDefault();dismissDialog()})
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismissDialog()}}
 function palette(){
  const dark=prefs.theme==='dark'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches)
- document.body.classList.toggle('dark',dark);$('meta[name="theme-color"]').content=dark?'#172a3d':'#fff2d3';mapView?.theme()
+ document.body.classList.toggle('dark',dark);$('meta[name="theme-color"]').content=dark?'#332f4c':'#fff4d1';mapView?.theme()
 }
 palette()
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',palette)
@@ -1667,7 +1667,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.8.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.8.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }

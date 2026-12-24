@@ -25,7 +25,7 @@ own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.web
 own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js','areas.css','areas.js','regions.json')
 own.push('searches.js','searches.css','insights.js','insights.css','comfort.js','comfort.css')
 own.push('review.js','manage.js','manage.css','manage.html')
-own.push('registered.js','design.css','categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
+own.push('registered.js','categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
 own.push('guide.css','guide.js','journey.js','journey.css')
 own.push('contact.js','community.js','community.css','metrics.js')
 own.push('street-style.js','streets.js','bright-base.json','liberty-base.json','map-credits.txt','street-canvas.js','street-canvas-LICENSE.txt')
@@ -103,6 +103,13 @@ if(fs.existsSync(output)) {
   assert(!stat.isSymbolicLink())
   if(stat.isDirectory() && dirs.has(relative))continue
   if(stat.isFile() && entries.has(relative))continue
+  // Retire the 5.8.0 stylesheet only when it matches the generated copy.
+  if(relative==='design.css' && stat.isFile()){
+   const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(target)).digest('hex')
+   assert.equal(hash,'89b39c24a200c1ce6617516c2f817285e171ac9283a7a11f021cef3f0b900792')
+   fs.unlinkSync(target)
+   continue
+  }
   if(relative==='shared/towns.json'){
    // Remove only a previous build's matching V4.0 address cache.
    assert(fs.readFileSync(path.join(output,file)).equals(fs.readFileSync(path.join(root,'towns.json'))))
