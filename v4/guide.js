@@ -8,6 +8,24 @@
  const safe=url=>/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/|$)/i.test(url)&&!/[\s<>"@\\]/.test(url)
  const link=(url,title)=>safe(url)?'<a target="_blank" rel="noreferrer noopener" href="'+escape(url)+'">'+escape(title)+' ↗</a>':''
  const key=d=>String(d.id||d.name)
+ function correct(d){
+  const g=data[key(d)],f=g?.edit?.fields
+  if(!f)return d
+  const r={...d}
+  if(f.phone&&/^0(?:[23489]|7\d)-?\d{7}$/.test(f.phone))r.phone=f.phone
+  if(f.website&&safe(f.website))r.website=f.website
+  if(f.address&&f.address!==r.addr){
+   r.addr=f.address;r.pos=null;r.level='unknown';r.caution='המיקום החדש טרם אומת במפה'
+  }
+  if(['closed','check'].includes(f.status)){r.pos=null;r.caution=status[f.status]}
+  if(d.kind&&d.kind!=='family'&&(f.phone||f.address||f.website)){
+   r.office={...d.office,checked:g.edit.checked,url:r.website||d.office?.url||g.edit.source}
+   if(f.website)r.office.webLabel='אתר מעודכן'
+   if(f.phone){r.office.phone=r.phone;r.office.label=f.phoneLabel||'טלפון עסקי מעודכן'}
+   if(f.address){r.office.address=f.address;r.office.route=false}
+  }
+  return r
+ }
  function details(g){
   const blocks=[...(g.items||[])]
   if(g.edit)blocks.unshift(g.edit)
@@ -71,9 +89,25 @@
   if(!list.length)return
   const base=await (await fetch('/guides-data.json')).json()
   const g=merge(base,list)[id]
-  if(g?.edit){el.outerHTML=panel(g);document.querySelector('[data-guide]')?.classList.add('mkEdited')}
+  if(g?.edit){
+   const f=g.edit.fields
+   el.outerHTML=panel(g)
+   const section=document.querySelector('[data-guide]')
+   section.classList.add('mkEdited')
+   // A revised address must never drive an old pin or old directions.
+   const hero=document.querySelector('#contactCenter')
+   if(hero){
+    const hide=selector=>hero.querySelectorAll(selector).forEach(node=>node.hidden=true)
+    if(f.phone)hide('.dial,.lcDial')
+    if(f.website)hide('.branchSite')
+    if(f.address||['closed','check'].includes(f.status))hide('.directions,.lcLine a[href*="waze"],.lcLine a[href*="maps.google"],.lcLine a[href*="google.com/maps"]')
+    if(f.address)hide('.centerName p,.lcAddr')
+    if(f.category)hide('.introCenter .tag:first-child')
+    hero.after(section)
+   }
+  }
  }
- const api={labels,scopes,details,stamp,panel,safe,merge,updates,load(index){data=index},get(d){return data[key(d)]},fields(d,k){
+ const api={labels,scopes,correct,details,stamp,panel,safe,merge,updates,load(index){data=index},get(d){return data[key(d)]},fields(d,k){
   const g=data[key(d)]
   return g?.edit?.fields[k]||g?.items?.find(b=>b.fields[k])?.fields[k]
  }}

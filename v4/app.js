@@ -124,7 +124,7 @@ function hasSource(d,type){
  if(type==='site')return !!branchWebsite(d)
  if(type==='directions')return d.kind?!!ListingContact.route(d,d.office):!!MaonContact.route(d,extra(d).caution)
  if(type==='address')return d.level==='exact'&&!extra(d).caution
- if(type==='hours'){if(window.MaonGuide?.get(d)?.items?.some(b=>b.fields.hours&&b.scope==='branch'))return true;const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
+ if(type==='hours'){if(window.MaonGuide?.get(d)?.edit?.fields.hours||window.MaonGuide?.get(d)?.items?.some(b=>b.fields.hours&&b.scope==='branch'))return true;const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
  if(type==='channels')return networks(d).length>0
  const filter={reviews:isReview,media:s=>s.kind==='כתבה',posts:isPost,operator:isOrg,testimonials:s=>s.kind==='עדות באתר הרשת',all:()=>true}
  return stories(d).some(filter[type]||(()=>true))
@@ -248,6 +248,7 @@ function withSupplement(rows){
 function indexCenters(){
  reported=centers
  centers=withSupplement(reported)
+ if(window.MaonGuide)centers=centers.map(d=>MaonGuide.correct(d))
  Insights.capture(reported,localFile,read,save)
  towns.clear();searchText.clear();setPals()
  for(const d of centers){
@@ -801,6 +802,8 @@ const factLabels={hours:'שעות פעילות',shelter:'מיגון',ratio:'יח
 // A source for opening hours may be a rulebook or directory. Promote only
 // links identified as the specific branch's own page in the source data.
 function branchWebsite(d){
+ const edited=window.MaonGuide?.get(d)?.edit?.fields.website
+ if(edited&&MaonGuide.safe(edited))return edited
  if(d.kind)return d.symbol?'':d.website||d.office?.url||''
  const official=extra(d).website
  if(official&&/^https:\/\//i.test(official))return official
@@ -819,7 +822,7 @@ function navigation(d,website){
  if(d.kind)return ListingContact.panel(d,d.office,d.municipal)
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
  const route=content=>ListingContact.supplement(extraSources?.reviewed?.[d.id])+`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
- const routeLinks=MaonContact.route(d,extra(d).caution)
+ const routeLinks=MaonContact.route(d,d.caution||extra(d).caution)
  if(!routeLinks)return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
  return route(link(routeLinks.waze,icon('nav')+'Waze','soft')+link(routeLinks.maps,icon('map')+'Google Maps','soft')+site)
 }
@@ -1782,10 +1785,15 @@ async function init(){
    const section=MaonGuide.get(d)
    if(section?.edit?.fields.category)MaonCategories.apply(d,section.edit.fields.category)
   }
+  centers=centers.map(d=>MaonGuide.correct(d))
   draw()
   if(modal.open&&currentModal==='center'&&tab==='details'){
    const el=mb.querySelector('[data-guide]'),section=profiles[selectedKey]
-   if(el&&section?.edit)el.outerHTML=MaonGuide.panel(section)
+   if(el&&section?.edit){
+    const savedScroll=mb.scrollTop
+    openCenter(selectedKey,tab)
+    mb.scrollTop=savedScroll
+   }
   }
  }).catch(()=>{})
  window.FamilyBoard?.init({
