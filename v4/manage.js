@@ -24,6 +24,8 @@
   $('notice').textContent=current.family?'זהו משרד משותף. שינוי יחול על כל '+nf(current.count)+' המשפחתונים של המפעיל. מותר לעדכן רק פרטי משרד ציבורי.':
    r.kind==='official'?'פרטים אלה יופיעו כתוספת למידע הרשמי. תיקון של מידע ממשלתי קיים דורש בדיקה מול המקור.':
    'התיקון יחול רק על הכרטיס הזה. יש להבחין בין טלפון הסניף למוקד הרשת.'+(r.municipal?' בכרטיס יש גם מקור עירוני.':'')
+  $('draft').hidden=!!current.locked
+  if(current.locked)$('notice').textContent='פרטי הזיהוי השתנו. יש לבדוק את התיקונים במאגר לפני שממשיכים בעריכה.'
   $('webRow').hidden=current.family;$('addressRow').hidden=current.blockRoute
   for(const k of R.keys)$(k).value=current.fields[k]||''
   $('date').max=today;$('date').value=today
@@ -33,7 +35,7 @@
    const n=make('div',h.version?'גרסה '+h.version+' · '+h.date+(h.restore!=null?' · שחזור '+h.restore:''):'נתוני הבסיס')
    n.className='row'
    if(h.version===current.version)n.append(make('b','פעילה'))
-   else n.append(button('הכנת שחזור',()=>preview(h.version)))
+   else if(!current.locked)n.append(button('הכנת שחזור',()=>preview(h.version)))
    hist.append(n)
   }
   for(const el of $('list').children)el.setAttribute('aria-pressed',String(el.dataset.id===r.id))
@@ -91,14 +93,15 @@
   const u=new URL(repo+'/new/main/v4/approved')
   u.searchParams.set('filename',file);u.searchParams.set('value',value)
   $('publish').href=u.href;$('handoff').hidden=false
+  $('publish').textContent='מעבר לאישור ב־GitHub ↗'
  }
  $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('json').value);$('copied').textContent='התוכן הועתק'}
   catch{$('json').select();$('copied').textContent='התוכן סומן. בחרו בהעתקה.'}
  }
  $('more').onclick=()=>{limit+=30;render(false)}
- $('query').oninput=()=>render()
- $('filter').onchange=$('kind').onchange=()=>render()
+ $('query').oninput=()=>{render();$('list').scrollTop=0}
+ $('filter').onchange=$('kind').onchange=()=>{render();$('list').scrollTop=0}
  $('reset').onclick=()=>reset()
  async function start(){
   const res=await fetch('/review-index.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})

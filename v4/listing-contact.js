@@ -41,7 +41,7 @@
  const dial=rec=>rec?.phone?'<a class="lcDial" href="tel:'+rec.phone.replace(/\D/g,'')+'">'+h(rec.label)+' <bdi dir="ltr">'+h(rec.phone)+'</bdi></a>':''
  function quick(d,rec,city){
   const family=d.kind==='family'
-  return '<div class="lcQuick">'+(dial(rec)||link(rec?.url||d.website||d.contactUrl||city?.url||d.source,
+  return '<div class="lcQuick">'+(dial(rec)||(!rec&&!d.website&&dial(city))||link(rec?.url||d.website||d.contactUrl||city?.url||d.source,
     d.website||rec?.url?rec?.webLabel||'אתר המסגרת':d.contactUrl?'פנייה למפעיל':city?'מידע בעירייה':family?'איתור משפחתון':'איתור לפי סמל '+d.moe,'lcMain'))+
     link(search(d),family?'חיפוש רכזת בגוגל':'חיפוש בגוגל')+'</div>'
  }
@@ -56,7 +56,7 @@
   const municipal=!family&&city&&safe(city.url)?'<div class="lcLine">'+link(city.url,city.webLabel)+dial(city)+'</div><small>מידע עירוני כללי · נבדק ב־'+h(city.checked)+'</small>':''
   const hours=rec?.officeHours?'<p>שעות מענה של המשרד · <bdi>'+h(rec.officeHours)+'</bdi></p>':''
   const details=nav?'<div class="lcLine">'+link(nav.waze,'חיפוש הכתובת ב־Waze')+link(nav.maps,'Google Maps')+'</div>':''
-  const owner=family?link(d.contactUrl,d.contactLabel||'אתר הרשות'):
+  const owner=family?link(d.contactUrl,d.contactLabel||'אתר הרשות')+(rec?.url!==d.contactUrl?link(rec?.url,'פנייה למשרד'):''):
     link(rec?.url||d.website,rec?.webLabel||'אתר המסגרת','branchSite')+(rec?.url&&d.website&&rec.url!==d.website?link(d.website,'אתר נוסף של המסגרת'):'')+link(alt,'רשימת הרשות המקומית')
   const note=rec?'<div class="lcFoot">'+link(rec.url,rec.url.endsWith('.pdf')?'מקור הטלפון (PDF)':'מקור פרטי הקשר')+link(rec.reference,'מקור נוסף')+'<span>נבדק ב־'+h(rec.checked)+'</span></div>':''
   const action=family?link('https://wa.me/972732458356','WhatsApp למשרד העבודה'):link(d.source,'טלפון וכתובת בפורטל ההורים','lcMain')

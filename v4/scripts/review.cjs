@@ -33,7 +33,7 @@ function prepare(all,live,official,edits=readFiles(),publicRows){
   byId.set(id,r)
   if(id===target){
    const base=family?contacts.offices[r.owner]:contacts.branches[id]
-   const stamp=digest(family?[r.owner,r.contactUrl,groups.get(r.owner)]:[id,r.moe,r.name,r.city,r.owner,r.website])
+   const stamp=digest(family?[r.owner,r.contactUrl,groups.get(r.owner)]:[id,r.moe,r.name,r.city,r.owner,r.website,!!(profile?.addr||profile?.addressConflict||r.caution||r.addressConflict)])
    targets[id]={target,stamp,family,version:0,history:[],fields:values(base),checked:base?.checked||'',
     count:family?groups.get(r.owner).length:1,blockRoute:!!(family||r.caution||r.addressConflict||profile?.addressConflict||profile?.addr)}
   }
@@ -45,9 +45,12 @@ function prepare(all,live,official,edits=readFiles(),publicRows){
  const skipped=[]
  for(const entry of edits){
   assert(typeof entry.id==='string'&&/^[pf]?\d+$/.test(entry.id))
-  const id=entry.id,t=targets[id],r=byId.get(id)
+  const id=entry.id,t=targets[id]
   // Never let a reassigned or retired ID block the daily availability refresh.
-  if(!t||entry.stamp!==t.stamp){skipped.push(filename(entry));continue}
+  if(!t||t.locked||entry.stamp!==t.stamp){
+   if(t)t.locked=true
+   skipped.push(filename(entry));continue
+  }
   validate(entry,t)
   const list=versions.get(id)||[null]
   const rec=entry.fields?{...entry.fields,checked:entry.date.split('-').reverse().join('.')}:list[entry.restore]

@@ -54,6 +54,16 @@ async function test(){
   await find('#reset').click()
   await page.selectOption('#filter','phone')
   assert(await page.locator('#list button').count()>0)
+  // Exercise the restore workflow using a private in-memory fixture only.
+  const idx=JSON.parse(fs.readFileSync(path.join(root,'review-index.json'),'utf8'))
+  const t=idx.targets.p12180
+  t.version=1;t.history=[{version:1,date:'2026-12-24',restore:null}]
+  await page.route('**/review-index.json',route=>route.fulfill({json:idx}),{times:1})
+  await page.goto(base+'/manage?restore#p12180')
+  await find('#history button').click()
+  await find('#confirm').check()
+  const restore=JSON.parse(await find('#json').inputValue())
+  assert(restore.version===2&&restore.restore===0&&!restore.fields)
   await go('/care/p12180/','.lcAddr')
   const profile=await find('.lcPanel').innerText()
   assert(profile.includes('עזרא הסופר 3')&&profile.includes('09-9738000')&&profile.includes('עירייה'))

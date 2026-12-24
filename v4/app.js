@@ -968,7 +968,7 @@ function compareTable(list){
  ['חוות דעת',d=>{const reviews=stories(d).filter(isReview);return reviews.length?reviews.map(s=>h(s.txt)).join(' '):'אין חוות דעת משויכות'}],
  ['מידע ומקורות',d=>button('review',icon('book')+(stories(d).length?'מידע ('+stories(d).length+')':'פתיחה'),'linkbtn',key(d))],
  ['המעקב שלי',d=>button('track',stages[entry(key(d)).stage||0],'linkbtn',key(d))+'<div class="own">'+h(entry(key(d)).notes)+'</div>'],
- ['טלפון',d=>phone(d)||(d.office?.phone?ListingContact.dial(d.office):'אין מידע')]
+ ['טלפון',d=>phone(d)||ListingContact.dial(d.office)||ListingContact.dial(d.municipal)||ListingContact.dial(extraSources?.reviewed?.[d.id])||'אין מידע']
  ]
  return `<p class="help">השורות לפי גיל מציגות מקומות פנויים מתוך סך המקומות המדווחים. בטלפון אפשר לגלול לצדדים.</p>
  <div class="matrix" role="region" aria-label="השוואת מעונות בגלילה לרוחב" tabindex="0"><table aria-label="פרטי המעונות להשוואה"><thead><tr><th scope="col">פרטי המעון</th>${list.map(d=>`<th scope="col">${ib('compare','close','הסרה מההשוואה · '+titleLabel(d),key(d))}${button('open',h(d.name),'linkbtn',key(d))}<small>${h(d.city)}</small></th>`).join('')}</tr></thead>
