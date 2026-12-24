@@ -124,8 +124,6 @@ body.dark #panel .leaflet-control-attribution,body.dark #panel .leaflet-control-
 }
 
 /* Street tiles retain their credits and use the browser's normal HTTP cache. */
-#panel .leaflet-tile-pane{filter:saturate(.75) contrast(.93)}
-body.dark #panel .leaflet-tile-pane{filter:invert(.91) hue-rotate(175deg) saturate(.84) brightness(.89)}
 #panel .leaflet-control-attribution{font:11px/18px Arial,sans-serif;white-space:nowrap}
 #panel .leaflet-control-attribution a{text-decoration:underline}
 #panel .mv-legend{height:auto;min-height:34px;bottom:24px;flex-wrap:wrap;row-gap:4px;padding-block:6px;width:max-content}
@@ -186,3 +184,12 @@ body.dark #panel .leaflet-tile-pane{filter:invert(.91) hue-rotate(175deg) satura
  #panel .mv-preview{gap:4px;padding:6px}
  #panel .mv-preview span{font-size:.8rem}
 }
+
+/* The Leaflet panes remain above the streets, including during drag and pinch. */
+#panel .mk-vector{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0}
+#panel .mk-vector canvas{position:absolute;inset:0;max-width:none;max-height:none}
+#panel .mk-vector .maplibregl-control-container{display:none}
+#panel .mk-ready .mk-vector{opacity:1}
+#panel .mk-ready .leaflet-overview-pane{visibility:hidden}
+#panel .leaflet-control-attribution{direction:ltr;max-width:100%;white-space:normal}
+@media(max-width:360px){#panel .leaflet-control-attribution{font-size:10px;padding:0 4px}}

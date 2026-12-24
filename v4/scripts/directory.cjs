@@ -36,7 +36,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='5.4.0'
+const version='5.4.1'
 const css = '/directory.css?v='+version
 const source5=require('../listings/sources.json')
 const detailAssets = ['guide.css','guide.js','providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
