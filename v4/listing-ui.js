@@ -46,7 +46,7 @@ function frameTags(d){
 function frameSource(d,showHours=false){
  const family=d.kind==='family'
  const origin=family?'קובץ הסמלים של משרד העבודה':'משרד החינוך · תשפ״ז'
- const contact=d.contactUrl?link(d.contactUrl,h(d.contactLabel||'פרטי המפעיל')+icon('ext')):''
+ const contact=showHours&&d.contactUrl?link(d.contactUrl,h(d.contactLabel||'פרטי המפעיל')+icon('ext')):''
  const brand=d.brand?'<p>'+h(d.brand)+' '+(d.brandSource?link(d.brandSource,'מקור הסיווג'):'')+'</p>':''
  const hours=showHours&&d.hours?'<p>שעות לפי המקור · '+h(d.hours)+' '+(d.hoursSource?link(d.hoursSource,'מקור'):'')+'</p>':''
  return '<section class="frameInfo"><strong>'+origin+'</strong><p>'+h(family?'עדכון הקובץ · ':'מועד הבדיקה · ')+h(d.date)+'</p><p>'+h(frameHint[d.kind])+'</p>'+brand+hours+

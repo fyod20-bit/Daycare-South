@@ -1,0 +1,470 @@
+{
+  "offices": {
+    "לבטח": {
+      "phone": "072-2904777",
+      "label": "מוקד המשפחתונים של לבטח",
+      "url": "https://lvth.co.il/department/מערך-המשפחתונים/",
+      "contactUrl": "https://lvth.co.il/department/מערך-המשפחתונים/",
+      "checked": "24.12.2026"
+    },
+    "דיאלוג": {
+      "phone": "03-7659559",
+      "label": "משרד דיאלוג",
+      "url": "https://dialogue.co.il/early-childhood/",
+      "contactUrl": "https://dialogue.co.il/early-childhood/",
+      "checked": "24.12.2026"
+    },
+    "המכללה הארצית להכשרה מקצועית סכנין": {
+      "phone": "04-6611111",
+      "label": "מרכזיית המכללה",
+      "url": "https://www.sac.co.il/משפחתונים",
+      "contactUrl": "https://www.sac.co.il/משפחתונים",
+      "checked": "24.12.2026"
+    },
+    "עיריית בני-ברק": {
+      "phone": "03-7707330",
+      "label": "מחלקת משפחתונים",
+      "url": "https://www.bnei-brak.muni.il/mishpachtonim/",
+      "contactUrl": "https://www.bnei-brak.muni.il/mishpachtonim/",
+      "checked": "24.12.2026"
+    },
+    "עיריית ירושלים": {
+      "phone": "02-5314600",
+      "label": "מוקד עירוני 106",
+      "url": "https://www.matnasgilo.org.il/page.php?bc=&ht=106&id=7923&type=page",
+      "contactUrl": "",
+      "checked": "24.12.2026"
+    },
+    "עיריית אלעד": {
+      "phone": "03-6229049",
+      "label": "מוקד עירוני 108",
+      "url": "https://www.elad.muni.il/municipal-departments-and-divisions/municipal-call-center/",
+      "contactUrl": "https://www.elad.muni.il/information-and-community-center/phone-numbers/",
+      "checked": "24.12.2026"
+    },
+    "עיריית אשדוד": {
+      "phone": "08-8545377",
+      "label": "יחידת המשפחתונים",
+      "url": "https://www.ashdod.muni.il/he-il/אתר-העיר/חינוך/גני-ילדים/משפחתונים/",
+      "contactUrl": "https://ashdod.muni.il/he-il/אתר-העיר/חינוך/גני-ילדים/משפחתונים/הליך-רישום-למשפחתון/",
+      "checked": "24.12.2026"
+    },
+    "עיריית אום-אלפחם": {
+      "phone": "04-8285600",
+      "label": "טלפון העירייה",
+      "url": "https://he.umelfahem.org/",
+      "contactUrl": "https://he.umelfahem.org/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. לקייה": {
+      "phone": "08-6512370",
+      "label": "משרדי המועצה",
+      "url": "https://www.laqye.muni.il/uploads/n/1775993268.6640.pdf#page=6",
+      "contactUrl": "https://www.laqye.muni.il/he/contact/",
+      "checked": "24.12.2026"
+    },
+    "עיריית טמרה": {
+      "phone": "04-8270985",
+      "label": "מחלקת הגיל הרך",
+      "url": "https://tamra.muni.il/he/120/",
+      "contactUrl": "https://www.tamra.muni.il/he/102/",
+      "checked": "24.12.2026"
+    },
+    "עיריית ערד": {
+      "phone": "08-9951607",
+      "label": "מזכירות אגף החינוך",
+      "url": "https://www.arad.muni.il/מחלקת-החינוך/",
+      "contactUrl": "https://www.arad.muni.il/מחלקת-החינוך/",
+      "checked": "24.12.2026"
+    },
+    "עיריית סכנין": {
+      "phone": "04-6788800",
+      "label": "משרדי העירייה",
+      "url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2057167.pdf#page=7",
+      "contactUrl": "",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. בועיינה-נוגידאת": {
+      "phone": "04-6730522",
+      "label": "משרדי המועצה",
+      "url": "https://www.bueine-nujeidat.muni.il/departments/phones/",
+      "contactUrl": "https://www.bueine-nujeidat.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. ביר-אל-מכסור": {
+      "phone": "04-9058918",
+      "label": "מנהל מחלקת החינוך",
+      "url": "https://bir-elmaksor.muni.il/he/99/",
+      "contactUrl": "https://bir-elmaksor.muni.il/he/99/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. כסייפא": {
+      "phone": "08-6591326",
+      "label": "מחלקת החינוך",
+      "url": "https://www.kuseife.muni.il/gd_rols/מחלקת-חינוך/",
+      "contactUrl": "https://www.kuseife.muni.il/gd_rols/מחלקת-חינוך/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. אבו סנאן": {
+      "phone": "04-9568800",
+      "label": "משרדי המועצה",
+      "url": "https://www.abu-sinan.muni.il/contactus/",
+      "contactUrl": "https://www.abu-sinan.muni.il/contactus/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. פרדיס": {
+      "phone": "04-6396701",
+      "label": "משרדי המועצה",
+      "url": "https://www.fureidis.muni.il/contactus/",
+      "contactUrl": "https://www.fureidis.muni.il/contactus/",
+      "checked": "24.12.2026"
+    },
+    "מ. מ. חורפיש": {
+      "phone": "04-9076900",
+      "label": "מרכזיית המועצה",
+      "url": "https://www.lch.org.il/uploads/n/1788684628.2035.pdf#page=4",
+      "contactUrl": "https://lch.org.il/he/45/",
+      "checked": "24.12.2026"
+    },
+    "עיריית תל-אביב-יפו": {
+      "phone": "03-5238888",
+      "label": "מוקד עירוני 106 פלוס",
+      "url": "https://www.tel-aviv.gov.il/About/Pages/EmergenciesAndSafety.aspx",
+      "contactUrl": "https://www.tel-aviv.gov.il/Residents/HealthAndSocial/Pages/Nursery.aspx",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. חורה": {
+      "phone": "08-6868430",
+      "label": "מנהל אגף החינוך",
+      "url": "https://www.huranet.org/residentservice/phones/",
+      "contactUrl": "https://www.huranet.org/residentservice/phones/",
+      "checked": "24.12.2026"
+    },
+    "מ. א. משגב": {
+      "phone": "04-9902333",
+      "label": "מוקד המועצה",
+      "url": "https://www.misgav.org.il/contact/",
+      "contactUrl": "https://www.misgav.org.il/",
+      "checked": "24.12.2026"
+    },
+    "עיריית באקה-אל-גרבייה": {
+      "phone": "04-3031845",
+      "label": "מנהל מחלקת החינוך",
+      "url": "https://www.baqa.co.il/gd_phonebook/category/education/",
+      "contactUrl": "https://www.baqa.co.il/gd_phonebook/category/education/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. מג'אר": {
+      "phone": "04-6780691",
+      "label": "מנהל אגף החינוך",
+      "url": "https://www.al-maghar.co.il/city/municipal-departments-and-divisions/אגף-החינוך/",
+      "contactUrl": "https://www.al-maghar.co.il/city/municipal-departments-and-divisions/אגף-החינוך/",
+      "checked": "24.12.2026"
+    },
+    "עיריית באר-שבע": {
+      "phone": "08-6463666",
+      "label": "משרדי העירייה",
+      "url": "https://apps.land.gov.il/IturTabotData/takanonim/darom/6053458.pdf#page=7",
+      "contactUrl": "https://www.beer-sheva.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "עיריית שפרעם": {
+      "phone": "04-9059111",
+      "label": "מוקד עירוני 106",
+      "url": "https://shefaram.muni.il/he/CmsPage/Page?pageId=1551",
+      "contactUrl": "https://shefaram.muni.il/he/Home/Contact",
+      "checked": "24.12.2026"
+    },
+    "מ. מ. עראבה": {
+      "phone": "04-8789666",
+      "label": "משרדי העירייה",
+      "url": "https://www.arraba.muni.il/uploads/n/1772715668.5454.pdf#page=1",
+      "contactUrl": "",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. אעבלין": {
+      "phone": "04-9866594",
+      "label": "משרדי המועצה",
+      "url": "https://ibllin.muni.il/he/צור-קשר/",
+      "contactUrl": "https://ibllin.muni.il/he/צור-קשר/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. כאבול": {
+      "phone": "04-8458132",
+      "label": "מחלקת החינוך",
+      "url": "https://kabul.iblox.net/دليل-الهاتف/",
+      "contactUrl": "https://kabul.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. שגב-שלום": {
+      "phone": "08-6561000",
+      "label": "משרדי המועצה",
+      "url": "https://www.segev-shalom.muni.il/phonebook/",
+      "contactUrl": "https://www.segev-shalom.muni.il/phonebook/",
+      "checked": "24.12.2026"
+    },
+    "מ. א. זבולון": {
+      "phone": "04-8431599",
+      "label": "מוקד המועצה",
+      "url": "https://zvulun.org.il/herum/9/304/",
+      "contactUrl": "https://www.zvulun.org.il/",
+      "checked": "24.12.2026"
+    },
+    "מ. מ. קרית יערים": {
+      "phone": "02-5410019",
+      "label": "מזכירות מחלקת החינוך",
+      "url": "https://kiryatyearim.muni.il/חינוך-ותרבות/",
+      "contactUrl": "https://www.kiryatyearim.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ. א. הגלבוע": {
+      "phone": "04-6071122",
+      "label": "מוקד המועצה",
+      "url": "https://www.hagilboa.org.il/229/",
+      "contactUrl": "https://hagilboa.org.il/phonebook/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. ערה-ערערה": {
+      "phone": "077-3624300",
+      "label": "משרדי המועצה",
+      "url": "https://arara-ara.muni.il/wp-content/uploads/2026/02/מכרז-חיצוני-מספר-02-_2026-לתפקיד-מנהל-יישוב-למאבק-באלימות-בסמים.pdf#page=1",
+      "contactUrl": "https://arara-ara.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. כפר-יאסיף": {
+      "phone": "04-9569800",
+      "label": "מרכזיית המועצה",
+      "url": "https://www.kafr-yasif.org.il/צור-קשר",
+      "contactUrl": "https://www.kafr-yasif.org.il/צור-קשר",
+      "checked": "24.12.2026"
+    },
+    "מעלה אדומים": {
+      "phone": "02-5913111",
+      "label": "משרדי המתנ״ס",
+      "url": "https://mama.org.il/פרטי-התקשרות/",
+      "contactUrl": "https://www.mama.org.il/1956/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. כאוכב": {
+      "phone": "04-6777000",
+      "label": "משרדי המועצה",
+      "url": "https://kaokab-abu-alhija.muni.il/contact",
+      "contactUrl": "https://kaokab-abu-alhija.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. פקיעין": {
+      "phone": "04-6885434",
+      "label": "מחלקת החינוך",
+      "url": "https://peqiin.muni.il/page/5",
+      "contactUrl": "https://peqiin.muni.il/contactus",
+      "checked": "24.12.2026"
+    },
+    "מ. א. גזר": {
+      "phone": "08-9274001",
+      "label": "מוקד המועצה",
+      "url": "https://gezer-region.muni.il/",
+      "contactUrl": "https://gezer-region.muni.il/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. אבו-גוש": {
+      "phone": "02-5332890",
+      "label": "משרדי המועצה",
+      "url": "https://abugosh.muni.il/he/education-2/",
+      "contactUrl": "https://abugosh.muni.il/he/education-2/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. יאנוח-ג'ת": {
+      "phone": "04-6192812",
+      "label": "מנהל מחלקת החינוך",
+      "url": "https://www.yanuh-jat.muni.il/muni/muni/page/2/",
+      "contactUrl": "https://www.yanuh-jat.muni.il/gd_units/חינוך/",
+      "checked": "24.12.2026"
+    },
+    "מ. א. מטה יהודה": {
+      "phone": "02-9958801",
+      "label": "מוקד המועצה",
+      "url": "https://www.m-yehuda.org.il/32/",
+      "contactUrl": "https://m-yehuda.org.il/79/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. אכסאל": {
+      "phone": "04-6554196",
+      "label": "מוקד שירות לתושב",
+      "url": "https://www.iksal.muni.il/contact.asp?profile=2182",
+      "contactUrl": "https://www.iksal.muni.il/contact.asp?profile=2182",
+      "checked": "24.12.2026"
+    },
+    "מ.א. בקעת-הירדן": {
+      "phone": "02-9946626",
+      "label": "מזכירות אגף החינוך והקהילה",
+      "url": "https://www.jordanvalley.org.il/אגף-חינוך-וקהילה/",
+      "contactUrl": "https://www.jordanvalley.org.il/162/",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. יפיע": {
+      "phone": "04-6557555",
+      "label": "משרדי המועצה",
+      "url": "https://www.yaffa.org.il/he/צור-קשר/?lang=he",
+      "contactUrl": "https://www.yaffa.org.il/he/צור-קשר/?lang=he",
+      "checked": "24.12.2026"
+    },
+    "מ.מ. מזרעה": {
+      "phone": "04-9820104",
+      "label": "משרדי המועצה",
+      "url": "https://mazraa.muni.il/he/cat/70/ספר_טלפונים",
+      "contactUrl": "https://mazraa.muni.il/he/cat/70/ספר_טלפונים",
+      "checked": "24.12.2026"
+    }
+  },
+  "branches": {
+    "p10996": {
+      "name": "ניוטון הרצליה",
+      "city": "הרצליה",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://newtonkids.co.il/branches/%d7%a1%d7%a0%d7%99%d7%a3-%d7%94%d7%a8%d7%a6%d7%9c%d7%99%d7%94/",
+      "url": "https://newtonkids.co.il/branches/%d7%a1%d7%a0%d7%99%d7%a3-%d7%94%d7%a8%d7%a6%d7%9c%d7%99%d7%94/",
+      "checked": "24.12.2026",
+      "address": "הר מירון 10",
+      "phone": "073-3745351",
+      "label": "טלפון הסניף"
+    },
+    "p11582": {
+      "name": "ניוטון הנביאים",
+      "city": "מודיעין-מכבים-רעות",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%9e%d7%9c%d7%90%d7%9b%d7%99-%d7%94%d7%a0%d7%91%d7%99%d7%90/",
+      "url": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%9e%d7%9c%d7%90%d7%9b%d7%99-%d7%94%d7%a0%d7%91%d7%99%d7%90/",
+      "checked": "24.12.2026",
+      "address": "מלאכי הנביא 10",
+      "phone": "073-3742038",
+      "label": "טלפון הסניף"
+    },
+    "p76364": {
+      "name": "גני תקווה",
+      "city": "גני תקווה",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%92%d7%a0%d7%99-%d7%aa%d7%a7%d7%95%d7%95%d7%94/",
+      "url": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%92%d7%a0%d7%99-%d7%aa%d7%a7%d7%95%d7%95%d7%94/",
+      "checked": "24.12.2026",
+      "address": "הנגב 11",
+      "phone": "073-3744956",
+      "label": "טלפון הסניף"
+    },
+    "p77347": {
+      "name": "ניוטון נווה אביבים",
+      "city": "תל אביב-יפו",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%a0%d7%95%d7%95%d7%94-%d7%90%d7%91%d7%99%d7%91%d7%99%d7%9d/",
+      "url": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%a0%d7%95%d7%95%d7%94-%d7%90%d7%91%d7%99%d7%91%d7%99%d7%9d/",
+      "checked": "24.12.2026",
+      "address": "דניאל מוריץ 12",
+      "phone": "073-3746810",
+      "label": "טלפון הסניף"
+    },
+    "p80978": {
+      "name": "כפר שמריהו",
+      "city": "כפר שמריהו",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%9b%d7%a4%d7%a8-%d7%a9%d7%9e%d7%a8%d7%99%d7%94%d7%95/",
+      "url": "https://newtonkids.co.il/branches/%d7%a0%d7%99%d7%95%d7%98%d7%95%d7%9f-%d7%9b%d7%a4%d7%a8-%d7%a9%d7%9e%d7%a8%d7%99%d7%94%d7%95/",
+      "checked": "24.12.2026",
+      "address": "האורנים 17",
+      "phone": "073-3744893",
+      "label": "טלפון הסניף"
+    },
+    "p12202": {
+      "name": "קידס גן נרסרי",
+      "city": "רעננה",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "https://kidsgan.zapweb.co.il/",
+      "url": "https://kidsgan.zapweb.co.il/",
+      "checked": "24.12.2026",
+      "address": "העבודה 1",
+      "phone": "072-3214550",
+      "label": "מספר מקשר לסניף"
+    },
+    "p74401": {
+      "name": "פשוט גן תלאביבי שיכון דן",
+      "city": "תל אביב-יפו",
+      "owner": "הגנינה בע\"מ",
+      "website": "https://www.hagan.co.il/copy-of-%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%AA%D7%9C%D7%90%D7%91%D7%99%D7%91%D7%99-%D7%9E%D7%99%D7%93%D7%98%D7%90%D7%95%D7%9F",
+      "url": "https://www.hagan.co.il/copy-of-%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%AA%D7%9C%D7%90%D7%91%D7%99%D7%91%D7%99-%D7%9E%D7%99%D7%93%D7%98%D7%90%D7%95%D7%9F",
+      "checked": "24.12.2026",
+      "address": "ברטונוב 3",
+      "phone": "03-5474018",
+      "label": "משרד הרשת"
+    },
+    "p77289": {
+      "name": "פשוט גן רמתשרוני קאנטרי",
+      "city": "רמת השרון",
+      "owner": "הגנינה בע\"מ",
+      "website": "https://www.hagan.co.il/clko",
+      "url": "https://www.hagan.co.il/clko",
+      "checked": "24.12.2026",
+      "address": "הבנים 50",
+      "phone": "03-5474018",
+      "label": "משרד הרשת"
+    },
+    "p78790": {
+      "name": "פשוט גן תלאביבי מידטאון",
+      "city": "תל אביב-יפו",
+      "owner": "הגנינה בע\"מ",
+      "website": "https://www.hagan.co.il/copy-of-%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%A8%D7%9E%D7%AA%D7%A9%D7%A8%D7%95%D7%A0%D7%99-%D7%96%D7%A8%D7%95%D7%91%D7%91%D7%9C",
+      "url": "https://www.hagan.co.il/copy-of-%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%A8%D7%9E%D7%AA%D7%A9%D7%A8%D7%95%D7%A0%D7%99-%D7%96%D7%A8%D7%95%D7%91%D7%91%D7%9C",
+      "checked": "24.12.2026",
+      "address": "דרך מנחם בגין 144",
+      "phone": "03-5474018",
+      "label": "משרד הרשת",
+      "reference": "https://www.tel-aviv.gov.il/Residents/Education/Pages/PreSchoolParents.aspx"
+    },
+    "p94276": {
+      "name": "פשוט גן תלאביבי טירת צבי",
+      "city": "תל אביב-יפו",
+      "owner": "הגנינה בע\"מ",
+      "website": "https://www.hagan.co.il/%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%AA%D7%9C%D7%90%D7%91%D7%99%D7%91%D7%99-%D7%91%D7%A0%D7%97%D7%9C%D7%94",
+      "url": "https://www.hagan.co.il/%D7%A4%D7%A9%D7%95%D7%98-%D7%92%D7%9F-%D7%AA%D7%9C%D7%90%D7%91%D7%99%D7%91%D7%99-%D7%91%D7%A0%D7%97%D7%9C%D7%94",
+      "checked": "24.12.2026",
+      "address": "טירת צבי 9",
+      "phone": "03-5474018",
+      "label": "משרד הרשת"
+    },
+    "p86769": {
+      "name": "פעוטון תהילה",
+      "city": "אשקלון",
+      "owner": "",
+      "website": "",
+      "url": "https://paotontehila.co.il/",
+      "checked": "24.12.2026"
+    },
+    "p89375": {
+      "name": "מעון יום · מוסד 89375",
+      "city": "אשקלון",
+      "owner": "",
+      "website": "",
+      "url": "https://kehilanetzachisrae.wixsite.com/website/blank-15",
+      "checked": "24.12.2026",
+      "address": "הראל 8",
+      "phone": "08-6711370",
+      "label": "משרד קהילת נצח ישראל",
+      "reference": "https://kehilanetzachisrae.wixsite.com/website/donation"
+    },
+    "p10262": {
+      "name": "מעון יום · מוסד 10262",
+      "city": "אשקלון",
+      "owner": "",
+      "website": "",
+      "url": "https://www.cielo-academy.com/the-young-academy",
+      "checked": "24.12.2026",
+      "webLabel": "אתר הרשת"
+    },
+    "p14969": {
+      "name": "מעון יום · מוסד 14969",
+      "city": "אשקלון",
+      "owner": "",
+      "website": "",
+      "url": "https://www.cielo-academy.com/the-young-academy",
+      "checked": "24.12.2026",
+      "webLabel": "אתר הרשת"
+    }
+  }
+}

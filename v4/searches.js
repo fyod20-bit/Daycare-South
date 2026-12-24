@@ -55,7 +55,7 @@ window.Searches=(()=>{
  }
  function searchFields(d){
   const label=d.kind==='family'?'משפחתון':privateFlag(d)?'מעון פרטי':''
-  return [d.city,d.name,d.addr,d.id,d.moe,d.owner,d.note,d.symbol,...(d.alsoMoe||[]),label].map(norm).join(' ')
+  return [d.city,d.name,d.addr,d.office?.address,d.office?.phone,d.id,d.moe,d.owner,d.note,d.symbol,...(d.alsoMoe||[]),label].map(norm).join(' ')
  }
  function predicate(q,index){
   const cities=allowed(q,index),point=q.origin&&validPoint(q.origin)?L.latLng(q.origin):null

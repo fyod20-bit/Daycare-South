@@ -2,6 +2,7 @@
 // Shareable, separate from the official availability directory and its sitemap.
 const assert = require('node:assert/strict')
 const contact = require('../contact.js')
+const listingContact = require('../listing-contact.js')
 const h = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const kinds = {family:'משפחתון עם סמל', private:'מעון פרטי', other:'מסגרת במאגר משרד החינוך'}
@@ -23,7 +24,8 @@ const placement = (r,family) => {
   if (r.level==='near') return 'המיקום משוער. קישורי הניווט פותחים חיפוש כתובת.'
   return ''
 }
-function page(r,version) {
+function page(r,version,contacts) {
+  const office=listingContact.lookup(r,contacts)
   const family = r.kind==='family'
   const id = r.id, label = kinds[r.kind]
   const deep = '/#daycare='+id
@@ -39,8 +41,6 @@ function page(r,version) {
   <button type="button" id="copyNumber" aria-label="העתקה של מספר הטלפון" hidden>העתקה</button>
   <span role="status" id="phoneStatus">${landline?'':'<noscript>להצגת מספר הנייד נדרש JavaScript.</noscript>'}</span></div>` : ''
   const links = [
-    external(r.website,'אתר המסגרת','soft branchSite'),
-    external(r.contactUrl,r.contactLabel || 'יצירת קשר עם המפעיל','soft'),
     route && external(route.waze,r.level==='exact'?'Waze':'חיפוש ב־Waze','soft'),
     route && external(route.maps,r.level==='exact'?'Google Maps':'חיפוש ב־Google Maps','soft'),
     r.pos && `<a class="soft" href="${deep}&amp;tab=map">${family || r.level==='town'?'מרכז היישוב במפה':'הצגה במפה'}</a>`
@@ -78,7 +78,7 @@ function page(r,version) {
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${['directory','center','providers'].map(file=>'<link rel="stylesheet" href="/'+file+'.css?v='+version+'">').join('\n')}
-${['directory','contact','care','providers'].map(file=>'<script src="/'+file+'.js?v='+version+'" defer></script>').join('\n')}
+${['directory','contact','care','listing-contact','providers'].map(file=>'<script src="/'+file+'.js?v='+version+'" defer></script>').join('\n')}
 </head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast"><a class="brand" href="/"><img src="/shared/icon.svg" width="42" height="42" alt="">מעון קרוב</a>
@@ -91,7 +91,8 @@ ${['directory','contact','care','providers'].map(file=>'<script src="/'+file+'.j
 <div class="shareCenter"><button type="button" id="share" hidden>שיתוף</button><span role="status" id="shared"></span></div></div>
 <div class="centerName"><i class="pal p${Number(id.slice(1))%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
 <p>${h([address && (family?'אזור ':'')+address,r.city].filter(Boolean).join(', '))}</p></div></div>
-${dial}${links?'<div class="actions directions">'+links+'</div>':''}
+${dial}${listingContact.panel(r,office)}
+${links?'<div class="actions directions">'+links+'</div>':''}
 ${caution?'<p class="placeNote">'+h(caution)+'</p>':''}
 </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>
 <nav class="jumpCenter" aria-label="מעבר בין חלקי עמוד המסגרת">
@@ -116,13 +117,13 @@ ${gallery?'<div class="actions">'+gallery+'</div><p class="muted">התמונות
 </div></div></main>
 <footer><div class="wrap"><nav aria-label="מידע ועזרה"><a href="/info#contact">יצירת קשר ותיקונים</a><a href="/info#privacy">פרטיות</a><a href="/info#accessibility">נגישות</a><a href="/info#terms">תנאי שימוש</a><a href="/info#sources">מקורות ורישיונות</a></nav><p>מעון קרוב · גרסה ${version}</p></div></footer></body></html>`
 }
-module.exports = (entries,rows,version) => {
+module.exports = (entries,rows,version,contacts) => {
   assert(/^\d+\.\d+\.\d+$/.test(version))
   for (const r of rows) {
     assert(Object.hasOwn(kinds,r.kind) && (r.kind==='family'?/^f\d+$/:/^p\d+$/).test(r.id))
     const path='care/'+r.id+'/index.html'
     assert(!entries.has(path),'Duplicate listing '+r.id)
-    const html=page(r,version)
+    const html=page(r,version,contacts)
     assert(!mobile.test(html),'Mobile number in generated page '+r.id)
     entries.set(path,html)
   }

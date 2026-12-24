@@ -12,7 +12,7 @@ const navs=[['search','search','חיפוש'],['towns','pin','יישובים'],['
 const modes=[['list','רשימה'],['split','משולב'],['map','מפה']]
 const stages=['טרם בדקתי','התקשרתי','נקבע ביקור','מעוניין','לא מתאים']
 const questions=['ביררתי שיש מקום לקבוצת הגיל ולמועד הכניסה שלנו','ראיתי את הכיתה, החצר ואזורי השינה','שאלתי כמה אנשי צוות נמצאים עם הילדים בכל משמרת','בדקתי את הרישיון ואת פרטי המפעיל','שאלתי על מרחב מוגן ועל פינוי כל הילדים בשעת הצורך','ביררתי על הכשרת הצוות ועזרה ראשונה','שאלתי על הסתגלות, שינה, תזונה ואלרגיות','ביררתי איך מתקבלים דיווחים ועדכונים מהצוות','וידאתי שעות, ימי שישי, חופשות ועלויות']
-const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['gallery','גלריות ותמונות סניף'],['verified','נציג המסגרת אומת'],['phone','טלפון לחיוג'],['contact','דרך פנייה למפעיל או לרשות'],['supplement','מידע משלים ללא דיווח'],['site','אתר של הסניף'],['hours','שעות פעילות שפורסמו לסניף'],['address','מיקום ברמת כתובת'],['reviews','חוות דעת ודירוגים'],['media','כתבות'],['posts','פוסטים וסרטונים'],['channels','עמודים רשמיים ברשתות'],['operator','פרסומי מפעילים ורשויות'],['directory','דף במדריך ציבורי'],['testimonials','עדויות באתרי המפעילים'],['all','כל פרסום נוסף']]
+const ages=['תינוקות','פעוטות','בוגרים'], sources=[['','כל סוגי המידע'],['gallery','גלריות ותמונות סניף'],['verified','נציג המסגרת אומת'],['phone','טלפון למסגרת, למפעיל או לרשות'],['contact','דרך פנייה למפעיל או לרשות'],['supplement','מידע משלים ללא דיווח'],['site','אתר הסניף או הרשת'],['hours','שעות פעילות שפורסמו לסניף'],['address','מיקום ברמת כתובת'],['directions','כתובת לניווט'],['reviews','חוות דעת ודירוגים'],['media','כתבות'],['posts','פוסטים וסרטונים'],['channels','עמודים רשמיים ברשתות'],['operator','פרסומי מפעילים ורשויות'],['directory','דף במדריך ציבורי'],['testimonials','עדויות באתרי המפעילים'],['all','כל פרסום נוסף']]
 const sizeSmall=()=>matchMedia('(max-width: 800px)').matches
 const storage='maon-national-27:', homeURL=new URL('./',location.href).href
 const query=$('#query'),opts=$('#options'),modal=$('#modal'),mb=$('#modalBody')
@@ -116,12 +116,13 @@ const isOrg=s=>['מידע מהמפעיל','פרסום הרשות','פרסום ה
 function hasSource(d,type){
  if(type==='gallery')return hasGallery(d)
  if(type==='verified')return Providers.verified(key(d))
- if(type==='phone')return hasPhone(d)
- if(type==='contact')return !!d.contactUrl
+ if(type==='phone')return hasPhone(d)||!!d.office?.phone
+ if(type==='contact')return !!(d.contactUrl||d.office?.url||d.website)
  if(type==='supplement')return !!d.supplemental
  if(!type)return true
  if(type==='directory')return !!(extra(d).directory||extra(d).listing||notes.refs[key(d)]?.length)
  if(type==='site')return !!branchWebsite(d)
+ if(type==='directions')return d.kind?!!ListingContact.route(d,d.office):!!MaonContact.route(d,extra(d).caution)
  if(type==='address')return d.level==='exact'&&!extra(d).caution
  if(type==='hours'){const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
  if(type==='channels')return networks(d).length>0
@@ -134,7 +135,7 @@ const when=t=>day(t)+' · '+new Date(t).toLocaleTimeString('he-IL',{hour:'2-digi
 const total=v=>v.reduce((s,t)=>s+t,0)
 const shortDist=m=>m<1000?Math.round(m)+' מ׳':Number((m/1000).toFixed(2))+' ק״מ'
 const dist=d=>origin&&!d.pos?'מרחק לא ידוע':origin&&d.level==='town'?'למרכז היישוב ≈ '+shortDist(d.distance):origin?(originHint||d.level==='near'||d.level==='town'?'≈ ':'')+shortDist(d.distance):''
-const addr=d=>[d.city,d.addr==='כתובת לא מאומתת'?'':d.addr].filter(Boolean).join(' · ')
+const addr=d=>[d.city,d.office?.address||(d.addr==='כתובת לא מאומתת'?'':d.addr)].filter(Boolean).join(' · ')
 const approx=d=>!d.pos?'אין מיקום מאומת במפה':d.level==='town'?'מיקום לפי מרכז היישוב':d.level==='near'?'מיקום משוער':''
 const available=(d,i)=>d.available==null?'לא ידוע':!d.total[i]?'—':d.available[i]
 const countLabel=n=>n===1?'מסגרת אחת':n.toLocaleString('he-IL')+' מסגרות'
@@ -569,7 +570,7 @@ function card(d,tracking=false){
  const counts=d.kind?`<div class="frameSource"><strong>${d.kind==='family'?'משרד העבודה':'משרד החינוך'}</strong><span>${h(d.license||d.owner||'לפרטים אצל הרכזת')}</span></div>`:d.available?`<div class="stats" role="group" aria-label="מקומות פנויים לפי גיל">${ages.map((a,i)=>`<div class="${age===i?'chosen':''}" title="${d.total[i]?a+' · '+d.available[i]+' מקומות פנויים':'אין כיתה מדווחת'}"><span>${a}</span><strong class="${d.available[i]?'':'zero'}">${available(d,i)}</strong></div>`).join('')}</div>`:`<div class="warn">אין דיווח על מקומות פנויים לתשפ״ז</div>`
  const sample=[r.visit?'ביקור ב־'+day(r.visit+'T12:00:00'):'',r.checks?.length?r.checks.length+' מתוך '+questions.length+' נבדקו':''].filter(Boolean).join(' · ')
  const label=d.kind?'זמינות לבירור':d.supplemental?'מידע משלים בלבד':d.free>0?(d.free===1?'מקום פנוי אחד':d.free+' מקומות פנויים')+(age>=0?' · '+ages[age]:''):placeLabel(d)
- const address=[d.addr==='כתובת לא מאומתת'?'':d.addr,d.city].filter(Boolean).join(', ')
+ const address=[d.office?.address||(d.addr==='כתובת לא מאומתת'?'':d.addr),d.city].filter(Boolean).join(', ')
  return `<article data-k="${h(k)}" class="card ${d.state}">
  <div class="cardtop">${pal(pals.get(k)??0)}
  <div class="cardtitle"><button class="name" data-a="open" data-v="${h(k)}">${h(d.name)}</button>
@@ -578,11 +579,12 @@ function card(d,tracking=false){
  ${frameTags(d)}<div class="badge">${label}</div></div>
  ${ib('fav','heart',(fav?'הסרה מהמועדפים':'שמירה במועדפים')+' · '+titleLabel(d),k,fav?'loved':'')}</div>
  ${counts}
+ ${d.kind?ListingContact.quick(d,d.office):''}
  ${scoreBlock(d)}
  ${!d.supplemental&&archive&&typeof TrendView!=='undefined'?(Insights.badge(Timeline.points(archive,d),age)||TrendView.badge(Timeline.points(archive,d),age)):''}
  <div class="sourceStamp"><span>${d.kind?'ללא דיווח זמינות · '+(d.kind==='family'?'קובץ מ־':'נבדק ב־')+h(d.date):d.supplemental?'אין דיווח זמינות מאומת לתשפ״ז':'דיווח מ־<bdi>'+h(d.date)+'</bdi>'}</span>${link('info.html#contact/'+encodeURIComponent(k),'דיווח על טעות','contactRoute')}</div>
  ${tracking?`<div class="tracker">${button('track',icon('check')+stages[r.stage||0],'chip',k)}<small>${h(sample)}</small></div>${r.notes?'<p class="excerpt">'+h(r.notes)+'</p>':''}`:''}
- <footer>${button('open','לפרטים'+icon('left'),'linkbtn readmore',k)}${button('review',icon('book')+(d.kind?'מקורות':'מידע וביקורות'),'linkbtn',k)}${button('compare',icon(com?'check':'compare')+(com?'בהשוואה':'השוואה'),com?'linkbtn added':'linkbtn',k)}${hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)}" title="${h(d.phone)}">${icon('phone')}</a>`:''}</footer></article>`
+ <footer>${button('open',(d.kind?'קשר ופרטים':'לפרטים')+icon('left'),'linkbtn readmore',k)}${button('review',icon('book')+(d.kind?'מקורות':'מידע וביקורות'),'linkbtn',k)}${button('compare',icon(com?'check':'compare')+(com?'בהשוואה':'השוואה'),com?'linkbtn added':'linkbtn',k)}${hasPhone(d)?`<a class="call" href="tel:${h(d.phone.replace(/[^\d+]/g,''))}" aria-label="חיוג אל ${h(d.name)}" title="${h(d.phone)}">${icon('phone')}</a>`:''}</footer></article>`
 }
 
 const empty=(g,title,body,action='',label='')=>`<div class="empty">${pal(({heart:3,compare:5,search:0,bell:2})[g]??1)}<h3>${h(title)}</h3><p>${h(body)}</p>${action?button(action,label,'primary'):''}</div>`
@@ -772,7 +774,7 @@ const factLabels={hours:'שעות פעילות',shelter:'מיגון',ratio:'יח
 // A source for opening hours may be a rulebook or directory. Promote only
 // links identified as the specific branch's own page in the source data.
 function branchWebsite(d){
- if(d.kind&&d.website)return d.website
+ if(d.kind)return d.symbol?'':d.website||d.office?.url||''
  const official=extra(d).website
  if(official&&/^https:\/\//i.test(official))return official
  const hours=facts[key(d)]?.hours
@@ -787,6 +789,7 @@ function fact(d,type,shownSite=''){
 }
 const titleLabel=d=>d.name+' · '+d.city
 function navigation(d,website){
+ if(d.kind)return ListingContact.panel(d,d.office)
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
  const route=content=>`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
  const routeLinks=MaonContact.route(d,extra(d).caution)
@@ -830,7 +833,7 @@ function details(d){
  <div class="wrap">${profileURL?link(profileURL,'לעמוד המעון'+icon('ext'),'publicProfile'):''}
  ${d.supplemental?'':button('refresh',icon('refresh')+'רענון זמינות','linkbtn')}</div></div></div>
  ${approx(d)||d.note||extra(d).caution?'<p class="warn">'+h([approx(d),d.note,extra(d).caution].filter(Boolean).join(' · '))+'</p>':''}
- ${frameTags(d)}${ageStats(d)}${navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
+ ${frameTags(d)}${d.kind?navigation(d,website)+ageStats(d):ageStats(d)+navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
  ${d.kind?frameSource(d):d.supplemental?'<p class="help">כרטיס מידע משלים מגרסת הדרום. פרטי הפעילות לא אומתו לשנת תשפ״ז. יש לברר אותם ישירות מול המפעיל.</p>':window.AlertControls?.entryPoint(d)||''}
  ${providerCard(d)}
@@ -965,7 +968,7 @@ function compareTable(list){
  ['חוות דעת',d=>{const reviews=stories(d).filter(isReview);return reviews.length?reviews.map(s=>h(s.txt)).join(' '):'אין חוות דעת משויכות'}],
  ['מידע ומקורות',d=>button('review',icon('book')+(stories(d).length?'מידע ('+stories(d).length+')':'פתיחה'),'linkbtn',key(d))],
  ['המעקב שלי',d=>button('track',stages[entry(key(d)).stage||0],'linkbtn',key(d))+'<div class="own">'+h(entry(key(d)).notes)+'</div>'],
- ['טלפון',d=>phone(d)||'אין מידע']
+ ['טלפון',d=>phone(d)||(d.office?.phone?ListingContact.dial(d.office):'אין מידע')]
  ]
  return `<p class="help">השורות לפי גיל מציגות מקומות פנויים מתוך סך המקומות המדווחים. בטלפון אפשר לגלול לצדדים.</p>
  <div class="matrix" role="region" aria-label="השוואת מעונות בגלילה לרוחב" tabindex="0"><table aria-label="פרטי המעונות להשוואה"><thead><tr><th scope="col">פרטי המעון</th>${list.map(d=>`<th scope="col">${ib('compare','close','הסרה מההשוואה · '+titleLabel(d),key(d))}${button('open',h(d.name),'linkbtn',key(d))}<small>${h(d.city)}</small></th>`).join('')}</tr></thead>
@@ -1052,15 +1055,16 @@ function comparisonFrom(keys){
  compare=keys;persistProfile();navigate('compare')
 }
 function encodeKey(k){return encodeURIComponent(k)}
+const shareSource=source=>['gallery','verified','phone','contact','site','directions'].includes(source)
 function sharedLink(keys){
  if(keys.length)return homeURL+'#list='+keys.map(encodeKey).join(',')
  if(page==='updates')return homeURL+'#updates'
- if(page==='search'&&(prefs.scope||prefs.owner||prefs.frame||prefs.source==='gallery'||prefs.source==='verified')){
+ if(page==='search'&&(prefs.scope||prefs.owner||prefs.frame||shareSource(prefs.source))){
   const filters=new URLSearchParams()
   if(prefs.scope)areaIndex.append(filters,prefs.scope)
   if(prefs.owner)filters.set('owner',prefs.owner)
   if(prefs.frame)filters.set('frame',prefs.frame)
-  if(['gallery','verified'].includes(prefs.source))filters.set('source',prefs.source)
+  if(shareSource(prefs.source))filters.set('source',prefs.source)
   filters.set('age',age)
   filters.set('free',+prefs.vacant)
   return homeURL+'#'+filters
@@ -1071,7 +1075,7 @@ function sharing(keys=[],single=false){
  shareKeys=[...new Set(keys.filter(k=>item(k)))]
  const general=!shareKeys.length
  const publicURL=single&&shareKeys.length===1?publicCenter(shareKeys[0]):''
- const areaName=page==='search'?[prefs.scope?areaIndex.title(prefs.scope,true):'',prefs.owner,frameNames[prefs.frame]&&prefs.frame?frameNames[prefs.frame]:'',['gallery','verified'].includes(prefs.source)?sources.find(x=>x[0]===prefs.source)[1]:''].filter(Boolean).join(' · '):''
+ const areaName=page==='search'?[prefs.scope?areaIndex.title(prefs.scope,true):'',prefs.owner,frameNames[prefs.frame]&&prefs.frame?frameNames[prefs.frame]:'',shareSource(prefs.source)?sources.find(x=>x[0]===prefs.source)[1]:''].filter(Boolean).join(' · '):''
  const saved=centers.filter(d=>isSaved(key(d))).map(key)
  const chooseButtons=(saved.length?button('share-saved','מועדפים ('+saved.length+')','soft'):'')+(compare.length?button('share-compare','השוואה ('+compare.length+')','soft'):'')
  dialog('share',general?(page==='updates'?'שיתוף עדכונים':'שיתוף המפה'):publicURL?'שיתוף המעון':'שיתוף רשימה',`<div class="stack">
@@ -1120,7 +1124,7 @@ function hashPage(){
  }
  if(/^(?:town|district|council|subdistrict|owner|frame|source)=/.test(hash)){
   const p=new URLSearchParams(hash),scope=areaIndex.parse(p),owner=p.get('owner')||''
-  const frame=Object.hasOwn(frameNames,p.get('frame'))?p.get('frame'):'',source=['gallery','verified'].includes(p.get('source'))?p.get('source'):''
+  const frame=Object.hasOwn(frameNames,p.get('frame'))?p.get('frame'):'',source=shareSource(p.get('source'))?p.get('source'):''
   if(scope!==null&&(scope||owner||frame||source)&&(!owner||owners.includes(owner))){
    age=prefs.age=['0','1','2'].includes(p.get('age'))?+p.get('age'):-1
    dob='';changeFilter=''
@@ -1621,7 +1625,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.0.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.0.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1696,7 +1700,7 @@ async function init(){
  const [data,g,n,c,f,reg,extraData,south,places]=await Promise.all(['snapshot','towns','../notes','../fixes','../facts','registry','branches','supplement','regions'].map(asset))
  const found=await extended
  if(found){
-  newListings=found[0].map(d=>({...d,available:null,total:null,supplemental:true}))
+  newListings=found[0].map(d=>({...d,office:ListingContact.lookup(d,found[1].contacts),available:null,total:null,supplemental:true}))
   extraSources=found[1]
   Object.assign(places.byTown,extraSources.byTown)
  }else listingFailed=true

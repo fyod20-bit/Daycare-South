@@ -53,3 +53,38 @@ dialog.pvViewer[open]{position:fixed;display:block;inset:0;width:min(96vw,920px)
 #clusterCount:empty{margin:0}
 #rows .card footer .linkbtn{min-height:44px;scroll-margin-block:95px}
 .pvHeading{display:block;margin-block:.75rem .35rem}
+
+/* Public inquiry channels are separate from a verified branch address. */
+.lcPanel,.lcQuick{--lc-accent:#523cad;--lc-ink:#322c50;--lc-link:#463099;--lc-bg:#f3f0ff;--lc-btn:#fff;--lc-edge:#dcd5f3;--lc-dial:#09604d;--lc-dial-bg:#daf5e9}
+.lcPanel{margin:12px 0;padding:14px;border-radius:18px;background:var(--lc-bg);color:var(--lc-ink);border:1px solid var(--lc-edge);line-height:1.5;font-size:1rem}
+.lcPanel p{font:inherit;color:inherit;line-height:1.5;margin:6px 0}
+.lcTitle,.lcCode,.lcLine,.lcQuick,.lcHelp,.lcFoot{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px}
+.lcTitle{justify-content:space-between;gap:2px 10px}
+.lcTitle strong{font-size:1.12rem}
+.lcPanel a,.lcPanel button,.lcQuick a{color:var(--lc-link);font:550 .94rem/1.4 var(--round,Rubik),sans-serif;text-underline-offset:4px}
+.lcTitle a,.lcFoot a{padding-block:5px;text-decoration:underline}
+.lcPanel .lcAddr{font-weight:600}
+.lcLine:not(:empty),.lcQuick{margin-block:9px}
+.lcLine a,.lcQuick a,.lcPanel .lcCopy:not([hidden]){display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;min-height:44px;border:1px solid var(--lc-edge);padding:8px 12px;background:var(--lc-btn);border-radius:13px;cursor:pointer;text-decoration:none;max-width:100%}
+.lcLine a.lcMain,.lcQuick a.lcMain{background:var(--lc-accent);color:white;border-color:transparent}
+.lcPanel .lcLine a.lcDial,.lcQuick a.lcDial{background:var(--lc-dial-bg);color:var(--lc-dial);border-color:transparent;font-weight:640}
+.lcPanel bdi,.lcQuick bdi{white-space:nowrap;user-select:all;font-variant-numeric:tabular-nums}
+.lcPanel a:hover,.lcPanel button:hover,.lcQuick a:hover{text-decoration:underline}
+.lcPanel :focus-visible,.lcQuick :focus-visible{outline:3px solid var(--lc-link);outline-offset:3px}
+.lcCode{margin-top:8px;font-weight:600}
+.lcCode input{width:6.5em;max-width:100%;font:inherit}
+.lcCode [role=status]:empty,.lcLine:empty{display:none}
+.lcHelp,.lcFoot{padding-top:7px;margin-top:8px;border-top:1px solid var(--lc-edge);font-size:.88rem;gap:2px 10px}
+.lcHelp a{padding-block:7px;text-decoration:underline}
+.lcQuick{gap:6px}
+.lcQuick a{padding:7px 10px}
+#rows.compactResults .lcQuick{display:none}
+@media(max-width:550px){
+ .lcPanel{padding:11px}
+ .lcLine a,.lcQuick a{flex:1 1 auto}
+ .lcLine,.lcQuick{gap:6px}
+ .lcPanel .lcDial{flex-basis:100%}
+}
+body.dark .lcPanel,body.dark .lcQuick{--lc-ink:#f9f6ff;--lc-link:#e1d8ff;--lc-bg:#322e49;--lc-btn:#423b62;--lc-edge:#62577f;--lc-dial:#abf4dd;--lc-dial-bg:#164940}
+body.dark .lcPanel p{color:var(--lc-ink)}
+.lcCode input{color:#302a47;background:#fff}

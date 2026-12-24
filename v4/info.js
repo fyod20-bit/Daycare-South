@@ -11,6 +11,7 @@
   if(match||location.hash==='#contact'){
    center=match?.[1]||''
    get('symbol').hidden=!center
+   get('publicCorrection').hidden=!center||!!match?.[2]
    get('symbol').textContent=center?'מזהה מסגרת '+center:''
    reason.selectedIndex=match?(match[2]?5:1):0
    get('contact').focus({preventScroll:true})

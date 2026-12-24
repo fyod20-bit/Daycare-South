@@ -11,6 +11,8 @@ const {validPoint}=require('../feed.js')
 const reports=require('../snapshot.json')
 const {towns}=require('../towns.json')
 const extras=require('../listings/sources.json')
+const book=require('../listings/contacts.json')
+const reach=require('../listing-contact.js')
 const directory=path.resolve(__dirname,'../listings')
 const dist=path.resolve(__dirname,'../../pages-dist')
 const read=file=>fs.readFileSync(path.join(dist,file),'utf8')
@@ -78,6 +80,21 @@ for(const [id,g] of Object.entries(extras.galleries)){
 }
 for(const [id,evidence] of Object.entries(extras.owners))checkURL(evidence.brandSource,id)
 
+const checkBook=require('../scripts/check-contacts.cjs')
+checkBook(book,rows)
+const branch=rows.find(d=>book.branches[d.id]?.address)
+const family=rows.find(d=>book.offices[d.owner]&&d.kind==='family')
+assert(reach.lookup(branch,book)&&reach.lookup(family,book))
+for(const change of [{city:'other'},{name:'other'},{moe:'1'},{owner:'other'},{website:'https://example.invalid/'}]){
+  assert.equal(reach.lookup({...branch,...change},book),null)
+}
+assert.equal(reach.lookup({...family,contactUrl:'https://example.invalid/'},book),null)
+assert.equal(reach.route(family,book.branches[branch.id]),null)
+for(const change of [{phone:'050-0000000'},{address:'x'},{url:'javascript:void(0)'},{lat:0}]){
+  const bad=structuredClone(book)
+  Object.assign(bad.offices[family.owner],change)
+  assert.throws(()=>checkBook(bad,rows))
+}
 function provider(html,id){
   assert(html.includes('data-provider="'+id+'"'),'Missing representative controls on '+id)
   assert(html.includes('src="/providers.js')&&html.includes('href="/providers.css'),id)
@@ -95,7 +112,7 @@ function checkDist(){
     const stamp=createHash('sha256').update(JSON.stringify([r.id,r.moe,r.name,r.city,r.owner])).digest('hex').slice(0,32)
     assert.deepEqual(providers[r.id],[stamp,r.name,r.city],'Representative index mismatch at '+r.id)
   }
-  assert.deepEqual(JSON.parse(read('sources.json')),extras)
+  assert.deepEqual(JSON.parse(read('sources.json')),{...extras,contacts:book})
   assert.equal(served.length,published.size)
   for(const d of served){
     assert(byId.has(d.id),'Unrecognized record '+d.id)
@@ -125,16 +142,31 @@ function checkDist(){
       if(data)assert(plain.includes(data),'Missing public field on '+id)
     for(const url of [r.source,r.contactUrl,r.website,r.brandSource,r.hoursSource,r.gallery?.url])
       if(url)assert(links.has(url),'Missing source on '+id)
-    const route=contact.route(r,r.addressConflict||r.caution||r.note)
+    const rec=reach.lookup(r,book),family=r.kind==='family'
+    const code=family?r.symbol:r.moe
+    assert(html.includes('data-copy-code="'+code+'"')&&html.includes('src="/listing-contact.js'),id)
+    assert(links.has(reach.search(r))&&new URL(reach.search(r)).searchParams.get('q').includes(r.city),id)
+    assert(html.includes(reach.panel(r,rec)),id)
+    assert(links.has('https://wa.me/972732458356')===family,id)
+    assert(reach.quick(r,rec).includes(reach.search(r)),id)
+    for(const u of links)if(u.startsWith('https:'))checkURL(u,id)
+    if(rec)assert(links.has(rec.url),id)
+    const route=reach.route(r,rec)
     const nav=[...links].filter(u=>/^https:\/\/(?:www\.)?(?:waze\.com|google\.com\/maps)/.test(u))
-    if(!route||!r.addr||r.kind==='family')assert.equal(nav.length,0,'Unexpected directions on '+id)
+    if(family||!rec?.address)assert.equal(nav.length,0,'Unexpected directions on '+id)
     else {
-      assert(links.has(route.waze)&&links.has(route.maps),id)
-      if(r.level!=='exact')assert(!route.waze.includes('navigate=yes'),id)
+      assert.equal(nav.length,2)
+      assert(links.has(route.waze)&&links.has(route.maps)&&plain.includes(rec.address),id)
+      assert(!route.waze.includes('navigate=yes')&&!route.waze.includes('ll='),id)
+      const target=rec.address+', '+r.city
+      assert.equal(new URL(route.waze).searchParams.get('q'),target)
+      assert.equal(new URL(route.maps).searchParams.get('query'),target)
     }
     const tel=[...links].filter(u=>u.startsWith('tel:'))
     const type=contact.type(r)
-    assert.deepEqual(tel,type==='line'?['tel:'+r.phone.replace(/\D/g,'')]:[],id)
+    const expected=[rec?.phone,family?'073-2458356':!rec?.phone?'073-3983960':null].filter(Boolean)
+    assert.deepEqual(tel,expected.map(n=>'tel:'+n.replace(/\D/g,'')),id)
+    if(rec?.phone)assert(plain.includes(rec.label)&&plain.includes(rec.phone),id)
     if(type==='mobile')assert(html.includes('id="callCenter" hidden')&&html.includes('id="copyNumber"'),id)
     if(r.kind==='family')assert(!html.includes('id="callCenter"')&&!html.includes('id="copyNumber"'),id)
   }
