@@ -24,7 +24,7 @@ const ctx={window,key:d=>String(d.id),terms:q=>q.split(/\s+/).filter(Boolean),no
  L:{latLng:([x,y])=>({distanceTo:([a,b])=>Math.hypot(x-a,y-b)*100000})},
  publicSnapshot:rows,publishedAreas:index}
 vm.createContext(ctx)
-for(const name of ['listing-ui','searches'])vm.runInContext(fs.readFileSync(require.resolve('../'+name+'.js'),'utf8'),ctx)
+for(const name of ['categories','listing-ui','searches'])vm.runInContext(fs.readFileSync(require.resolve('../'+name+'.js'),'utf8'),ctx)
 vm.runInContext("extraSources.owners['1']={owner:'רשת'}",ctx)
 const searches=ctx.window.Searches
 const messages=[]
@@ -55,6 +55,18 @@ assert.deepEqual(plan({...region,scope:['t:רק משפחתונים','t:שדרו�
 assert.deepEqual(plan({...region,frame:'private'}),[['1',1]])
 assert.deepEqual(plan({...region,keyword:'מעון פרטי'}),[['1',1]])
 assert.deepEqual(plan({...region,frame:'official'}),plan(region))
+assert.deepEqual(plan({...region,category:'daycare',frame:'private',reportOnly:true}),[['1',1]])
+for(const category of ['garden','family','nursery','unknown'])assert.deepEqual(plan({...region,category}),[])
+const filtered=searches.predicate({category:'garden',frame:'private'},index)
+assert(filtered({kind:'private',name:'גן בדיקה',id:'p1'}))
+assert(!filtered({kind:'private',name:'משפחתון בדיקה',id:'p2'}))
+assert(!filtered({kind:'other',name:'גן בדיקה',id:'p3'}))
+assert(!searches.predicate({category:'garden',reportOnly:true},index)({kind:'private',name:'גן בדיקה'}))
+ctx.prefs.recentFilters=[{category:'garden',frame:'other',scope:'אשקלון',age:-1}]
+searches.actions['run-recent'](0)
+assert.equal(ctx.prefs.category,'garden')
+assert.equal(ctx.prefs.frame,'other')
+assert.equal(searches.current().category,'garden')
 for(const frame of ['family','other','south'])assert.deepEqual(plan({...region,frame}),[])
 assert(searches.searchFields({kind:'family',symbol:'14000'}).includes('משפחתון'))
 assert(searches.searchFields({kind:'other',alsoMoe:['13763']}).includes('13763'))

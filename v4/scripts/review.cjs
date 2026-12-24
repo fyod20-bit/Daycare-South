@@ -37,7 +37,7 @@ function prepare(all,live,official,edits=readFiles(),publicRows){
    targets[id]={target,stamp,family,version:0,history:[],fields:values(base),checked:base?.checked||'',
     count:family?groups.get(r.owner).length:1,blockRoute:!!(family||r.caution||r.addressConflict||profile?.addressConflict||profile?.addr)}
   }
-  index.push({id,target,city:r.city,name:r.name,code:r.moe||r.symbol,kind:r.kind||'official',
+  index.push({id,target,city:r.city,name:r.name,...(r.kind&&r.name===r.owner?{owner:r.owner}:{}),code:r.moe||r.symbol,kind:r.kind||'official',
    phone:!!(profile?.phone||profile?.mobile),address:!!profile?.addr,website:!!(r.website||profile?.website),
    municipal:!!(r.moe&&r.kind&&municipal[r.city])})
  }

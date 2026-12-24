@@ -12,7 +12,7 @@ window.Searches=(()=>{
  const any=()=>!!(list().length||recent().length)
  let updating=false,delayed=false,pendingTimer,problem='',lastFilter='',draft
  function current(){
-  return {frame:prefs.frame,scope:prefs.scope,age,vacant:prefs.vacant,owner:prefs.owner,program:prefs.program,license:prefs.license,
+  return {category:prefs.category,reportOnly:prefs.reportOnly,frame:prefs.frame,scope:prefs.scope,age,vacant:prefs.vacant,owner:prefs.owner,program:prefs.program,license:prefs.license,
    source:prefs.source,order:prefs.order,change:changeFilter,keyword,area:area&&area.slice(),
    origin:origin&&origin.slice(),originLabel,originHint,radius:origin?radius:0}
  }
@@ -24,7 +24,7 @@ window.Searches=(()=>{
  }
  function short(q){
   const label=!scopeReady(q.scope)?'האזור השמור אינו זמין כרגע':q.scope?areaIndex.title(q.scope,true):q.area?'אזור המפה':q.radius?'לפי מרחק':'כל הארץ'
-  return [label,q.frame?frameNames[q.frame]:"",ages[q.age]||'כל הגילים',q.radius?'עד '+q.radius+' ק״מ':'',q.vacant?'רק פנויים':'',q.owner,q.program,q.license,
+  return [label,q.category?categoryNames[q.category]:'',q.reportOnly?'עם דיווח זמינות':'',q.frame?frameNames[q.frame]:"",ages[q.age]||'כל הגילים',q.radius?'עד '+q.radius+' ק״מ':'',q.vacant?'רק פנויים':'',q.owner,q.program,q.license,
    q.source?sources.find(([k])=>k===q.source)?.[1]:'',q.change?changeChoices.find(([k])=>k===q.change)?.[1]:'',
    q.keyword,q.origin?q.originLabel:'',q.area&&q.scope?'אזור המפה':''].filter(Boolean).join(' · ')
  }
@@ -32,12 +32,12 @@ window.Searches=(()=>{
   const counter=$('#savedSearches span')
   if(counter)counter.textContent='החיפושים שלי'+(list().length?' ('+list().length+')':'')
   // Recent shortcuts never store typed queries, map coordinates or origins.
-  const {frame,scope,age:a,vacant,owner,program,license,source,change}=current()
-  const q={frame,scope,age:a,vacant,owner,program,license,source,change}
+  const {category,reportOnly,frame,scope,age:a,vacant,owner,program,license,source,change}=current()
+  const q={category,reportOnly,frame,scope,age:a,vacant,owner,program,license,source,change}
   const sig=JSON.stringify(q)
   if(lastFilter===sig)return
   lastFilter=sig
-  if(!frame&&!scope&&!owner&&!program&&!license&&!source&&!change&&a===-1&&!vacant)return
+  if(!category&&!reportOnly&&!frame&&!scope&&!owner&&!program&&!license&&!source&&!change&&a===-1&&!vacant)return
   if(JSON.stringify(recent()[0])===sig)return
   prefs.recentFilters=[q,...recent().filter(x=>JSON.stringify(x)!==sig)].slice(0,5)
   remember()
@@ -54,14 +54,14 @@ window.Searches=(()=>{
   return index.cities(q.scope)||new Set()
  }
  function searchFields(d){
-  const label=d.kind==='family'?'משפחתון':privateFlag(d)?'מעון פרטי':''
+  const label=MaonCategories.single[MaonCategories.id(d)]+(privateFlag(d)?' פרטי':'')
   return [d.city,d.name,d.addr,d.office?.address,d.office?.phone,d.id,d.moe,d.owner,d.note,d.symbol,...(d.alsoMoe||[]),label].map(norm).join(' ')
  }
  function predicate(q,index){
   const cities=allowed(q,index),point=q.origin&&validPoint(q.origin)?L.latLng(q.origin):null
   const parts=terms(q.keyword||''),box=q.area
   return d=>{
-   if(q.frame&&!frameMatches(d,q.frame))return false
+   if(!matchesFilters(d,q))return false
    if(cities&&!cities.has(d.city)||q.owner&&d.owner!==q.owner||q.program&&d.program!==q.program||q.license&&d.license!==q.license)return false
    if(q.radius&&(!point||!d.pos||point.distanceTo(d.pos)>q.radius*1000))return false
    if(box&&(!d.pos||d.pos[0]<box[0]||d.pos[1]<box[1]||d.pos[0]>box[2]||d.pos[1]>box[3]))return false
@@ -91,7 +91,7 @@ window.Searches=(()=>{
   if(!scopeReady(q.scope))return toast('חלק מהאזורים השמורים אינם זמינים כרגע. נסו לרענן את האתר.')
   if(q.origin&&!validPoint(q.origin)||q.radius&&!q.origin)return toast('נקודת המוצא אינה זמינה. בחרו אותה שוב.')
   closeDialog();clearQuery();dob=''
-  for(const k of ['frame','scope','age','vacant','owner','program','license','source','order'])prefs[k]=q[k]??defaults[k]
+  for(const k of ['category','reportOnly','frame','scope','age','vacant','owner','program','license','source','order'])prefs[k]=q[k]??defaults[k]
   age=prefs.age
   changeFilter=q.change||'';keyword=q.keyword||'';area=q.area||null
   origin=q.origin||null;originLabel=q.originLabel||'';originHint=q.originHint||'';radius=q.radius||0
@@ -110,7 +110,7 @@ window.Searches=(()=>{
   const s=state()
   const rows=list().map(q=>{
    const on=s.searchIds.includes(q.id),label=on?(s.enabled?'התראות פעילות':'חידוש התראות'):'הפעלת התראות'
-   const noFeed=!on&&(['family','other','south'].includes(q.frame)||['contact','supplement'].includes(q.source))
+   const noFeed=!on&&(noReport(q)||['contact','supplement'].includes(q.source))
    return `<article class="savedQuery">
     ${button('run-search',icon('pin')+'<span><strong>'+h(q.name)+'</strong><small>'+h(short(q))+'</small></span>'+icon('left'),'runQuery',q.id)}
     <div class="sqBtns">${noFeed?'<small>למסגרות אלו אין דיווח זמינות להתראות.</small>':button('search-alert',icon('bell')+label,'soft'+(on&&s.enabled?' on':''),q.id)}

@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
 async function test(){
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
  const base='http://127.0.0.1:'+server.address().port
- const browser=await chromium.launch({channel:'chrome',headless:true})
+ const browser=await chromium.launch(process.env.LOCAL_CHROME?{executablePath:process.env.LOCAL_CHROME,headless:true}:{channel:'chrome',headless:true})
  try{
   const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,locale:'he-IL',serviceWorkers:'block'})
   const errors=[]
@@ -69,6 +69,12 @@ async function test(){
   assert(profile.includes('עזרא הסופר 3')&&profile.includes('09-9738000')&&profile.includes('עירייה'))
   await go('/care/f11001/','.lcDial')
   assert.equal(await page.locator('.lcAddr').count(),0)
+  await go('/#category=garden','#framePicker [data-v="garden"][aria-pressed=true]')
+  assert(await page.evaluate(()=>visible.length>0&&visible.every(d=>MaonCategories.id(d)==='garden')))
+  await find('#framePicker [data-v="daycare"]').click()
+  await find('[data-a="only-private"]').click()
+  await find('[data-a="only-reported"]').click()
+  assert(await page.evaluate(()=>visible.length>0&&visible.every(d=>privateFlag(d)&&!d.supplemental)&&sharedLink([]).includes('report=1')))
   await go('/#daycare=p12180','#modal .lcPanel')
   const content=await find('#modal .lcPanel').innerText()
   assert(content.includes('עזרא הסופר 3')&&content.includes('09-9738000')&&content.includes('עירייה'))

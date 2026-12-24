@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict')
 const contact = require('../contact.js')
 const listingContact = require('../listing-contact.js')
+const MaonCategories = require('../categories.js')
 const h = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
-const kinds = {family:'משפחתון עם סמל', private:'מעון פרטי', other:'מסגרת במאגר משרד החינוך'}
+const ministries = {family:'משרד העבודה', private:'משרד החינוך', other:'משרד החינוך'}
 const mobile = /(?:^|[^0-9])(?:05\d|\+972[- ]?5\d)[- ]?\d{3}[- ]?\d{4}(?!\d)/
 function external(url,label,cls=''){
   if (!url || !label) return ''
@@ -27,7 +28,8 @@ const placement = (r,family) => {
 function page(r,version,contacts,municipal) {
   const office=listingContact.lookup(r,contacts)
   const family = r.kind==='family'
-  const id = r.id, label = kinds[r.kind]
+  const id = r.id, label = MaonCategories.label(r), hint = MaonCategories.hint(r)
+  const ownership = r.kind==='private'?'הפעלה פרטית':r.kind==='other'?'לא מסווגת':''
   const deep = '/#daycare='+id
   const canonical = 'https://maon-karov.pages.dev/care/'+id+'/'
   const address = !r.addressConflict && r.addr && r.addr!=='כתובת לא מאומתת' &&
@@ -50,10 +52,12 @@ function page(r,version,contacts,municipal) {
   const gallery = external(r.gallery?.url,r.gallery?.label || 'לתמונות באתר המסגרת','soft')
   const about = [
     item('סוג מסגרת',h(label)),
+    item('בסיס הסיווג',h(hint)),
+    item('בעלות',h(ownership)),
     item('מפעיל',h(r.owner)),
     item('סמל משפחתון',family && h(r.symbol || id.slice(1))),
     item(r.alsoMoe?.length?'סמלי מוסד':'סמל מוסד',!family && h([r.moe,...(r.alsoMoe || [])].filter(Boolean).join(', '))),
-    item('מקור הסיווג',r.brand && (external(r.brandSource,r.brand) || h(r.brand))),
+    item('מקור לסיווג הבעלות',r.brand && (external(r.brandSource,r.brand) || h(r.brand))),
     item('גילים',h(r.ages)),
     item('שעות פעילות',r.hours && (h(r.hours)+' '+external(r.hoursSource,'מקור לשעות'))),
     item('רישוי לפי המקור',!family && r.license && h(r.license)+(r.date?' · <bdi>'+h(r.date)+'</bdi>':'')),
@@ -87,7 +91,9 @@ ${['directory','contact','care','listing-contact','providers'].map(file=>'<scrip
 <main class="wrap" id="main" tabindex="-1">
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">מעון קרוב</a><i aria-hidden="true">‹</i><span aria-current="page">${h(label)} · ${h(r.city)}</span></nav>
 <section class="hero centerHero" id="contactCenter" data-center="${id}" data-moe="${h(r.moe)}" data-owner="${h(r.owner)}" data-city="${h(r.city)}">
-<div class="introCenter"><div class="row"><span class="tag">${h(label)}</span>
+<div class="introCenter"><div class="row"><div class="actions">
+<span class="tag">${h(label)}</span><span class="frameTag ${family?'family':'other'}">${ministries[r.kind]}</span>
+${r.kind==='private'?'<span class="frameTag private">הפעלה פרטית</span>':''}</div>
 <div class="shareCenter"><button type="button" id="share" hidden>שיתוף</button><span role="status" id="shared"></span></div></div>
 <div class="centerName"><i class="pal p${Number(id.slice(1))%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
 <p>${h([address && (family?'אזור ':'')+address,r.city].filter(Boolean).join(', '))}</p></div></div>
@@ -120,7 +126,7 @@ ${gallery?'<div class="actions">'+gallery+'</div><p class="muted">התמונות
 module.exports = (entries,rows,version,contacts,municipal) => {
   assert(/^\d+\.\d+\.\d+$/.test(version))
   for (const r of rows) {
-    assert(Object.hasOwn(kinds,r.kind) && (r.kind==='family'?/^f\d+$/:/^p\d+$/).test(r.id))
+    assert(Object.hasOwn(ministries,r.kind) && (r.kind==='family'?/^f\d+$/:/^p\d+$/).test(r.id))
     const path='care/'+r.id+'/index.html'
     assert(!entries.has(path),'Duplicate listing '+r.id)
     const html=page(r,version,contacts,municipal)

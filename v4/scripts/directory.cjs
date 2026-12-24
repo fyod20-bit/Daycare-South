@@ -2,6 +2,7 @@
 // Canonical public HTML. Personal details and live reports are loaded separately.
 const assert = require('node:assert/strict')
 const {buildDirectory} = require('./directory-data.cjs')
+const MaonCategories = require('../categories.js')
 const {registryRows,renderPractical,renderEvidence} = require('./center-facts.cjs')
 const personal = require('../directory/center-personal.js')
 const Insights = require('../insights.js')
@@ -35,7 +36,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='5.1.0'
+const version='5.1.1'
 const css = '/directory.css?v='+version
 const source5=require('../listings/sources.json')
 const detailAssets = ['providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
@@ -160,7 +161,7 @@ function centerCard(r) {
   const change=Timeline.last(r.points)
   return `<a class="card" href="${centerUrl(r)}" data-row data-free="${r.available.join(',')}" data-day="${change?.date||''}" data-change="${change?.kind||''}" data-extra="${h(r.owner+' '+r.id)}">
   <div class="line"><i class="pal p${r.id%6}" aria-hidden="true"></i><div><h3>${h(r.name)}</h3><span>${h(cityName(r))}</span></div></div>
-  <div class="row"><b class="flag ${r.free?'yes':''}">${freeLabel(r)}</b><small>סמל ${r.id}</small></div>
+  <div class="row"><b class="flag ${r.free?'yes':''}">${freeLabel(r)}</b><small>${h(MaonCategories.label(r))} · סמל ${r.id}</small></div>
   ${stats(r)}${TrendView.badge(r.points)}<div class="next">פרטי המעון ${icon('arrow')}</div></a>`
 }
 const report = date => `<span class="date">${icon('calendar')}דיווח מ־<bdi>${h(date.replaceAll('/','.'))}</bdi></span>`
@@ -176,11 +177,16 @@ function nearby(group,cities) {
   return close.length ? `<section class="more"><h2>יישובים בסביבה</h2><p class="muted">לפי מרחק בקו אווירי בין מרכזי היישובים. כדאי לבדוק את מסלול הנסיעה בפועל.</p><div class="chips">${close.map(c=>link(urlFor('cities',c.slug),c.name+' · '+count(c.rows.length))).join('')}</div></section>`:''
 }
 function moreFrames(data,town=''){
-  const types=data.byFrame?.get(town)
-  if(!types?.size)return ''
-  const buttons=[['family','משפחתונים'],['private','פרטיים'],['other','עוד מסגרות ממשרד החינוך']]
-    .filter(([v])=>types.has(v)).map(([v,label])=>link('/#frame='+v+(town?'&town='+encodeURIComponent(town):''),label)).join('')
-  return '<div class="chips" aria-label="סוגי מסגרות במפה">'+buttons+'</div>'
+  const filters=data.byFrame.get(town)
+  if(!filters)return ''
+  const scope=town?'&town='+encodeURIComponent(town):''
+  function group(name,title,labels){
+    const buttons=Object.entries(labels).filter(([id])=>filters[name].has(id))
+      .map(([id,label])=>link('/#'+name+'='+id+scope,label)).join('')
+    return buttons?'<div class="chips" role="group" aria-label="'+title+'"><strong>'+title+'</strong>'+buttons+'</div>':''
+  }
+  return group('category','סוגי מסגרות במפה',MaonCategories.titles)+
+    group('frame','מקור ובעלות',{official:'עם דיווח זמינות',family:'סמל משפחתון',private:'הפעלה פרטית',other:'משרד החינוך · בעלות לא מסווגת'})
 }
 function groupPage(group,dir,data) {
   const city = dir==='cities'
@@ -239,8 +245,13 @@ function centerPage(r,group,data,review) {
   const location = {near:'המיקום במפה משוער.',town:'הסימון במפה הוא מרכז היישוב. יש לברר את הכתובת לפני ההגעה.',unknown:'יש לוודא את הכתובת מול המעון.'}[r.level]
   const caution = [location,r.note].filter(Boolean).join(' ')
   const owner = r.networkSlug ? link(urlFor('networks',r.networkSlug),r.owner) : h(r.owner||'לא ידוע')
+  const g=source5.galleries[r.id],proof=source5.owners[r.id]
+  const same=x=>x&&x.moe===r.moe&&x.owner===r.owner
+  const category=h(MaonCategories.label(r))
   const details = [
-    ['מפעיל',owner],['סמל מעון',r.id],['סמל מוסד',h(r.moe||'לא אומת')],['סוג מעון',h(r.program)],
+    ['סוג מסגרת',category],['בסיס הסיווג',h(MaonCategories.hint(r))],
+    ['בעלות',same(proof)&&('הפעלה פרטית · '+external(proof.brandSource,proof.brand))],
+    ['מפעיל',owner],['סמל מעון',r.id],['סמל מוסד',h(r.moe||'לא אומת')],['תוכנית במעון',h(r.program)],
     ['ועדת קבלה',r.committee===null?'':r.committee?'מסומנת במאגר':'לא מסומנת במאגר'],
     ['רישוי מדווח',r.license?h(r.license)+' · <bdi>'+h(r.date)+'</bdi>':'אין מידע'],
     ['סוג פיקוח',r.supervision&&external(data.edu,r.supervision+' · משרד החינוך')],['מעמד מוסד',h(r.status)],
@@ -257,7 +268,7 @@ function centerPage(r,group,data,review) {
   const addressLine=icon('pin')+' '+(r.addr?h(r.addr)+', ':'')+link(cityUrl(r),r.city)
   const identity=`<section class="hero centerHero" id="contactCenter" data-center="${r.id}" data-moe="${h(r.moe)}" data-owner="${h(r.owner)}" data-mobile="${r.mobile}">
     <div class="introCenter">
-      <div class="row"><span class="tag">סמל מעון ${r.id} · ${year}</span><div class="shareCenter">${share}</div></div>
+      <div class="row"><div class="actions"><span class="tag">${category}</span><span class="frameTag">סמל מעון ${r.id} · ${year}</span>${same(proof)?'<span class="frameTag private">הפעלה פרטית</span>':''}</div><div class="shareCenter">${share}</div></div>
       <div class="centerName"><i class="pal p${r.id%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
       <p>${addressLine} <span id="fromMap" hidden data-nosnippet></span></p></div></div>
       ${dial}${require('../listing-contact.js').supplement(review)}
@@ -279,11 +290,8 @@ function centerPage(r,group,data,review) {
     <dl>${details.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="muted">המידע מבוסס על הדיווח מ־${h(r.date)} ועל מאגרי ${external(data.labor,'משרד העבודה')} ו${external(data.edu,'משרד החינוך')}. לפני הרישום כדאי לבדוק את הרישוי והפיקוח גם ב${external('https://daycareclasssearch.labor.gov.il/','אתר משרד העבודה')}.</p>
     ${link('/info#contact/'+r.id,'דיווח על טעות או בקשה להסרה')}</section>`
-  const g=source5.galleries[r.id],proof=source5.owners[r.id]
-  const same=x=>x&&x.moe===r.moe&&x.owner===r.owner
   const photos='<section class="box" id="photos" data-provider="'+r.id+'"><h2>תמונות המסגרת</h2>'+
-    (same(g)?'<a class="pvExternal" target="_blank" rel="noopener noreferrer" href="'+h(g.url)+'">'+h(g.label)+'</a>':'<small>תמונות של נציג המסגרת יוצגו כאן לאחר אישור.</small>')+
-    (same(proof)?'<p>'+h(proof.brand)+' · '+external(proof.brandSource,'מקור הסיווג')+'</p>':'')+'</section>'
+    (same(g)?'<a class="pvExternal" target="_blank" rel="noopener noreferrer" href="'+h(g.url)+'">'+h(g.label)+'</a>':'<small>תמונות של נציג המסגרת יוצגו כאן לאחר אישור.</small>')+'</section>'
   const body=identity+jumps+`<div class="centerGrid">
     <div>${availability}${photos}${community}${personal.panel(r,r.points)}</div>
     <div>${renderPractical(r)}${about}</div></div>${renderEvidence(r)}
@@ -336,16 +344,21 @@ function directoryIndex(dir,data) {
 function addDirectory(entries,rows,archive,listings=[],sources={}) {
   const data=buildDirectory(rows)
   data.byFrame=new Map()
-  function include(name,kind){
-    for(const town of ['',name]){
-      if(!data.byFrame.has(town))data.byFrame.set(town,new Set())
-      data.byFrame.get(town).add(kind)
+  function include(r,frame){
+    const category=MaonCategories.id(r),proof=sources.owners?.[r.id]
+    for(const town of ['',r.city]){
+      if(!data.byFrame.has(town))data.byFrame.set(town,{category:new Set(),frame:new Set()})
+      const filters=data.byFrame.get(town)
+      filters.category.add(category)
+      filters.frame.add(frame)
+      if(frame==='official'&&proof&&proof.owner===r.owner&&proof.moe===r.moe)filters.frame.add('private')
     }
   }
-  for(const r of listings)include(r.city,r.kind)
-  for(const r of rows){
-    const proof=sources.owners?.[r.id]
-    if(proof&&proof.owner===r.owner&&proof.moe===r.moe)include(r.city,'private')
+  for(const r of listings)include(r,r.kind)
+  for(const r of rows)include(r,'official')
+  // Match the map's precedence when a legacy listing joins the official feed.
+  for(const r of JSON.parse(entries.get('supplement.json')||'[]')){
+    if(!rows.some(d=>String(d.id)===String(r.id)||r.moe&&String(d.moe)===String(r.moe)))include(r,'south')
   }
   for(const r of data.centers)r.points=Timeline.points(archive,r)
   const urls=['/','/info']

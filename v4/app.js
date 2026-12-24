@@ -17,7 +17,7 @@ const sizeSmall=()=>matchMedia('(max-width: 800px)').matches
 const storage='maon-national-27:', homeURL=new URL('./',location.href).href
 const query=$('#query'),opts=$('#options'),modal=$('#modal'),mb=$('#modalBody')
 
-const defaults={frame:'',age:-1,recent:false,scope:'',owner:'',vacant:false,source:'',order:'auto',mode:'',theme:'system',program:'',license:'',auto:false,pauseDaily:false}
+const defaults={category:'',reportOnly:false,frame:'',age:-1,recent:false,scope:'',owner:'',vacant:false,source:'',order:'auto',mode:'',theme:'system',program:'',license:'',auto:false,pauseDaily:false}
 let storageWarn=false,timer
 function read(k,f){try{return JSON.parse(localStorage.getItem(storage+k))??f}catch{return f}}
 function save(k,x){try{localStorage.setItem(storage+k,JSON.stringify(x));return true}catch{if(!storageWarn){storageWarn=true;toast('האחסון במכשיר אינו זמין. השינויים יישמרו רק עד לסגירת העמוד.')}return false}}
@@ -309,7 +309,7 @@ function saveMatch(p){
   prefs.match=UnifiedMatch.portable(p)
   if(prefs.match.refill)sessionMatch={...p}
   age=prefs.age=p.age
-  Object.assign(prefs,{frame:'',owner:'',source:'',program:'',license:'',vacant:false,order:'match'})
+  Object.assign(prefs,{category:'',reportOnly:false,frame:'',owner:'',source:'',program:'',license:'',vacant:false,order:'match'})
   matchOrigin()
  }else{
   delete prefs.match;prefs.order='auto';age=prefs.age=-1
@@ -364,7 +364,8 @@ function calc(){
   d.state=d.free===null||(age===-1?!total(d.total):!d.total[age])?'unknown':d.free?'open':'full'
   d.distance=home&&d.pos?home.distanceTo(d.pos):Infinity
  }
- frameCounts=Object.fromEntries(Object.keys(frameNames).map(v=>[v,0]))
+ frameCounts=Object.fromEntries(Object.keys(categoryNames).map(v=>[v,0]))
+ privateCount=reportCount=0
  visible=centers.filter(d=>{
   if(allowed&&!allowed.has(d.city)||prefs.owner&&d.owner!==prefs.owner||prefs.vacant&&!d.free)return false
   if(changeFilter&&!matchesChange(d))return false
@@ -373,10 +374,14 @@ function calc(){
   if(origin&&radius&&d.distance>radius*1000)return false
   if(area&&(!d.pos||d.pos[0]<area[0]||d.pos[1]<area[1]||d.pos[0]>area[2]||d.pos[1]>area[3]))return false
   if(!hasSource(d,prefs.source))return false
+  const type=MaonCategories.id(d),ok=!prefs.category||type===prefs.category
+  const frameOK=frameMatches(d,prefs.frame),reportOK=!needsReport(prefs)||isReported(d)
+  if(ok&&reportOK&&privateFlag(d))privateCount++
+  if(ok&&frameOK&&isReported(d))reportCount++
+  if(!frameOK||!reportOK)return false
   frameCounts['']++
-  frameCounts[frameType(d)]++
-  if(!d.supplemental&&privateFlag(d))frameCounts.private++
-  return frameMatches(d,prefs.frame)
+  frameCounts[type]++
+  return ok
  })
  visible.sort((a,b)=>byPreference(a,b)||(prefs.order==='free'&&b.free-a.free)||(origin&&prefs.order==='auto'&&a.distance-b.distance)||abc(a.name,b.name)||abc(a.city,b.city)||a.id-b.id)
  visible.forEach((d,i)=>d.rank=i+1)
@@ -503,7 +508,9 @@ function showFilters(){
  const selectOpts=(values,k,label)=>option('',label,prefs[k])+values.map(t=>option(t,t,prefs[k])).join('')
  dialog('filter','מיקוד החיפוש',`<div class="stack focusFilters">
  ${areaTrigger(areaIndex,prefs.scope,'scope','filter')}
- <label>סוג מסגרת<select id="frameSelect">${options(Object.entries(frameNames).map(([id,title])=>[id,({official:'מעונות עם דיווח זמינות',other:'מסגרות נוספות ממשרד החינוך',private:'מעונות עם מקור לסיווג פרטי'})[id]||title]),prefs.frame)}</select></label>
+ <label>סוג מסגרת<select id="categorySelect">${options(Object.entries(categoryNames),prefs.category)}</select></label>
+ <label>מקור ובעלות<select id="frameSelect">${options(Object.entries(frameNames).filter(([k])=>k!=='official'),prefs.frame==='official'?'':prefs.frame)}</select></label>
+ <label class="toggle"><input id="reportSelect" type="checkbox" ${needsReport(prefs)?'checked':''}><span></span>עם דיווח זמינות בלבד</label>
  <label>מרחק מנקודת המוצא<select id="radius" ${!origin?'disabled':''}>${options(radii,radius)}</select></label>
  ${!origin?'<div class="wrap">'+button('here',icon('gps')+'לידי','soft')+button('pick',icon('map')+'בחירת נקודה במפה','soft')+'</div>':`<small>מרחק בקו אווירי מ${h(originLabel)}</small>`}
  <label>שינוי אחרון בזמינות<select id="changeFilter" aria-describedby="changeHint" ${!archive?'disabled':''}>${option('','ללא סינון לפי שינוי',changeFilter)+options(changeChoices,changeFilter)}</select></label>
@@ -515,6 +522,21 @@ function showFilters(){
  <label>סדר התוצאות<select id="order">${options(orderOptions(),prefs.order)}</select></label>
  <div class="actionline">${button('apply-filters','הצגת תוצאות','primary')+button('reset','איפוס הכול','soft')}</div></div>`)
  $('#scope').selection=prefs.scope
+ $('#reportSelect').onchange=e=>{
+  if(!e.target.checked)return
+  if($('#categorySelect').value!=='daycare')$('#categorySelect').value=''
+  if(['family','other','south'].includes($('#frameSelect').value))$('#frameSelect').value=''
+ }
+ $('#categorySelect').onchange=e=>{
+  const v=e.target.value,source=$('#frameSelect')
+  if(v&&v!=='daycare')$('#reportSelect').checked=false
+  if(v&&((source.value==='family'&&v!=='family')||(source.value==='south'&&v!=='unknown')))source.value=''
+ }
+ $('#frameSelect').onchange=e=>{
+  const v=e.target.value
+  if(['family','other','south'].includes(v))$('#reportSelect').checked=false
+  if(v==='family'||v==='south')$('#categorySelect').value=''
+ }
  $('#changeFilter').onchange=e=>{$('#changeHint').textContent=filterHint(e.target.value)}
 }
 function filterHint(kind=changeFilter){
@@ -553,7 +575,7 @@ function syncControls(){
   const label=areaIndex.entries.get(id).label
   return button('remove-area',h(label)+icon('close'),'chip',id,'הסרת '+label)
  }).join('')+(geoKeys.length>3?button('areas','עוד '+(geoKeys.length-3)+' · עריכה','geoMore'):'')
- let chips=[['frame',prefs.frame?frameNames[prefs.frame]:''],['change',changeFilter?changeChoices.find(([k])=>k===changeFilter)[1]:''],['owner',prefs.owner],['program',prefs.program],['license',prefs.license],['radius',radius?'עד '+radius+' ק״מ':''],['source',prefs.source?sources.find(x=>x[0]===prefs.source)?.[1]:''],['area',area?'אזור המפה':''],['keyword',keyword]]
+ let chips=[['category',prefs.category?categoryNames[prefs.category]:''],['reportOnly',prefs.reportOnly?'עם דיווח זמינות':''],['frame',prefs.frame?frameNames[prefs.frame]:''],['change',changeFilter?changeChoices.find(([k])=>k===changeFilter)[1]:''],['owner',prefs.owner],['program',prefs.program],['license',prefs.license],['radius',radius?'עד '+radius+' ק״מ':''],['source',prefs.source?sources.find(x=>x[0]===prefs.source)?.[1]:''],['area',area?'אזור המפה':''],['keyword',keyword]]
  let items=areaChips+chips.filter(c=>c[1]).map(([k,t])=>button('remove-filter',h(t)+icon('close'),'chip',k)).join('')
  $('#chips').innerHTML=items+((items||age!==-1||prefs.vacant||origin||prefs.order!=='auto')?button('reset','איפוס החיפוש','resetAll'):'')
  $('#filterBtn').classList.toggle('on',!!items)
@@ -653,7 +675,7 @@ function changeMode(v){
 }
 function reset(){
  changeFilter=''
- Object.assign(prefs,{scope:'',frame:'',owner:'',source:'',program:'',license:'',vacant:false,order:'auto',age:-1});age=-1;area=null;radius=0;dob='';clearQuery();remember();draw();window.scrollTo(0,0)
+ Object.assign(prefs,{scope:'',category:'',reportOnly:false,frame:'',owner:'',source:'',program:'',license:'',vacant:false,order:'auto',age:-1});age=-1;area=null;radius=0;dob='';clearQuery();remember();draw();window.scrollTo(0,0)
 }
 function clearQuery(){
  locationRequest++;origin=null;originHint=originLabel=keyword=query.value='';closeSuggestions();$('#clear').hidden=true
@@ -697,7 +719,7 @@ function suggest(){
  const local=q.length>2?nationalAddresses.suggest(q,localAddresses,addressScope,()=>{
   if(!opts.hidden&&query.value&&cursor<0)suggest()
  }):[]
- const output=centers.filter(d=>frameMatches(d,prefs.frame)&&(!allowed||allowed.has(d.city))&&(!prefs.owner||d.owner===prefs.owner)&&matches(d,parts))
+ const output=centers.filter(d=>matchesFilters(d,prefs)&&(!allowed||allowed.has(d.city))&&(!prefs.owner||d.owner===prefs.owner)&&matches(d,parts))
  const names=output.slice(0,3).map(d=>({center:key(d),name:d.name,type:d.city+' · '+key(d)}))
  const search={term:q,name:'חיפוש ברשימה',type:q}
  const coordinates=q.match(/^(3[0-3]\.\d+|29\.\d+)[,\s]+(3[4-6]\.\d+)$/)
@@ -828,7 +850,7 @@ document.addEventListener('click',e=>{
 })
 function details(d){
  const yr=notes.years[key(d)],website=branchWebsite(d),profileURL=publicCenter(key(d))
- const details=[['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['סוג מעון',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],...(d.kind==='family'?[['סמל משפחתון',h(d.symbol)]]:d.kind?[['סמל מוסד',h([d.moe,...(d.alsoMoe||[])].join(', '))]]:[['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')]]),...publicRows(d),...(!registryEntry(d).opened&&yr?[['שנת פתיחה',link(yr[1],h(yr[0])+' · eduGO')]]:[]),...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
+ const details=[['סוג מסגרת',h(MaonCategories.label(d))],['מפעיל',h(d.owner||'לא ידוע')],...(d.program?[['תוכנית',h(d.program)]]:[]),...(d.committee!=null?[['ועדת קבלה',d.committee?'מסומנת במאגר':'לא מסומנת במאגר']]:[]),['רישוי',d.license?h(d.license)+' · '+h(d.date):'אין מידע'],...(d.kind==='family'?[['סמל משפחתון',h(d.symbol)]]:d.kind?[['סמל מוסד',h([d.moe,...(d.alsoMoe||[])].join(', '))]]:[['סמל מעון',h(d.id||'לא אומת')],['סמל מוסד',h(d.moe||'לא אומת')]]),...publicRows(d),...(!registryEntry(d).opened&&yr?[['שנת פתיחה',link(yr[1],h(yr[0])+' · eduGO')]]:[]),...Object.entries(factLabels).map(([type,label])=>[label,fact(d,type,website)])]
  return `<div class="identity">${pal(pals.get(key(d))??0)}<div><b>${h(d.name)}</b><p class="locality">${icon('pin')}${h(addr(d))} ${origin?' · '+dist(d):''}</p>
  <div class="wrap">${profileURL?link(profileURL,'לעמוד המעון'+icon('ext'),'publicProfile'):''}
  ${d.supplemental?'':button('refresh',icon('refresh')+'רענון זמינות','linkbtn')}</div></div></div>
@@ -1059,11 +1081,13 @@ const shareSource=source=>['gallery','verified','phone','contact','site','direct
 function sharedLink(keys){
  if(keys.length)return homeURL+'#list='+keys.map(encodeKey).join(',')
  if(page==='updates')return homeURL+'#updates'
- if(page==='search'&&(prefs.scope||prefs.owner||prefs.frame||shareSource(prefs.source))){
+ if(page==='search'&&(prefs.scope||prefs.owner||prefs.category||prefs.reportOnly||prefs.frame||shareSource(prefs.source))){
   const filters=new URLSearchParams()
   if(prefs.scope)areaIndex.append(filters,prefs.scope)
   if(prefs.owner)filters.set('owner',prefs.owner)
+  if(prefs.category)filters.set('category',prefs.category)
   if(prefs.frame)filters.set('frame',prefs.frame)
+  if(prefs.reportOnly)filters.set('report','1')
   if(shareSource(prefs.source))filters.set('source',prefs.source)
   filters.set('age',age)
   filters.set('free',+prefs.vacant)
@@ -1075,7 +1099,7 @@ function sharing(keys=[],single=false){
  shareKeys=[...new Set(keys.filter(k=>item(k)))]
  const general=!shareKeys.length
  const publicURL=single&&shareKeys.length===1?publicCenter(shareKeys[0]):''
- const areaName=page==='search'?[prefs.scope?areaIndex.title(prefs.scope,true):'',prefs.owner,frameNames[prefs.frame]&&prefs.frame?frameNames[prefs.frame]:'',shareSource(prefs.source)?sources.find(x=>x[0]===prefs.source)[1]:''].filter(Boolean).join(' · '):''
+ const areaName=page==='search'?[prefs.scope?areaIndex.title(prefs.scope,true):'',prefs.owner,categoryNames[prefs.category]&&prefs.category?categoryNames[prefs.category]:'',prefs.reportOnly?'עם דיווח זמינות':'',frameNames[prefs.frame]&&prefs.frame?frameNames[prefs.frame]:'',shareSource(prefs.source)?sources.find(x=>x[0]===prefs.source)[1]:''].filter(Boolean).join(' · '):''
  const saved=centers.filter(d=>isSaved(key(d))).map(key)
  const chooseButtons=(saved.length?button('share-saved','מועדפים ('+saved.length+')','soft'):'')+(compare.length?button('share-compare','השוואה ('+compare.length+')','soft'):'')
  dialog('share',general?(page==='updates'?'שיתוף עדכונים':'שיתוף המפה'):publicURL?'שיתוף המעון':'שיתוף רשימה',`<div class="stack">
@@ -1122,13 +1146,15 @@ function hashPage(){
   else toast('המעון אינו מופיע בנתונים הנוכחיים. אפשר לחפש לפי יישוב או שם.')
   return
  }
- if(/^(?:town|district|council|subdistrict|owner|frame|source)=/.test(hash)){
+ if(/^(?:town|district|council|subdistrict|owner|frame|category|report|source)=/.test(hash)){
   const p=new URLSearchParams(hash),scope=areaIndex.parse(p),owner=p.get('owner')||''
   const frame=Object.hasOwn(frameNames,p.get('frame'))?p.get('frame'):'',source=shareSource(p.get('source'))?p.get('source'):''
-  if(scope!==null&&(scope||owner||frame||source)&&(!owner||owners.includes(owner))){
+  const category=Object.hasOwn(categoryNames,p.get('category'))?p.get('category'):'',reportOnly=p.get('report')==='1'
+  if(scope!==null&&(scope||owner||frame||source||category||reportOnly)&&(!owner||owners.includes(owner))){
    age=prefs.age=['0','1','2'].includes(p.get('age'))?+p.get('age'):-1
    dob='';changeFilter=''
-   Object.assign(prefs,{frame,owner,vacant:p.get('free')==='1',source,license:'',program:'',order:'auto'})
+   Object.assign(prefs,{category,reportOnly,frame,owner,vacant:p.get('free')==='1',source,license:'',program:'',order:'auto'})
+   normalizeFilters()
    history.replaceState(null,'',homeURL)
    return setScope(scope,true)
   }
@@ -1494,11 +1520,13 @@ function about(){
 function changeAge(i){age=prefs.age=i;remember();draw(!area)}
 function showPoint(d){
  const keep=visible.includes(d)
- if(!keep){changeFilter='';prefs.frame=prefs.owner=prefs.program=prefs.license=prefs.scope='';prefs.source='';prefs.vacant=false;area=null;keyword='';query.value=originLabel;radius=0}
+ if(!keep){changeFilter='';prefs.reportOnly=false;prefs.category=prefs.frame=prefs.owner=prefs.program=prefs.license=prefs.scope='';prefs.source='';prefs.vacant=false;area=null;keyword='';query.value=originLabel;radius=0}
  navigate('map');requestAnimationFrame(()=>{mapView?.focus(d);if(!keep)toast('הסינון הורחב כדי להציג את המעון שנבחר')})
 }
 const actions={
- framework:v=>selectFrame(v),
+ category:v=>changeCategory(v),
+ 'only-private':()=>toggleFlag('private'),
+ 'only-reported':()=>toggleFlag('reported'),
  ...window.Community?.actions,
  ...window.Searches?.actions,
  ...window.SearchComfort?.actions,
@@ -1525,14 +1553,14 @@ const actions={
  'week-more':()=>{weekLimit+=pageSize;drawOther();focusOn($$('.weekRows a')[weekLimit-pageSize])},
  'week-search':()=>{
   changeFilter='';dob='';age=prefs.age=weekAge
-  Object.assign(prefs,{frame:'',owner:'',program:'',license:'',source:'',order:'free',vacant:true})
+  Object.assign(prefs,{category:'',reportOnly:false,frame:'',owner:'',program:'',license:'',source:'',order:'free',vacant:true})
   setScope(areaIndex.pack(areaIndex.keys(weekScope)),true)
  },
  'week-retry':()=>loadArchive(true),
- 'apply-filters':()=>{changeFilter=$('#changeFilter').value;if(filledFilter(changeFilter))prefs.vacant=false;radius=+$('#radius').value;if(JSON.stringify(prefs.scope)!==JSON.stringify($('#scope').selection))countTowns($('#scope').selection);prefs.scope=areaIndex.pack(areaIndex.keys($('#scope').selection));chooseFrame($('#frameSelect').value);prefs.owner=$('#owner').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
+ 'apply-filters':()=>{changeFilter=$('#changeFilter').value;if(filledFilter(changeFilter))prefs.vacant=false;radius=+$('#radius').value;if(JSON.stringify(prefs.scope)!==JSON.stringify($('#scope').selection))countTowns($('#scope').selection);prefs.scope=areaIndex.pack(areaIndex.keys($('#scope').selection));prefs.category=$('#categorySelect').value;prefs.reportOnly=$('#reportSelect').checked;prefs.frame=$('#frameSelect').value;normalizeFilters();prefs.owner=$('#owner').value;prefs.program=$('#program').value;prefs.license=$('#license').value;prefs.order=$('#order').value;prefs.source=$('#source').value;area=null;closeDialog();remember();draw()},
  'apply-age':()=>{dob=$('#birth').value;const x=ageForDOB(dob);if(x.age===-1)return;closeDialog();changeAge(x.age);toast(x.message,6000)},
  'clear-age':()=>{dob='';closeDialog();changeAge(-1)},
- 'remove-filter':v=>{if(v==='change')changeFilter='';else if(v==='radius')radius=0;else if(v==='area')area=null;else if(v==='keyword'){keyword='';query.value=originLabel}else prefs[v]=v==='order'?'auto':'';remember();draw(!area)},
+ 'remove-filter':v=>{if(v==='change')changeFilter='';else if(v==='radius')radius=0;else if(v==='area')area=null;else if(v==='keyword'){keyword='';query.value=originLabel}else prefs[v]=v==='order'?'auto':v==='reportOnly'?false:'';remember();draw(!area)},
  fav:k=>toggle(k,'fav'),compare:k=>toggle(k,'compare'),review:k=>openCenter(k,'evidence'),open:k=>openCenter(k),track:k=>openCenter(k,'track'),
  tab:t=>openCenter(selectedKey,t),locate:k=>showPoint(item(k)),
  'remove-notes':()=>dialog('confirm','מחיקת המעקב',`<p>למחוק את ההערות, הסטטוס ורשימת הבדיקה של ${h(item(selectedKey).name)}? סימון המועדף יישמר.</p><div class="actionline">${button('delete-track','מחיקה','danger')+button('track','ביטול','soft',selectedKey)}</div>`),
@@ -1558,7 +1586,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('article[data-k]');if(el)openCenter(el.dataset.k)
  }
 })
-$('#vacant').onchange=e=>{prefs.vacant=e.target.checked;if(prefs.vacant&&filledFilter(changeFilter))changeFilter='';remember();draw(!area)}
+$('#vacant').onchange=e=>{prefs.vacant=e.target.checked;if(prefs.vacant)allowReports();if(prefs.vacant&&filledFilter(changeFilter))changeFilter='';remember();draw(!area)}
 
 $('#csv').onchange=e=>{const f=e.target.files[0];if(f){closeDialog();refresh(f)}e.target.value=''}
 document.addEventListener('input',e=>{
@@ -1625,7 +1653,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.1.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.1.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1678,7 +1706,7 @@ function group(ds){
  const tip=town?'<p class="help">חלק מהסימונים מציינים מרכז יישוב בלבד. בדקו את המיקום מול המסגרת.</p>':''
  const search=ds.length>20?'<label>חיפוש בקבוצה לפי שם, מפעיל או סמל<input type="search" id="clusterQuery" autocomplete="off"></label><p class="help" id="clusterCount" role="status"></p>':''
  const label=d=>d.kind==='family'?'סמל משפחתון '+d.symbol:d.kind?'סמל מוסד '+d.moe:'סמל '+(d.id||'לא אומת')
- const rows=matches=>matches.map(d=>button('open','<span><strong>'+h(d.name)+'</strong><small>'+h(addr(d))+' · '+h(label(d))+'</small><small>'+h(approx(d))+'</small></span><b class="'+(d.free?'':'none')+'">'+placeLabel(d)+'</b>'+icon('left'),'townRow',key(d))).join('')
+ const rows=matches=>matches.map(d=>button('open','<span><strong>'+h(d.name)+'</strong><small>'+h(MaonCategories.label(d))+' · '+h(addr(d))+' · '+h(label(d))+'</small><small>'+h(approx(d))+'</small></span><b class="'+(d.free?'':'none')+'">'+placeLabel(d)+'</b>'+icon('left'),'townRow',key(d))).join('')
  dialog('group',countLabel(ds.length)+' באזור הזה',tip+search+'<div class="groupResults">'+rows(ds)+'</div>')
  if(search)$('#clusterQuery').oninput=e=>{
   const parts=terms(e.target.value),found=ds.filter(d=>matches(d,parts))
