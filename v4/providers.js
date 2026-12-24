@@ -43,7 +43,7 @@ window.Providers=(()=>{
  }
  function gallery(k){
   const list=photos(k)
-  return list.length?'<div class="pvGallery">'+list.map((p,i)=>'<button type="button" data-pv="expand" data-photo="'+i+'" aria-label="הגדלת תמונה · '+h(p.caption)+'"><img data-img="'+h(p.id)+'" alt=""><span>'+h(p.caption)+'</span></button>').join('')+'</div><small>תמונות שפרסם נציג המסגרת באישור מנהל האתר. יש לוודא את המצב הנוכחי בביקור.</small>':''
+  return list.length?'<p class="pvCount">תמונות מנציג המסגרת · '+list.length+'</p><div class="pvGallery">'+list.map((p,i)=>'<button type="button" data-pv="expand" data-photo="'+i+'" aria-label="הגדלת תמונה · '+h(p.caption)+'"><img data-img="'+h(p.id)+'" loading="lazy" alt="'+h(p.caption)+'"><span>'+h(p.caption)+'</span></button>').join('')+'</div><small>תמונות שפרסם נציג המסגרת באישור מנהל האתר. יש לוודא את המצב הנוכחי בביקור.</small>':''
  }
  function render(root){
   const k=root.dataset.provider,area=root.querySelector('.pvRemote')

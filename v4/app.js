@@ -116,15 +116,15 @@ const isOrg=s=>['מידע מהמפעיל','פרסום הרשות','פרסום ה
 function hasSource(d,type){
  if(type==='gallery')return hasGallery(d)
  if(type==='verified')return Providers.verified(key(d))
- if(type==='phone')return hasPhone(d)||!!(d.office?.phone||d.municipal?.phone||extraSources?.reviewed?.[d.id]?.phone)
- if(type==='contact')return !!(d.contactUrl||d.office?.url||d.municipal?.url||d.website||extraSources?.reviewed?.[d.id]?.url)
+ if(type==='phone')return !!window.MaonGuide?.fields(d,'phone')||hasPhone(d)||!!(d.office?.phone||d.municipal?.phone||extraSources?.reviewed?.[d.id]?.phone)
+ if(type==='contact')return !!window.MaonGuide?.fields(d,'website')||!!(d.contactUrl||d.office?.url||d.municipal?.url||d.website||extraSources?.reviewed?.[d.id]?.url)
  if(type==='supplement')return !!d.supplemental
  if(!type)return true
  if(type==='directory')return !!(extra(d).directory||extra(d).listing||notes.refs[key(d)]?.length)
  if(type==='site')return !!branchWebsite(d)
  if(type==='directions')return d.kind?!!ListingContact.route(d,d.office):!!MaonContact.route(d,extra(d).caution)
  if(type==='address')return d.level==='exact'&&!extra(d).caution
- if(type==='hours'){const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
+ if(type==='hours'){if(window.MaonGuide?.get(d)?.edit?.fields.hours||window.MaonGuide?.get(d)?.items?.some(b=>b.fields.hours&&b.scope==='branch'))return true;const f=factsFor(d,'hours');return !!f&&f.scope!=='network'&&!/תקנון/.test(f.by)}
  if(type==='channels')return networks(d).length>0
  const filter={reviews:isReview,media:s=>s.kind==='כתבה',posts:isPost,operator:isOrg,testimonials:s=>s.kind==='עדות באתר הרשת',all:()=>true}
  return stories(d).some(filter[type]||(()=>true))
@@ -248,6 +248,7 @@ function withSupplement(rows){
 function indexCenters(){
  reported=centers
  centers=withSupplement(reported)
+ if(window.MaonGuide)centers=centers.map(d=>MaonGuide.correct(d))
  Insights.capture(reported,localFile,read,save)
  towns.clear();searchText.clear();setPals()
  for(const d of centers){
@@ -354,6 +355,7 @@ function scoreBlock(d,expanded=false){
  <div class="wrap">${button('track',icon('check')+'עדכון לאחר בירור','linkbtn',key(d))}${button('profile','עריכת ההעדפות','linkbtn')}</div></div></details>`
 }
 function calc(){
+ window.MaonJourney?.sync()
  computeMatches()
  if(!currentMatch()&&prefs.order==='match')prefs.order='auto'
  if(!origin&&prefs.order==='name')prefs.order='auto'
@@ -374,6 +376,7 @@ function calc(){
   if(origin&&radius&&d.distance>radius*1000)return false
   if(area&&(!d.pos||d.pos[0]<area[0]||d.pos[1]<area[1]||d.pos[0]>area[2]||d.pos[1]>area[3]))return false
   if(!hasSource(d,prefs.source))return false
+  if(window.MaonJourney&&!window.MaonJourney.matches(d))return false
   const type=MaonCategories.id(d),ok=!prefs.category||type===prefs.category
   const frameOK=frameMatches(d,prefs.frame),reportOK=!needsReport(prefs)||isReported(d)
   if(ok&&reportOK&&privateFlag(d))privateCount++
@@ -601,6 +604,8 @@ function card(d,tracking=false){
  ${frameTags(d)}<div class="badge">${label}</div></div>
  ${ib('fav','heart',(fav?'הסרה מהמועדפים':'שמירה במועדפים')+' · '+titleLabel(d),k,fav?'loved':'')}</div>
  ${counts}
+ ${window.MaonGuide?.stamp(MaonGuide.get(d))||''}
+ ${!tracking&&page==='search'?window.MaonJourney?.summary(d)||'':''}
  ${d.kind?ListingContact.quick(d,d.office,d.municipal):''}
  ${scoreBlock(d)}
  ${!d.supplemental&&archive&&typeof TrendView!=='undefined'?(Insights.badge(Timeline.points(archive,d),age)||TrendView.badge(Timeline.points(archive,d),age)):''}
@@ -674,6 +679,7 @@ function changeMode(v){
  })
 }
 function reset(){
+ window.MaonJourney?.clear(false)
  changeFilter=''
  Object.assign(prefs,{scope:'',category:'',reportOnly:false,frame:'',owner:'',source:'',program:'',license:'',vacant:false,order:'auto',age:-1});age=-1;area=null;radius=0;dob='';clearQuery();remember();draw();window.scrollTo(0,0)
 }
@@ -796,6 +802,8 @@ const factLabels={hours:'שעות פעילות',shelter:'מיגון',ratio:'יח
 // A source for opening hours may be a rulebook or directory. Promote only
 // links identified as the specific branch's own page in the source data.
 function branchWebsite(d){
+ const edited=window.MaonGuide?.get(d)?.edit?.fields.website
+ if(edited&&MaonGuide.safe(edited))return edited
  if(d.kind)return d.symbol?'':d.website||d.office?.url||''
  const official=extra(d).website
  if(official&&/^https:\/\//i.test(official))return official
@@ -814,7 +822,7 @@ function navigation(d,website){
  if(d.kind)return ListingContact.panel(d,d.office,d.municipal)
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
  const route=content=>ListingContact.supplement(extraSources?.reviewed?.[d.id])+`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
- const routeLinks=MaonContact.route(d,extra(d).caution)
+ const routeLinks=MaonContact.route(d,d.caution||extra(d).caution)
  if(!routeLinks)return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
  return route(link(routeLinks.waze,icon('nav')+'Waze','soft')+link(routeLinks.maps,icon('map')+'Google Maps','soft')+site)
 }
@@ -857,7 +865,9 @@ function details(d){
  ${approx(d)||d.note||extra(d).caution?'<p class="warn">'+h([approx(d),d.note,extra(d).caution].filter(Boolean).join(' · '))+'</p>':''}
  ${frameTags(d)}${d.kind?navigation(d,website)+ageStats(d):ageStats(d)+navigation(d,website)}${d.pos?button('locate',icon('pin')+(d.level==='town'?'הצגת מרכז היישוב במפה':'הצגה על המפה'),'linkbtn',key(d)):''}
 
+ ${window.MaonJourney?.panel(d)||''}
  ${d.kind?frameSource(d):d.supplemental?'<p class="help">כרטיס מידע משלים מגרסת הדרום. פרטי הפעילות לא אומתו לשנת תשפ״ז. יש לברר אותם ישירות מול המפעיל.</p>':window.AlertControls?.entryPoint(d)||''}
+ ${window.MaonGuide?.panel(MaonGuide.get(d))||''}
  ${providerCard(d)}
  ${window.Community?.panel(d)||''}
  ${scoreBlock(d)}
@@ -888,7 +898,7 @@ function publicText(txt){
  }).join('')
 }
 function evidence(d){
- if(d.kind)return frameTags(d)+frameSource(d,true)+providerCard(d)
+ if(d.kind)return frameTags(d)+frameSource(d,true)+providerCard(d)+(window.MaonGuide?.panel(MaonGuide.get(d))||'')
  const k=key(d),term=(d.name.startsWith('מעון')?'':'מעון ')+d.name+(d.name.includes(d.city)?'':' '+d.city)
  const q=encodeURIComponent(term), google=extra=>'https://www.google.com/search?q='+encodeURIComponent(extra+' '+term)
  const refs=[...new Set([...(notes.refs[k]||[]),extra(d).directory].filter(Boolean))].map(u=>link(u,u.includes('baderechlagan')?'בדרך לגן':u.includes('edudata')?'מפתח החינוך':u.includes('edugo')?'eduGO':'Israel.com','soft'))
@@ -917,6 +927,7 @@ function evidence(d){
  const search=`<details class="searchweb"><summary>חיפוש נוסף ברשתות ובחדשות</summary><p class="help">חיפוש חיצוני לפי ״${h(term)}״. ייתכן שתידרש כניסה לחשבון. כדאי לבדוק את הכתובת ואת שם המפעיל בכל תוצאה.</p><div class="wrap">${urls.map(([url,t])=>link(url,t+icon('ext'),'soft')).join('')}</div></details>`
  return `<p class="help">${h(titleLabel(d))} · ${d.id?'סמל '+h(d.id):'סמל לא מאומת'}<br>${h(addr(d))}${stories(d).length||refs.length?' · איסוף מקורות עד '+h(extension?.checked||notes.reviewed):''}</p>
  ${window.Community?.panel(d)||''}
+ ${groups.reviews.length||groups.positive.length?'<p class="mkCount">'+new Set([...groups.reviews,...groups.positive].map(s=>s.url)).size+' מקורות עם חוות דעת חיצוניות</p>':'<p class="help">אין כרגע חוות דעת חיצונית משויכת. עדויות המפעיל מוצגות בנפרד.</p>'}
  ${social}${search}
  ${section(groups.posts,'פוסטים וסרטונים','posts')}
  ${section(groups.positive,'מה ההורים אהבו','positive')+section(groups.critical,'מה כדאי לשפר','critical')+section(groups.reviews,'חוות דעת ודירוגים','reviews')}
@@ -1349,6 +1360,7 @@ async function maybeRefresh(){
 document.addEventListener('visibilitychange',maybeRefresh)
 window.addEventListener('pageshow',maybeRefresh)
 function clearPrivateViews(){
+ window.MaonJourney?.clear(false)
  window.Insights?.reset()
  window.Searches?.reset()
  sessionMatch=null;scores.clear();gains.clear()
@@ -1653,7 +1665,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.1.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.4.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1717,13 +1729,18 @@ function group(ds){
 function buildMap(){
  if(mapView||!ready)return
  try{
-  mapView=initMapView(null,{group,searches:()=>Searches.open(),open:d=>openCenter(key(d)),setPoint:p=>{setOrigin(p,'נקודה במפה','');toast('נקודת המוצא עודכנה')},
+  mapView=initMapView(null,{group,searches:()=>Searches.open(),open:d=>openCenter(key(d)),setPoint:p=>{
+   setOrigin(p,'נקודה במפה','');toast('נקודת המוצא עודכנה')
+   if($('#journey details[open]'))requestAnimationFrame(()=>requestAnimationFrame(()=>$('#journey summary')?.scrollIntoView({block:'center'})))
+  },
   area:b=>{area=b;draw(!b);toast(b?countLabel(visible.length)+' באזור שנבחר':'סינון המפה בוטל')}})
  }catch(e){window.MaonMetrics?.error('map');console.error(e);toast('המפה לא נטענה. ניתן להמשיך ברשימה.')}
 }
 window.addEventListener('provider-status',()=>{if(ready&&page==='search')draw(false)})
 async function init(){
  loadArchive()
+ const guideData=asset('guides-data').catch(()=>({}))
+ const edits=window.MaonGuide?.updates()
  const extended=Promise.all([asset('listings'),asset('sources')]).catch(()=>null)
  const [data,g,n,c,f,reg,extraData,south,places]=await Promise.all(['snapshot','towns','../notes','../fixes','../facts','registry','branches','supplement','regions'].map(asset))
  const found=await extended
@@ -1755,10 +1772,30 @@ async function init(){
    else{validateVacancySnapshot(saved,data);logChanges(vacancyChanges(saved,data))}
   }catch{lastCheck=0}
  }
+ const profiles=await guideData
+ window.MaonGuide?.load(profiles)
  snapshot(centers)
  indexCenters();reconcile()
  if(sizeSmall()&&mode==='split')mode='list'
  ready=true;$('#refresh').disabled=false
+ edits?.then(list=>{
+  if(!list.length)return
+  MaonGuide.merge(profiles,list)
+  for(const d of centers){
+   const section=MaonGuide.get(d)
+   if(section?.edit?.fields.category)MaonCategories.apply(d,section.edit.fields.category)
+  }
+  centers=centers.map(d=>MaonGuide.correct(d))
+  draw()
+  if(modal.open&&currentModal==='center'&&tab==='details'){
+   const el=mb.querySelector('[data-guide]'),section=profiles[selectedKey]
+   if(el&&section?.edit){
+    const savedScroll=mb.scrollTop
+    openCenter(selectedKey,tab)
+    mb.scrollTop=savedScroll
+   }
+  }
+ }).catch(()=>{})
  window.FamilyBoard?.init({
   api:'https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4',
   getCenters:()=>localFile?withSupplement(publicSnapshot):centers,
@@ -1769,6 +1806,20 @@ async function init(){
  Searches.init()
  window.SavedAlerts?.queue()
  if(currentMatch()&&prefs.order==='match'&&!location.hash)matchOrigin()
+ window.MaonJourney?.init({
+  points:()=>{
+   const p=currentMatch()
+   return {home:p?.home,work:p?.work,homeApprox:p?.homeApprox,workApprox:p?.workApprox,origin,originApprox:!!originHint}
+  },
+  caution:d=>extra(d).caution,
+  changed:()=>{
+   area=null
+   if(window.MaonJourney.geometry())radius=0
+   draw()
+  },
+  profile:editProfile,
+  pick:()=>{navigate('map');mapView?.pick(true)}
+ })
  if(location.hash)hashPage();else draw()
  online()
 }

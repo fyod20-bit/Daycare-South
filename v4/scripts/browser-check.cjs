@@ -84,6 +84,35 @@ async function test(){
   await page.fill('#query','אשקלון')
   await find('#list button').click()
   assert((await find('#meta').innerText()).includes('אשקלון'))
+  await go('/#daycare=22117','#modal [data-guide="22117"]')
+  assert((await find('#modal .mkGuide').innerText()).includes('מחיר לחודש'))
+  const checked=await page.evaluate(()=>{
+   const ash=centers.filter(d=>d.city==='אשקלון')
+   for(const d of ash){
+    const node=document.createElement('div')
+    node.innerHTML=details(d)
+    if(node.querySelector('[data-guide]')?.dataset.guide!==key(d)||!card(d).includes('mkCount'))throw Error('Incomplete card '+key(d))
+   }
+   return ash.length
+  })
+  console.log(checked+' Ashkelon cards rendered')
+  assert(checked>0)
+  await page.setViewportSize({width:320,height:800})
+  await go('/care/p86769/','[data-guide="p86769"]')
+  await find('.mkGuide summary').click()
+  assert(await find('.mkGuide li').isVisible())
+  await go('/care/f11032/','[data-guide="f11032"]')
+  assert.equal(await page.locator('.mkGuide a[href^="tel:"]').count(),0)
+  assert((await find('.mkGuide').innerText()).includes('הנחיות כלליות'))
+  const guides=JSON.parse(fs.readFileSync(path.join(root,'guides-data.json'),'utf8'))
+  const edit={id:'22117',stamp:guides['22117'].stamp,source:'https://example.org/',checked:'2026-12-01',scope:'branch',fields:{hours:'בדיקת פרסום',phone:'08-5555555',address:'כתובת בדיקה שונה'}}
+  await page.route('**/v4/curated',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{ok:true,updates:[edit]}}))
+  await go('/daycares/22117/','.mkGuide.mkEdited')
+  assert((await find('.mkGuide').innerText()).includes('בדיקת פרסום'))
+  await go('/#daycare=22117','#modal [data-guide="22117"]')
+  await page.waitForFunction(()=>document.querySelector('#modal .mkGuide')?.innerText.includes('בדיקת פרסום'))
+  assert(await page.evaluate(()=>!item('22117').pos&&item('22117').phone==='08-5555555'&&item('22117').addr==='כתובת בדיקה שונה'))
+  assert.equal(await page.locator('#modal .route a[href*="waze"]').count(),0)
   assert.deepEqual(errors,[])
   console.log('Mobile and desktop contact search, draft validation and profile parity passed.')
  }finally{await browser.close()}

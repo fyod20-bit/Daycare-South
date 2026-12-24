@@ -26,6 +26,7 @@ own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unifie
 own.push('searches.js','searches.css','insights.js','insights.css','comfort.js','comfort.css')
 own.push('review.js','manage.js','manage.css','manage.html')
 own.push('categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
+own.push('guide.css','guide.js','journey.js','journey.css')
 own.push('contact.js','community.js','community.css','metrics.js')
 const html = read('index.html')
  .replaceAll('"../','"shared/')
@@ -45,7 +46,7 @@ const entries = new Map([
  ['info.html',info],['info.css',infoCss],
  ['index.html',html],['app.js',app],['places.txt',read('PLACES.md')],
  ['_redirects','/v4 / 302\n/v4/ / 302\n'],
- ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://opendata.hasadna.org.il https://storage.googleapis.com https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4/; worker-src \'self\'; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
+ ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://routing.openstreetmap.de https://opendata.hasadna.org.il https://storage.googleapis.com https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4/; worker-src \'self\'; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
 ])
 for(const f of shared)entries.set('shared/'+f,fs.readFileSync(path.join(root,f)))
 entries.set('shared/lookout.webp',fs.readFileSync(path.join(v4,'directory/bear.webp')))
@@ -65,6 +66,9 @@ entries.set('listings.json',JSON.stringify(listings))
 const {sources,catalog}=require('./review.cjs').prepare(additionalRows,listings,rows)
 entries.set('sources.json',JSON.stringify({...JSON.parse(read('listings/sources.json')),...sources}))
 entries.set('review-index.json',JSON.stringify(catalog))
+const guides=require('./guide.cjs').compile([...rows,...listings,...JSON.parse(read('supplement.json'))],sources,catalog)
+entries.set('guides-data.json',JSON.stringify(guides.data))
+entries.set('guides-index.json',JSON.stringify(guides.index))
 if(catalog.skipped.length)console.warn('Stale contact revisions pending review: '+catalog.skipped.length)
 for(const [,url] of (html+info).matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)){
  if(!/^(https:\/\/|mailto:|\.\/$)/.test(url))assert(entries.has(url),'Unpublished resource '+url)
