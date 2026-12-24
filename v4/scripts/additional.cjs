@@ -24,7 +24,7 @@ const placement = (r,family) => {
   if (r.level==='near') return 'המיקום משוער. קישורי הניווט פותחים חיפוש כתובת.'
   return ''
 }
-function page(r,version,contacts) {
+function page(r,version,contacts,municipal) {
   const office=listingContact.lookup(r,contacts)
   const family = r.kind==='family'
   const id = r.id, label = kinds[r.kind]
@@ -91,7 +91,7 @@ ${['directory','contact','care','listing-contact','providers'].map(file=>'<scrip
 <div class="shareCenter"><button type="button" id="share" hidden>שיתוף</button><span role="status" id="shared"></span></div></div>
 <div class="centerName"><i class="pal p${Number(id.slice(1))%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
 <p>${h([address && (family?'אזור ':'')+address,r.city].filter(Boolean).join(', '))}</p></div></div>
-${dial}${listingContact.panel(r,office)}
+${dial}${listingContact.panel(r,office,r.moe?municipal?.[r.city]:null)}
 ${links?'<div class="actions directions">'+links+'</div>':''}
 ${caution?'<p class="placeNote">'+h(caution)+'</p>':''}
 </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>
@@ -117,13 +117,13 @@ ${gallery?'<div class="actions">'+gallery+'</div><p class="muted">התמונות
 </div></div></main>
 <footer><div class="wrap"><nav aria-label="מידע ועזרה"><a href="/info#contact">יצירת קשר ותיקונים</a><a href="/info#privacy">פרטיות</a><a href="/info#accessibility">נגישות</a><a href="/info#terms">תנאי שימוש</a><a href="/info#sources">מקורות ורישיונות</a></nav><p>מעון קרוב · גרסה ${version}</p></div></footer></body></html>`
 }
-module.exports = (entries,rows,version,contacts) => {
+module.exports = (entries,rows,version,contacts,municipal) => {
   assert(/^\d+\.\d+\.\d+$/.test(version))
   for (const r of rows) {
     assert(Object.hasOwn(kinds,r.kind) && (r.kind==='family'?/^f\d+$/:/^p\d+$/).test(r.id))
     const path='care/'+r.id+'/index.html'
     assert(!entries.has(path),'Duplicate listing '+r.id)
-    const html=page(r,version,contacts)
+    const html=page(r,version,contacts,municipal)
     assert(!mobile.test(html),'Mobile number in generated page '+r.id)
     entries.set(path,html)
   }

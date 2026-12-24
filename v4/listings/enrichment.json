@@ -1,0 +1,365 @@
+{
+  "cities": {
+    "תל אביב-יפו": {
+      "url": "https://www5.tel-aviv.gov.il/tlvforms/tlvpublicpetition/default.aspx?st=203",
+      "webLabel": "פנייה למחלקת לידה עד שלוש בעירייה",
+      "checked": "24.12.2026"
+    },
+    "רחובות": {
+      "url": "https://www.rehovot.muni.il/גיל-ינקות/",
+      "webLabel": "המחלקה העירונית לגיל הרך",
+      "checked": "24.12.2026",
+      "phone": "08-9392152",
+      "label": "בירור במחלקה העירונית"
+    },
+    "חיפה": {
+      "url": "https://www.haifa.muni.il/culture/young/early-childhood/",
+      "webLabel": "היחידה העירונית לגיל הרך",
+      "checked": "24.12.2026"
+    },
+    "אשדוד": {
+      "url": "https://www.ashdod.muni.il/he-il/אתר-העיר/חינוך/גני-ילדים/גיל-הרך-לידה-עד-שלוש/מעונות-הגיל-הרך/",
+      "webLabel": "מדריך המעונות של העירייה",
+      "checked": "24.12.2026"
+    },
+    "נתניה": {
+      "url": "https://www.netanya.muni.il/Residents/Education/Preschool/Pages/birth3.aspx",
+      "webLabel": "מחלקת לידה עד שלוש בעירייה",
+      "checked": "24.12.2026"
+    },
+    "מודיעין-מכבים-רעות": {
+      "url": "https://www.modiin.muni.il/ModiinMobile/ChannelArticle?PageID=809_1182",
+      "webLabel": "תוכנית פסיעות העירונית (2025)",
+      "checked": "24.12.2026"
+    },
+    "בת ים": {
+      "url": "https://www.bat-yam.muni.il/he/1222/",
+      "webLabel": "רשימת מעונות לפי סמל בעירייה",
+      "checked": "24.12.2026"
+    },
+    "כפר סבא": {
+      "url": "https://kfar-saba.muni.il/2684/",
+      "webLabel": "רשימת מעונות פרטיים באתר העירייה (תשפ״ו)",
+      "checked": "24.12.2026"
+    },
+    "עפולה": {
+      "url": "https://www.afula.muni.il/he/800/",
+      "webLabel": "מדריך המעונות והמשפחתונים בעירייה",
+      "checked": "24.12.2026"
+    },
+    "גבעת שמואל": {
+      "url": "https://givat-shmuel.muni.il/duplicated-1725973135/",
+      "webLabel": "מסגרות ורשימת המעונות בעירייה",
+      "checked": "24.12.2026"
+    },
+    "בית שמש": {
+      "url": "https://www.betshemesh.muni.il/101336/",
+      "webLabel": "מדריך מעונות פרטיים בעירייה",
+      "checked": "24.12.2026"
+    },
+    "יבנה": {
+      "url": "https://www.yavne.muni.il/duplicated-1770107245/",
+      "webLabel": "מדריך מסגרות לידה עד 3 בעירייה",
+      "checked": "24.12.2026"
+    },
+    "הרצליה": {
+      "url": "https://edu.herzliya.muni.il/מחלקת-לידה-עד-3/",
+      "webLabel": "מחלקת לידה עד 3 בעירייה",
+      "checked": "24.12.2026"
+    },
+    "הוד השרון": {
+      "url": "https://www.hod-hasharon.muni.il/פרטי-קשר/",
+      "webLabel": "מחלקת חינוך לטף בעירייה",
+      "checked": "24.12.2026",
+      "phone": "09-8894327",
+      "label": "בירור במחלקה העירונית"
+    },
+    "ראשון לציון": {
+      "url": "https://www.rlz-edu.org.il/?CategoryID=1579",
+      "webLabel": "לידה עד 3 בפורטל החינוך העירוני",
+      "checked": "24.12.2026"
+    },
+    "קריית גת": {
+      "url": "https://www.qiryat-gat.muni.il/חינוך-0-3/",
+      "webLabel": "מידע וחוברת מעונות בעירייה",
+      "checked": "24.12.2026"
+    },
+    "אופקים": {
+      "url": "https://www.ofaqim.muni.il/מעונות-יום-ומשפחתונים/",
+      "webLabel": "מידע עירוני על מעונות ומשפחתונים",
+      "checked": "24.12.2026"
+    },
+    "נתיבות": {
+      "url": "https://www.netivot.muni.il/רשימת-מעונות/",
+      "webLabel": "רשימת מעונות לפי סמל בעירייה",
+      "checked": "24.12.2026"
+    },
+    "כרמיאל": {
+      "url": "https://www.karmiel.muni.il/residents/education/מעונות-2/",
+      "webLabel": "רשימת מעונות בעירייה",
+      "checked": "24.12.2026"
+    },
+    "שוהם": {
+      "url": "https://www.shoham.muni.il/מעונות-היום-בשהם/",
+      "webLabel": "רשימת מעונות במועצה",
+      "checked": "24.12.2026"
+    },
+    "גני תקווה": {
+      "url": "https://www.ganeytikva.org.il/גיל-הרך-לידה-עד-3/",
+      "webLabel": "לידה עד שלוש בעירייה",
+      "checked": "24.12.2026"
+    },
+    "אילת": {
+      "url": "https://eilat.muni.il/הגיל-הרך/",
+      "webLabel": "מחלקת הגיל הרך וחוברת רישום בעירייה",
+      "checked": "24.12.2026",
+      "phone": "08-6367831",
+      "label": "בירור במחלקה העירונית"
+    },
+    "חריש": {
+      "url": "https://www.harish.muni.il/edu/daycare/",
+      "webLabel": "מדריך מעונות ופנייה למחלקה בעירייה",
+      "checked": "24.12.2026"
+    },
+    "טבריה": {
+      "url": "https://www.tiberias.muni.il/council_services/toshav/edu/",
+      "webLabel": "מידע עירוני ורישום למעונות",
+      "checked": "24.12.2026"
+    }
+  },
+  "orgs": [
+    {
+      "owner": "החברה למתנסים בעמ",
+      "cities": [
+        "גבעת שמואל",
+        "חדרה",
+        "שגב שלום",
+        "ירושלים",
+        "בית שאן",
+        "נתניה",
+        "להבים",
+        "חולון",
+        "בת ים"
+      ],
+      "url": "https://www.matnasim.org.il/contact",
+      "webLabel": "פנייה לחברה למתנ״סים",
+      "phone": "073-2870100",
+      "label": "מרכזיית החברה למתנ״סים",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "קרן למעורבות חברתית ע\"ש יהודה טריביטש ז\"ל (ע\"ר)",
+      "cities": [
+        "תל אביב-יפו",
+        "רחובות",
+        "אילת"
+      ],
+      "url": "https://unitaf.org.il/פעילות/",
+      "webLabel": "מסגרות יוניטף",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "מרכז תרבות אזורי בעמק חפר עש מוריס גינס וברטה גינס בע\"מ (חל\"צ)",
+      "cities": [
+        "חגלה",
+        "מכמורת",
+        "בורגתה",
+        "הדר עם",
+        "כפר ויתקין",
+        "בחן"
+      ],
+      "url": "https://www.mk-hefer.org.il/html5/?G=13388&SM=14098&_id=14098&did=4547",
+      "webLabel": "פעוטוני עמק חפר",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "חינוך שקוף-בגישה הקונסטרוקטיביסיטית (ע\"ר)",
+      "cities": [
+        "ראשון לציון",
+        "מודיעין-מכבים-רעות",
+        "ראש העין"
+      ],
+      "url": "https://ganmirit.com/",
+      "webLabel": "רשת הבית של מירית",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "cities": [
+        "תל אביב-יפו"
+      ],
+      "only": "p12213",
+      "url": "https://rainbow-tlv.com/",
+      "webLabel": "אתר ריינבו",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "מוסדות חינוך חב\"ד ליובאווייטש תל אביב יפו (ע\"ר)",
+      "cities": [
+        "תל אביב-יפו"
+      ],
+      "url": "https://chabadtlv.org/1617_מעונות/",
+      "webLabel": "מעונות חב״ד תל אביב",
+      "phone": "03-5250202",
+      "label": "מרכז חב״ד תל אביב",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "החברה העירונית רחובות לתרבות ספורט ונופש בע\"מ",
+      "cities": [
+        "רחובות"
+      ],
+      "url": "https://www.ironit-rehovot.co.il/רשת-גני-חלומוטף-מגיל-לידה-עד-גיל-3/",
+      "webLabel": "מעונות חלומוטף",
+      "phone": "08-9363373",
+      "label": "בירור ברשת חלומוטף",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "אביב התורה (ע\"ר)",
+      "cities": [
+        "תל אביב-יפו"
+      ],
+      "url": "https://maonavivhatora.org.il/",
+      "webLabel": "רשת מעונות אביב התורה",
+      "phone": "072-2221489",
+      "label": "משרד מעונות אביב התורה",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "נטעים - לקידום החינוך והביטחון לגיל הרך (ע\"ר)",
+      "cities": [
+        "תל אביב-יפו",
+        "ירושלים"
+      ],
+      "url": "https://www.nettaim.org.il/",
+      "webLabel": "עמותת נטעים",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "מרכז תרבות העמים-המינהל הקהילתי( ע\"ר)",
+      "cities": [
+        "ירושלים"
+      ],
+      "url": "https://www.ginothair.org.il/מסגרות-לגיל-הרך",
+      "webLabel": "מסגרות גינות העיר",
+      "phone": "02-5664144",
+      "label": "מזכירות גינות העיר",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "קיבוץ יזרעאל קבוצת פועלים להתיישבות שיתופית בעמ",
+      "cities": [
+        "יזרעאל"
+      ],
+      "url": "https://hagilboa.org.il/טלפונים-מזכירויות-ישובים/",
+      "webLabel": "מזכירויות מועצת הגלבוע",
+      "phone": "04-6598222",
+      "label": "מזכירות קיבוץ יזרעאל",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "בית חב\"ד ליובאוויטש רעננה שע\"י צעירי אגודת חב\"ד (ע\"ר)",
+      "cities": [
+        "רעננה"
+      ],
+      "url": "https://chabadraanana.com/chabad-gardens/",
+      "webLabel": "גני חב״ד רעננה",
+      "phone": "09-7486338",
+      "label": "בית חב״ד רעננה",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "יסודות לצמיחה דרור (ע\"ר)",
+      "cities": [
+        "ראשון לציון",
+        "מצפה רמון"
+      ],
+      "url": "https://www.yesodot.co/",
+      "webLabel": "עמותת יסודות לצמיחה דרור",
+      "phone": "03-5125802",
+      "label": "משרד יסודות לצמיחה דרור",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "בוסתן בני אברהם (ע\"ר)",
+      "cities": [
+        "תל אביב-יפו"
+      ],
+      "url": "https://heb.bismilla.org/",
+      "webLabel": "עמותת בוסתן בני אברהם",
+      "phone": "03-5186392",
+      "label": "משרד בוסתן בני אברהם",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "ילדי הטבע הדמוקרטי 2014 בע\"מ",
+      "cities": [
+        "תל אביב-יפו"
+      ],
+      "url": "https://ganyeledteva.co.il/gan/",
+      "webLabel": "אתר גן ילדי הטבע הדמוקרטי",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "החברה למרכזים קהילתיים-הרצליה בע\"מ",
+      "cities": [
+        "הרצליה"
+      ],
+      "url": "https://herzliya-matnasim.org.il/contact/",
+      "webLabel": "מרכזים קהילתיים הרצליה",
+      "phone": "09-9738000",
+      "label": "מרכזים קהילתיים הרצליה",
+      "checked": "24.12.2026"
+    },
+    {
+      "owner": "ארץ עיר (ע\"ר)",
+      "cities": [
+        "באר שבע"
+      ],
+      "url": "https://eretzir.org.il/talktous/",
+      "webLabel": "עמותת ארץ עיר",
+      "phone": "073-7500911",
+      "label": "משרד עמותת ארץ עיר",
+      "checked": "24.12.2026"
+    }
+  ],
+  "verified": [
+    {
+      "id": "p12213",
+      "name": "ניוטון מרכזים חינוכיים בע\"מ · מוסד 12213",
+      "city": "תל אביב-יפו",
+      "owner": "ניוטון מרכזים חינוכיים בע\"מ",
+      "website": "",
+      "address": "פארק עתידים, בניין 6",
+      "reference": "https://newtonkids.co.il/branches/"
+    },
+    {
+      "id": "p12180",
+      "name": "החברה למרכזים קהילתיים-הרצליה בע\"מ · מוסד 12180",
+      "city": "הרצליה",
+      "owner": "החברה למרכזים קהילתיים-הרצליה בע\"מ",
+      "website": "",
+      "address": "עזרא הסופר 3",
+      "reference": "https://www.herzliya-matnasim.org.il/דוגמא/"
+    },
+    {
+      "id": "p77891",
+      "name": "החברה למרכזים קהילתיים-הרצליה בע\"מ · מוסד 77891",
+      "city": "הרצליה",
+      "owner": "החברה למרכזים קהילתיים-הרצליה בע\"מ",
+      "website": "",
+      "address": "נתן אלבז 21",
+      "reference": "https://www.herzliya-matnasim.org.il/duplicated-1795680698/"
+    },
+    {
+      "id": "p77909",
+      "name": "החברה למרכזים קהילתיים-הרצליה בע\"מ · מוסד 77909",
+      "city": "הרצליה",
+      "owner": "החברה למרכזים קהילתיים-הרצליה בע\"מ",
+      "website": "",
+      "address": "דורי 3",
+      "reference": "https://herzliya-matnasim.org.il/duplicated-1795682503/"
+    }
+  ]
+}

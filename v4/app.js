@@ -116,8 +116,8 @@ const isOrg=s=>['מידע מהמפעיל','פרסום הרשות','פרסום ה
 function hasSource(d,type){
  if(type==='gallery')return hasGallery(d)
  if(type==='verified')return Providers.verified(key(d))
- if(type==='phone')return hasPhone(d)||!!d.office?.phone
- if(type==='contact')return !!(d.contactUrl||d.office?.url||d.website)
+ if(type==='phone')return hasPhone(d)||!!(d.office?.phone||d.municipal?.phone||extraSources?.reviewed?.[d.id]?.phone)
+ if(type==='contact')return !!(d.contactUrl||d.office?.url||d.municipal?.url||d.website||extraSources?.reviewed?.[d.id]?.url)
  if(type==='supplement')return !!d.supplemental
  if(!type)return true
  if(type==='directory')return !!(extra(d).directory||extra(d).listing||notes.refs[key(d)]?.length)
@@ -579,7 +579,7 @@ function card(d,tracking=false){
  ${frameTags(d)}<div class="badge">${label}</div></div>
  ${ib('fav','heart',(fav?'הסרה מהמועדפים':'שמירה במועדפים')+' · '+titleLabel(d),k,fav?'loved':'')}</div>
  ${counts}
- ${d.kind?ListingContact.quick(d,d.office):''}
+ ${d.kind?ListingContact.quick(d,d.office,d.municipal):''}
  ${scoreBlock(d)}
  ${!d.supplemental&&archive&&typeof TrendView!=='undefined'?(Insights.badge(Timeline.points(archive,d),age)||TrendView.badge(Timeline.points(archive,d),age)):''}
  <div class="sourceStamp"><span>${d.kind?'ללא דיווח זמינות · '+(d.kind==='family'?'קובץ מ־':'נבדק ב־')+h(d.date):d.supplemental?'אין דיווח זמינות מאומת לתשפ״ז':'דיווח מ־<bdi>'+h(d.date)+'</bdi>'}</span>${link('info.html#contact/'+encodeURIComponent(k),'דיווח על טעות','contactRoute')}</div>
@@ -789,9 +789,9 @@ function fact(d,type,shownSite=''){
 }
 const titleLabel=d=>d.name+' · '+d.city
 function navigation(d,website){
- if(d.kind)return ListingContact.panel(d,d.office)
+ if(d.kind)return ListingContact.panel(d,d.office,d.municipal)
  const site=website?link(website,icon('ext')+'אתר המעון','soft branchSite'):''
- const route=content=>`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
+ const route=content=>ListingContact.supplement(extraSources?.reviewed?.[d.id])+`<div class="route${site?' has-site':''}">${phone(d)}${content}</div>`
  const routeLinks=MaonContact.route(d,extra(d).caution)
  if(!routeLinks)return route(site+'<small>כדאי לוודא את הכתובת עם המעון לפני היציאה.</small>')
  return route(link(routeLinks.waze,icon('nav')+'Waze','soft')+link(routeLinks.maps,icon('map')+'Google Maps','soft')+site)
@@ -1625,7 +1625,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.0.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.1.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }
@@ -1700,7 +1700,7 @@ async function init(){
  const [data,g,n,c,f,reg,extraData,south,places]=await Promise.all(['snapshot','towns','../notes','../fixes','../facts','registry','branches','supplement','regions'].map(asset))
  const found=await extended
  if(found){
-  newListings=found[0].map(d=>({...d,office:ListingContact.lookup(d,found[1].contacts),available:null,total:null,supplemental:true}))
+  newListings=found[0].map(d=>({...d,office:ListingContact.lookup(d,found[1].contacts),municipal:d.moe?found[1].municipal?.[d.city]:null,available:null,total:null,supplemental:true}))
   extraSources=found[1]
   Object.assign(places.byTown,extraSources.byTown)
  }else listingFailed=true

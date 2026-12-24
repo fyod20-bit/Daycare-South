@@ -10,9 +10,10 @@
     "דיאלוג": {
       "phone": "03-7659559",
       "label": "משרד דיאלוג",
-      "url": "https://dialogue.co.il/early-childhood/",
+      "url": "https://dialogue.co.il/contact-us/",
       "contactUrl": "https://dialogue.co.il/early-childhood/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "א׳–ה׳ 08:00–17:30"
     },
     "המכללה הארצית להכשרה מקצועית סכנין": {
       "phone": "04-6611111",
@@ -26,28 +27,32 @@
       "label": "מחלקת משפחתונים",
       "url": "https://www.bnei-brak.muni.il/mishpachtonim/",
       "contactUrl": "https://www.bnei-brak.muni.il/mishpachtonim/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "א׳ וה׳ 12:30–14:30, ב׳ וד׳ 08:30–12:30, ג׳ 10:00–12:00"
     },
     "עיריית ירושלים": {
       "phone": "02-5314600",
       "label": "מוקד עירוני 106",
       "url": "https://www.matnasgilo.org.il/page.php?bc=&ht=106&id=7923&type=page",
       "contactUrl": "",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "24 שעות ביממה"
     },
     "עיריית אלעד": {
       "phone": "03-6229049",
       "label": "מוקד עירוני 108",
       "url": "https://www.elad.muni.il/municipal-departments-and-divisions/municipal-call-center/",
       "contactUrl": "https://www.elad.muni.il/information-and-community-center/phone-numbers/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "24 שעות ביממה, בשבתות ובחגים לחירום בלבד"
     },
     "עיריית אשדוד": {
       "phone": "08-8545377",
       "label": "יחידת המשפחתונים",
       "url": "https://www.ashdod.muni.il/he-il/אתר-העיר/חינוך/גני-ילדים/משפחתונים/",
       "contactUrl": "https://ashdod.muni.il/he-il/אתר-העיר/חינוך/גני-ילדים/משפחתונים/הליך-רישום-למשפחתון/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "א׳–ה׳ 08:00–16:00"
     },
     "עיריית אום-אלפחם": {
       "phone": "04-8285600",
@@ -66,14 +71,14 @@
     "עיריית טמרה": {
       "phone": "04-8270985",
       "label": "מחלקת הגיל הרך",
-      "url": "https://tamra.muni.il/he/120/",
+      "url": "https://www.tamra.muni.il/he/189/",
       "contactUrl": "https://www.tamra.muni.il/he/102/",
       "checked": "24.12.2026"
     },
     "עיריית ערד": {
-      "phone": "08-9951607",
-      "label": "מזכירות אגף החינוך",
-      "url": "https://www.arad.muni.il/מחלקת-החינוך/",
+      "phone": "08-9951641",
+      "label": "מחלקת הגיל הרך",
+      "url": "https://arad.muni.il/0-1726129770-בעלי-תפקידים/",
       "contactUrl": "https://www.arad.muni.il/מחלקת-החינוך/",
       "checked": "24.12.2026"
     },
@@ -86,8 +91,8 @@
     },
     "מ.מ. בועיינה-נוגידאת": {
       "phone": "04-6730522",
-      "label": "משרדי המועצה",
-      "url": "https://www.bueine-nujeidat.muni.il/departments/phones/",
+      "label": "מחלקת החינוך, שלוחה 102",
+      "url": "https://www.bueine-nujeidat.muni.il/departments/education/edu/",
       "contactUrl": "https://www.bueine-nujeidat.muni.il/",
       "checked": "24.12.2026"
     },
@@ -99,9 +104,9 @@
       "checked": "24.12.2026"
     },
     "מ.מ. כסייפא": {
-      "phone": "08-6591326",
-      "label": "מחלקת החינוך",
-      "url": "https://www.kuseife.muni.il/gd_rols/מחלקת-חינוך/",
+      "phone": "08-6740503",
+      "label": "המחלקה לשירותים חברתיים",
+      "url": "https://www.kuseife.muni.il/gd_rols/המחלקה-לשירותים-חברתיים/",
       "contactUrl": "https://www.kuseife.muni.il/gd_rols/מחלקת-חינוך/",
       "checked": "24.12.2026"
     },
@@ -110,7 +115,8 @@
       "label": "משרדי המועצה",
       "url": "https://www.abu-sinan.muni.il/contactus/",
       "contactUrl": "https://www.abu-sinan.muni.il/contactus/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "א׳–ה׳ 09:00–14:30, שבת 08:30–13:30"
     },
     "מ.מ. פרדיס": {
       "phone": "04-6396701",
@@ -131,11 +137,12 @@
       "label": "מוקד עירוני 106 פלוס",
       "url": "https://www.tel-aviv.gov.il/About/Pages/EmergenciesAndSafety.aspx",
       "contactUrl": "https://www.tel-aviv.gov.il/Residents/HealthAndSocial/Pages/Nursery.aspx",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "24 שעות ביממה"
     },
     "מ.מ. חורה": {
-      "phone": "08-6868430",
-      "label": "מנהל אגף החינוך",
+      "phone": "08-6868470",
+      "label": "מחלקת הרווחה",
       "url": "https://www.huranet.org/residentservice/phones/",
       "contactUrl": "https://www.huranet.org/residentservice/phones/",
       "checked": "24.12.2026"
@@ -145,7 +152,8 @@
       "label": "מוקד המועצה",
       "url": "https://www.misgav.org.il/contact/",
       "contactUrl": "https://www.misgav.org.il/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "24 שעות ביממה"
     },
     "עיריית באקה-אל-גרבייה": {
       "phone": "04-3031845",
@@ -155,9 +163,9 @@
       "checked": "24.12.2026"
     },
     "מ.מ. מג'אר": {
-      "phone": "04-6780691",
-      "label": "מנהל אגף החינוך",
-      "url": "https://www.al-maghar.co.il/city/municipal-departments-and-divisions/אגף-החינוך/",
+      "phone": "04-6784005",
+      "label": "אגף הרווחה",
+      "url": "https://www.al-maghar.co.il/elementor-6969/",
       "contactUrl": "https://www.al-maghar.co.il/city/municipal-departments-and-divisions/אגף-החינוך/",
       "checked": "24.12.2026"
     },
@@ -239,11 +247,12 @@
       "checked": "24.12.2026"
     },
     "מעלה אדומים": {
-      "phone": "02-5913111",
-      "label": "משרדי המתנ״ס",
+      "phone": "02-5913444",
+      "label": "שלוחת הגיל הרך והמשפחה",
       "url": "https://mama.org.il/פרטי-התקשרות/",
       "contactUrl": "https://www.mama.org.il/1956/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "א׳–ה׳ 08:30–15:00"
     },
     "מ.מ. כאוכב": {
       "phone": "04-6777000",
@@ -260,9 +269,9 @@
       "checked": "24.12.2026"
     },
     "מ. א. גזר": {
-      "phone": "08-9274001",
-      "label": "מוקד המועצה",
-      "url": "https://gezer-region.muni.il/",
+      "phone": "08-9274551",
+      "label": "מחלקת משפחתונים",
+      "url": "https://gezer-region.muni.il/משפחתונים/",
       "contactUrl": "https://gezer-region.muni.il/",
       "checked": "24.12.2026"
     },
@@ -285,7 +294,8 @@
       "label": "מוקד המועצה",
       "url": "https://www.m-yehuda.org.il/32/",
       "contactUrl": "https://m-yehuda.org.il/79/",
-      "checked": "24.12.2026"
+      "checked": "24.12.2026",
+      "officeHours": "24 שעות ביממה"
     },
     "מ.מ. אכסאל": {
       "phone": "04-6554196",

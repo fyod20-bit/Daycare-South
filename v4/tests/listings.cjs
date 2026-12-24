@@ -11,7 +11,7 @@ const {validPoint}=require('../feed.js')
 const reports=require('../snapshot.json')
 const {towns}=require('../towns.json')
 const extras=require('../listings/sources.json')
-const book=require('../listings/contacts.json')
+const rawBook=require('../listings/contacts.json')
 const reach=require('../listing-contact.js')
 const directory=path.resolve(__dirname,'../listings')
 const dist=path.resolve(__dirname,'../../pages-dist')
@@ -81,6 +81,11 @@ for(const [id,g] of Object.entries(extras.galleries)){
 for(const [id,evidence] of Object.entries(extras.owners))checkURL(evidence.brandSource,id)
 
 const checkBook=require('../scripts/check-contacts.cjs')
+checkBook(rawBook,rows)
+const codes=new Set(reports.map(r=>String(r.moe)))
+const active=rows.filter(d=>!d.moe||![d.moe,...(d.alsoMoe||[])].some(code=>codes.has(String(code))))
+const {sources,catalog}=require('../scripts/review.cjs').prepare(rows,active,reports)
+const {contacts:book,municipal}=sources
 checkBook(book,rows)
 const branch=rows.find(d=>book.branches[d.id]?.address)
 const family=rows.find(d=>book.offices[d.owner]&&d.kind==='family')
@@ -112,7 +117,8 @@ function checkDist(){
     const stamp=createHash('sha256').update(JSON.stringify([r.id,r.moe,r.name,r.city,r.owner])).digest('hex').slice(0,32)
     assert.deepEqual(providers[r.id],[stamp,r.name,r.city],'Representative index mismatch at '+r.id)
   }
-  assert.deepEqual(JSON.parse(read('sources.json')),{...extras,contacts:book})
+  assert.deepEqual(JSON.parse(read('sources.json')),{...extras,...sources})
+  assert.deepEqual(JSON.parse(read('review-index.json')),catalog)
   assert.equal(served.length,published.size)
   for(const d of served){
     assert(byId.has(d.id),'Unrecognized record '+d.id)
@@ -143,12 +149,12 @@ function checkDist(){
     for(const url of [r.source,r.contactUrl,r.website,r.brandSource,r.hoursSource,r.gallery?.url])
       if(url)assert(links.has(url),'Missing source on '+id)
     const rec=reach.lookup(r,book),family=r.kind==='family'
-    const code=family?r.symbol:r.moe
+    const code=family?r.symbol:r.moe,city=family?null:municipal[r.city]
     assert(html.includes('data-copy-code="'+code+'"')&&html.includes('src="/listing-contact.js'),id)
     assert(links.has(reach.search(r))&&new URL(reach.search(r)).searchParams.get('q').includes(r.city),id)
-    assert(html.includes(reach.panel(r,rec)),id)
+    assert(html.includes(reach.panel(r,rec,city)),id)
     assert(links.has('https://wa.me/972732458356')===family,id)
-    assert(reach.quick(r,rec).includes(reach.search(r)),id)
+    assert(reach.quick(r,rec,city).includes(reach.search(r)),id)
     for(const u of links)if(u.startsWith('https:'))checkURL(u,id)
     if(rec)assert(links.has(rec.url),id)
     const route=reach.route(r,rec)
@@ -164,8 +170,10 @@ function checkDist(){
     }
     const tel=[...links].filter(u=>u.startsWith('tel:'))
     const type=contact.type(r)
-    const expected=[rec?.phone,family?'073-2458356':!rec?.phone?'073-3983960':null].filter(Boolean)
-    assert.deepEqual(tel,expected.map(n=>'tel:'+n.replace(/\D/g,'')),id)
+    if(city)assert(links.has(city.url)&&plain.includes(city.webLabel),id)
+    if(rec?.officeHours)assert(plain.includes(rec.officeHours),id)
+    const expected=[rec?.phone,city?.phone,family?'073-2458356':!rec?.phone?'073-3983960':null].filter(Boolean)
+    assert.deepEqual(tel,[...new Set(expected.map(n=>'tel:'+n.replace(/\D/g,'')))],id)
     if(rec?.phone)assert(plain.includes(rec.label)&&plain.includes(rec.phone),id)
     if(type==='mobile')assert(html.includes('id="callCenter" hidden')&&html.includes('id="copyNumber"'),id)
     if(r.kind==='family')assert(!html.includes('id="callCenter"')&&!html.includes('id="copyNumber"'),id)

@@ -2,12 +2,14 @@
 // Prevent stale contact links and accidental imports of unreviewed contact fields.
 const assert=require('node:assert/strict')
 const {lookup}=require('../listing-contact.js')
-const listingFields=['phone','label','url','checked','contactUrl']
-const branchFields=['name','city','owner','website','url','phone','label','address','checked','reference','webLabel']
+const listingFields=['phone','label','url','checked','contactUrl','officeHours','reference']
+const branchFields=['name','city','owner','website','url','phone','label','address','checked','reference','webLabel','officeHours']
 module.exports=function checkContacts(book,rows){
  const byId=new Map(rows.map(r=>[r.id,r]))
  assert.deepEqual(Object.keys(book).sort(),['branches','offices'])
- function verify(rec,fields){
+ validateGroups(book,rows,byId)
+}
+function verify(rec,fields){
   assert(Object.keys(rec).every(k=>fields.includes(k)))
   assert(Object.values(rec).every(v=>typeof v==='string'&&!/[<>@\r\n]|(?:^|\D)(?:05|\+972-?5)\d[- ]?\d{3}[- ]?\d{4}(?!\d)/.test(v)))
   assert(/^\d\d\.\d\d\.\d{4}$/.test(rec.checked))
@@ -18,6 +20,8 @@ module.exports=function checkContacts(book,rows){
    for(const key of u.searchParams.keys())assert(!/^(?:key|token|email|phone|password|secret)$/i.test(key))
   }
  }
+module.exports.verify=verify
+function validateGroups(book,rows,byId){
  for(const [owner,rec] of Object.entries(book.offices)){
   verify(rec,listingFields)
   const group=rows.filter(r=>r.kind==='family'&&r.owner===owner)

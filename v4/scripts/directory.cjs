@@ -35,7 +35,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='5.0.1'
+const version='5.1.0'
 const css = '/directory.css?v='+version
 const source5=require('../listings/sources.json')
 const detailAssets = ['providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
@@ -207,7 +207,7 @@ function groupPage(group,dir,data) {
       ${city?nearby(group,data.cities):''}${reading(['vacancies',city?'cities':'networks','comparison'])}`})
 }
 
-function centerPage(r,group,data) {
+function centerPage(r,group,data,review) {
   const url=centerUrl(r), deep='/#daycare='+r.id
   const display = x => (/^(?:מעון|פעוטון)/.test(x.name)?'':'מעון ')+x.name.replace(/\s+/g,' ').trim()
   const localName = x => display(x).endsWith(' '+x.city) || display(x).endsWith(' ב'+x.city)
@@ -260,7 +260,7 @@ function centerPage(r,group,data) {
       <div class="row"><span class="tag">סמל מעון ${r.id} · ${year}</span><div class="shareCenter">${share}</div></div>
       <div class="centerName"><i class="pal p${r.id%6}" aria-hidden="true"></i><div><h1>${h(r.name)}</h1>
       <p>${addressLine} <span id="fromMap" hidden data-nosnippet></span></p></div></div>
-      ${dial}
+      ${dial}${require('../listing-contact.js').supplement(review)}
       ${directions?`<div class="actions directions">${directions}</div>`:''}
       ${caution?`<p class="placeNote">${r.addressConflict?'<span id="addressConflict" data-nosnippet></span>':''}${h(caution)}</p>`:''}
     </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>`
@@ -365,7 +365,7 @@ function addDirectory(entries,rows,archive,listings=[],sources={}) {
   for(const dir of ['cities','networks']){
     for(const group of data[dir])add(urlFor(dir,group.slug),groupPage(group,dir,data))
   }
-  for(const r of data.centers)add(centerUrl(r),centerPage(r,cityBySlug.get(r.citySlug),data))
+  for(const r of data.centers)add(centerUrl(r),centerPage(r,cityBySlug.get(r.citySlug),data,sources.reviewed?.[r.id]))
   add('/guides/',guideIndex())
   for(const g of guides)add(guideUrl(g),guidePage(g))
   entries.set('404.html',page({url:'/404',error:true,title:'העמוד לא נמצא',trail:[['/404','עמוד לא נמצא']],

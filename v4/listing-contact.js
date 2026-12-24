@@ -39,13 +39,13 @@
  }
  const link=(url,label,cls='')=>safe(url)?'<a class="'+cls+'" href="'+h(url)+'" target="_blank" rel="noopener noreferrer">'+h(label)+'</a>':''
  const dial=rec=>rec?.phone?'<a class="lcDial" href="tel:'+rec.phone.replace(/\D/g,'')+'">'+h(rec.label)+' <bdi dir="ltr">'+h(rec.phone)+'</bdi></a>':''
- function quick(d,rec){
+ function quick(d,rec,city){
   const family=d.kind==='family'
-  return '<div class="lcQuick">'+(dial(rec)||link(d.website||rec?.url||d.contactUrl||d.source,
-    d.website||rec?.url?rec?.webLabel||'אתר המסגרת':d.contactUrl?'פנייה למפעיל':family?'איתור משפחתון':'איתור לפי סמל '+d.moe,'lcMain'))+
+  return '<div class="lcQuick">'+(dial(rec)||link(rec?.url||d.website||d.contactUrl||city?.url||d.source,
+    d.website||rec?.url?rec?.webLabel||'אתר המסגרת':d.contactUrl?'פנייה למפעיל':city?'מידע בעירייה':family?'איתור משפחתון':'איתור לפי סמל '+d.moe,'lcMain'))+
     link(search(d),family?'חיפוש רכזת בגוגל':'חיפוש בגוגל')+'</div>'
  }
- function panel(d,rec){
+ function panel(d,rec,city){
   const family=d.kind==='family',code=family?d.symbol:d.moe
   const help=ministry[family?'family':'education']
   const nav=route(d,rec)
@@ -53,21 +53,28 @@
   const text=family?'לבירור הכתובת והרישום בקשו את הרכזת ביישוב וציינו את סמל המשפחתון.':
     'בפורטל ההורים בחרו ב״חיפוש מורחב״ והדביקו את הסמל בשדה ״סמל ושם מעון״. בחרו בתוצאה ולחצו על ״איתור״.'
   const copy='<button type="button" class="lcCopy" data-copy-code="'+h(code)+'"'+(typeof document==='undefined'?' hidden':'')+'>העתקת סמל</button><span role="status"></span>'
+  const municipal=!family&&city&&safe(city.url)?'<div class="lcLine">'+link(city.url,city.webLabel)+dial(city)+'</div><small>מידע עירוני כללי · נבדק ב־'+h(city.checked)+'</small>':''
+  const hours=rec?.officeHours?'<p>שעות מענה של המשרד · <bdi>'+h(rec.officeHours)+'</bdi></p>':''
   const details=nav?'<div class="lcLine">'+link(nav.waze,'חיפוש הכתובת ב־Waze')+link(nav.maps,'Google Maps')+'</div>':''
   const owner=family?link(d.contactUrl,d.contactLabel||'אתר הרשות'):
-    link(d.website||rec?.url,rec?.webLabel||'אתר המסגרת','branchSite')+link(alt,'רשימת הרשות המקומית')
+    link(rec?.url||d.website,rec?.webLabel||'אתר המסגרת','branchSite')+(rec?.url&&d.website&&rec.url!==d.website?link(d.website,'אתר נוסף של המסגרת'):'')+link(alt,'רשימת הרשות המקומית')
   const note=rec?'<div class="lcFoot">'+link(rec.url,rec.url.endsWith('.pdf')?'מקור הטלפון (PDF)':'מקור פרטי הקשר')+link(rec.reference,'מקור נוסף')+'<span>נבדק ב־'+h(rec.checked)+'</span></div>':''
   const action=family?link('https://wa.me/972732458356','WhatsApp למשרד העבודה'):link(d.source,'טלפון וכתובת בפורטל ההורים','lcMain')
   const more=family?link(d.source,'איתור במשרד העבודה'):''
   return '<section class="lcPanel" aria-label="יצירת קשר והגעה">'+
    '<div class="lcTitle"><strong>יצירת קשר והגעה</strong><a href="/info#contact/'+h(d.id)+'" target="_blank" rel="noopener noreferrer">הצעת עדכון</a></div>'+
    (nav?'<p class="lcAddr">'+h(rec.address)+', '+h(d.city)+'</p>':'')+
-   '<div class="lcLine">'+dial(rec)+owner+'</div>'+details+
+   '<div class="lcLine">'+dial(rec)+owner+'</div>'+hours+details+municipal+
    '<div class="lcCode"><span>סמל '+(family?'משפחתון':'מוסד')+' <bdi dir="ltr">'+h(code)+'</bdi></span>'+copy+'</div>'+
    '<p>'+text+'</p><div class="lcLine">'+action+link(search(d),family?'חיפוש רכזת בגוגל':'חיפוש בגוגל')+more+'</div>'+
    (rec?.phone&&!family?'':'<div class="lcHelp">'+dial(help)+'<span>מידע כללי בלבד</span></div>')+note+'</section>'
  }
- const api={lookup,search,route,quick,panel,dial,ministry}
+ function supplement(rec){
+  if(!rec||!safe(rec.url))return ''
+  const info=[rec.address,rec.officeHours?'שעות מענה · '+rec.officeHours:''].filter(Boolean)
+  return '<section class="lcPanel"><strong>פרטים שנבדקו · '+h(rec.checked)+'</strong><div class="lcLine">'+dial(rec)+link(rec.url,rec.webLabel||'מקור הפרטים')+link(rec.reference,'מקור נוסף')+'</div>'+info.map(x=>'<p>'+h(x)+'</p>').join('')+'</section>'
+ }
+ const api={lookup,search,route,quick,panel,dial,ministry,supplement}
  if(typeof module!=='undefined')module.exports=api
  else{
   root.ListingContact=api
