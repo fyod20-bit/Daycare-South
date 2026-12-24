@@ -31,7 +31,11 @@ for(const d of [...additional,...reports,...require('../supplement.json')]){
  assert(category&&Object.hasOwn(titles,category)&&label(d))
  counted[category]=(counted[category]||0)+1
  if(d.kind==='family')assert.equal(category,'family')
- if(d.moe&&d.name.includes('· מוסד '))assert.equal(category,['p10262','p14969'].includes(d.id)?'nursery':'unknown')
+ if(d.moe&&d.name.includes('· מוסד ')){
+  const entry=require('../categories.js').evidence(d)
+  assert.equal(category,entry?.[2]||(['p10262','p14969'].includes(d.id)?'nursery':'unknown'))
+  if(entry)assert.equal(id({...d,city:'יישוב אחר'}),'unknown')
+ }
 }
 const dist=path.resolve(__dirname,'../../pages-dist')
 if(process.argv.includes('--dist')){
