@@ -25,6 +25,24 @@ function enrich(rows,raw=require('../listings/contacts.json'),pool=require('../l
   assert.deepEqual(identity(r),{name,city,owner,website})
   Object.assign(book.branches[id],{address,reference})
  }
+ // National 5.6. Match the entire public identity, never substitute the
+ // government export's raw contacts or a private residential address.
+ if(raw===require('../listings/contacts.json'))for(const g of require('../listings/national.json')){
+  if(g.scope!=='directory'&&g.scope!=='branch')continue
+  const {address,website,phone,phoneLabel}=g.fields
+  if(!address&&!website&&!phone)continue
+  for(const [id,name,owner,moe,city] of g.members){
+   if(!/^p[0-9]+$/.test(id))continue
+   const d=byId.get(id)
+   if(!d||!d.moe||d.moe!==moe||d.kind==='family'||d.name!==name||d.city!==city||(d.owner||'')!==owner)continue
+   const previous=book.branches[id]
+   const rec=previous||{...identity(d),url:d.website||website||g.source,
+    webLabel:d.website?'אתר המסגרת':website?'פרטים במדריך':phone?'פורטל ההורים':'רשימת המסגרות ברשות',checked:g.checked}
+   if(address&&!rec.address){rec.address=address;rec.reference=g.source}
+   if(phone&&!rec.phone){rec.phone=phone;rec.label=phoneLabel;rec.reference=rec.reference||g.source}
+   book.branches[id]=rec
+  }
+ }
  for(const [city,rec] of Object.entries(pool.cities)){
   assert(city&&rec.webLabel)
   check.verify(rec,['url','webLabel','phone','label','checked'])

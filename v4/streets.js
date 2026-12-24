@@ -55,7 +55,7 @@ function streetLayer(map,onState){
    if(active!==job)return
    if(!visible())return reset()
    job.surface=window.MaonCanvasMap(map,{tiles:job.tiles,dark:isDark(),
-    ready:()=>ready(job),failure:()=>fail(job)})
+    ready:()=>ready(job),failure:()=>queueMicrotask(()=>fail(job))})
   }catch{fail(job)}
  }
  async function vector(job){

@@ -82,8 +82,8 @@
     btn('pick',ready?'בחירת נקודה אחרת במפה':'בחירת נקודה במפה')+
     (list.origin&&!anchor?btn('pin','שמירת המוצא למסלול הזה'):'')+
     (anchor?btn('unpin','שחרור המוצא הזמני'):'')+'</div>'
-  const caption=active?'עד '+lengthLabel(band)+' מה'+(active.local?'קו האווירי':'מסלול')+' · '+names[active.a]+' ← '+names[active.b]:'חיפוש לאורך הדרך'
-  host.innerHTML='<div class="jr-wrap"><details class="jr-main"'+(open?' open':'')+'><summary>'+icon+'<span>'+caption+'</span></summary><div class="jr-body">'+
+  const caption=active?'עד '+lengthLabel(band)+' מה'+(active.local?'קו האווירי':'מסלול')+' · '+names[active.a]+' ← '+names[active.b]:'לאורך הדרך'
+  host.innerHTML='<div class="jr-wrap"><details class="jr-main"'+(open?' open':'')+'><summary title="חיפוש לאורך הדרך">'+icon+'<span>'+caption+'</span></summary><div class="jr-body">'+
    (ok?'<div class="jr-grid">'+select('from','יציאה',options(list))+select('to','יעד',options(list))+selectMode+
     select('band','מרחק מהדרך',[200,500,1000,2000,5000].map(m=>'<option value="'+m+'">עד '+lengthLabel(m)+'</option>').join(''))+'</div>'+
     '<p>רק מסגרות שמיקומן ידוע ברמת כתובת. המרחק מהדרך נמדד בקו אווירי ואינו זמן הסטייה.</p>'+

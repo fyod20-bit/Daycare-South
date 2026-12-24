@@ -25,7 +25,7 @@ own.push('alerts.js','alerts-sw.js','alerts-ui.js','alerts-ui.css','manifest.web
 own.push('watch-saved.js','supplement.json','transfer.js','transfer.css','unified-match.js','unified.css','offline.js','areas.css','areas.js','regions.json')
 own.push('searches.js','searches.css','insights.js','insights.css','comfort.js','comfort.css')
 own.push('review.js','manage.js','manage.css','manage.html')
-own.push('categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
+own.push('registered.js','design.css','categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
 own.push('guide.css','guide.js','journey.js','journey.css')
 own.push('contact.js','community.js','community.css','metrics.js')
 own.push('street-style.js','streets.js','bright-base.json','liberty-base.json','map-credits.txt','street-canvas.js','street-canvas-LICENSE.txt')

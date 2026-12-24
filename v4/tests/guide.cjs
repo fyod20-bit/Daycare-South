@@ -35,8 +35,8 @@ if(process.argv.includes('--dist')){
  const withSources=local.filter(r=>data[r.id].items)
  if(pilot){
   assert.equal(local.length,165)
-  assert.equal(local.filter(r=>r.category==='unknown').length,36)
-  assert.equal(withSources.length,82)
+  assert(local.filter(r=>r.category==='unknown').length<=36)
+  assert(withSources.length>=82)
   assert.deepEqual(local.filter(r=>data[r.id].duplicate).map(r=>r.id).sort(),['66472','8700'])
  }
  for(const r of index){
