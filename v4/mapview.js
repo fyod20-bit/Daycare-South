@@ -457,7 +457,7 @@ function initMapView(city,callbacks){
     if(opts.fit){focused=null;fit()}
     requestPaint()
   }
-  function theme(){requestPaint()}
+  function theme(){base.theme?.();requestPaint()}
   controls()
-  return {update,focus,pick,resize,theme,hideStreets:base.hideStreets}
+  return {update,focus,pick,resize,theme,reset:base.reset}
 }

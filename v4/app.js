@@ -1372,7 +1372,7 @@ function clearPrivateViews(){
  mb.replaceChildren();$('#other').replaceChildren()
  $('#csv').value='';$('#toast').textContent=''
  if(location.hash)history.replaceState(null,'',homeURL)
- mapView?.hideStreets()
+ mapView?.reset?.()
  mapView?.pick(false)
  mapView?.update({rows:[],origin:null,radius:0,age:-1,fit:true,area:false,mode:'list'})
 }
@@ -1665,7 +1665,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.4.0',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.4.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }

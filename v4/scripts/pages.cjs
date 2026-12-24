@@ -28,6 +28,8 @@ own.push('review.js','manage.js','manage.css','manage.html')
 own.push('categories.js','providers.js','providers.css','listing-contact.js','listing-ui.js')
 own.push('guide.css','guide.js','journey.js','journey.css')
 own.push('contact.js','community.js','community.css','metrics.js')
+own.push('street-style.js','streets.js','bright-base.json','liberty-base.json','map-credits.txt','street-canvas.js','street-canvas-LICENSE.txt')
+for(const name of ['maplibre-gl.mjs','maplibre-gl-worker.mjs','LICENSE.txt'])own.push('vendor/maplibre-6.23.1/'+name)
 const html = read('index.html')
  .replaceAll('"../','"shared/')
  .replace(/https:\/\/github\.com\/[^"]+\/v4\/PLACES\.md/g,'places.txt')
@@ -46,7 +48,7 @@ const entries = new Map([
  ['info.html',info],['info.css',infoCss],
  ['index.html',html],['app.js',app],['places.txt',read('PLACES.md')],
  ['_redirects','/v4 / 302\n/v4/ / 302\n'],
- ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://routing.openstreetmap.de https://opendata.hasadna.org.il https://storage.googleapis.com https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4/; worker-src \'self\'; img-src \'self\' data: https://tile.openstreetmap.org; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
+ ['_headers','/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()\n  Content-Security-Policy: default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; connect-src \'self\' https://routing.openstreetmap.de https://tiles.openfreemap.org https://opendata.hasadna.org.il https://storage.googleapis.com https://ashkelon-daycare-2026-27.carefulflounder2.chatgpt.site/v4/; worker-src \'self\'; img-src \'self\' data:; frame-ancestors \'none\'; base-uri \'none\'; object-src \'none\'; form-action \'self\'\n' ]
 ])
 for(const f of shared)entries.set('shared/'+f,fs.readFileSync(path.join(root,f)))
 entries.set('shared/lookout.webp',fs.readFileSync(path.join(v4,'directory/bear.webp')))

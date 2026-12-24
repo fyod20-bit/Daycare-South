@@ -28,7 +28,7 @@
     if(e.source?.scriptURL!==script || e.data?.type!=='maon:offline')return
     ready=true
     if(e.data.ui!==version)return set('הגרסה השמורה שונה מהגרסה הפתוחה. כדאי לטעון את האתר מחדש עם חיבור לאינטרנט.')
-    set('המפה והרשימה זמינות גם ללא חיבור. לרענון, לסנכרון ולהצגת רחובות נדרש אינטרנט.')
+    set('מפת הבסיס והרשימה זמינות גם ללא חיבור. לרענון, לסנכרון ולהצגת רחובות נדרש אינטרנט.')
   })
   sw.addEventListener('controllerchange',()=>inspect(sw.controller))
   const register=async()=>{

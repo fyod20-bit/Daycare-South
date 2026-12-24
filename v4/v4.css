@@ -95,13 +95,8 @@ h1[tabindex]:focus-visible,#count:focus-visible,#modalTitle:focus-visible,#rows:
 .menuDirectory a:nth-child(4) .menuGlyph{color:#375ca1;background:#e1efff}
 .menuInfo{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
 .menuInfo a{font-size:.92rem;min-height:48px;padding-block:6px}
-.streetChoice{display:flex;align-items:center;gap:12px}
 #browse:is(.map,.split) #panel{display:flex;flex-direction:column}
 #mapCanvas{position:relative;min-height:0;flex:1;overflow:hidden}
-.streetChoice{background:var(--surface);flex-wrap:nowrap;padding:9px 14px;gap:14px;border-bottom:1px solid var(--line)}
-#streetInfo{font-size:.82rem;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
-#streets{background:var(--pale);color:var(--teal);font:600 .92rem/1.25 var(--round);border-radius:14px;padding:9px 13px;min-height:43px;flex:none}
-#streets[aria-pressed=true]{color:white;background:var(--violet)}
 #panel .mv-localities span{font-size:13px;line-height:20px;padding-inline:4px;background:var(--mv-control);border-radius:7px}
 #panel .mk-water{stroke:#98cfdd;fill:#c1e7ed}
 #panel .mk-river{stroke:#75c1d4}
@@ -118,9 +113,6 @@ body.dark #panel .mk-road{stroke:#5a5166}
  .navigationMenu .modalhead{padding:12px 16px}
 }
 @container (max-width:480px){
- .streetChoice{padding:9px 10px;gap:10px}
- #streetInfo{font-size:.76rem}
- #streets{font-size:.84rem;padding-inline:9px}
 }
 @media(max-width:355px){.guideBar nav{gap:0 9px;font-size:.8rem}.siteMenu nav{padding-inline:10px}.menuInfo a{font-size:.84rem}.sourceStamp{font-size:.765rem}}
 

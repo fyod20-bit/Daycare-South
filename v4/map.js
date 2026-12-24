@@ -14,16 +14,16 @@ function drawCity(map,city,onStatusChange){
   note.hidden=true
   note.setAttribute('role','status')
   host.parentElement.append(note)
-  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,minZoom:6,noWrap:true,keepBuffer:1,
-    updateWhenIdle:true,updateWhenZooming:false,referrerPolicy:'strict-origin-when-cross-origin',
-    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+  let attached=false,failed=false,blocks=[],rows=[],missing=0,overviewMissing=false
+  const streets=streetLayer(map,state=>{
+    const ready=state==='ready',error=state==='failed'
+    if(ready===attached&&error===failed)return
+    attached=ready;failed=error
+    updateStatus();drawLabels()
   })
-  let attached=false,failed=false,blocks=[],rows=[],missing=0
-  const issues=new Set()
   function updateStatus(){
     const msg=[]
-    if(failed)msg.push('מפת הרחובות לא נטענה במלואה')
+    if(failed)msg.push(overviewMissing?'המפה לא נטענה. מוצגים סמנים בלבד':'הרחובות לא נטענו. מוצגת מפת בסיס')
     if(missing)msg.push(missing===1?'מסגרת אחת ללא מיקום מופיעה רק ברשימה':missing+' מסגרות ללא מיקום מופיעות רק ברשימה')
     const text=msg.join(' · ')
     note.hidden=!text
@@ -66,31 +66,12 @@ function drawCity(map,city,onStatusChange){
     }
     labels.append(container)
   }
-  function failureChanged(){
-    const next=issues.size>0
-    if(failed===next)return
-    failed=next
-    updateStatus()
-    drawLabels()
-  }
-  tiles.on('tileerror',e=>{
-    issues.add(e.tile)
-    e.tile.style.visibility='hidden'
-    failureChanged()
-  })
-  tiles.on('tileunload',e=>{if(issues.delete(e.tile))failureChanged()})
-  window.addEventListener('online',()=>{
-    if(attached&&failed&&host.clientWidth&&host.clientHeight)tiles.redraw()
-  })
-  // The first layer is a generalised, local OSM extract. Street tiles
-  // are opt-in per page. Never store the viewer's position or tile consent.
-  const toggle=document.getElementById('streets')
-  const info=document.getElementById('streetInfo')
-  const notice=info.textContent
   const local=map.createPane('overview')
   local.style.zIndex='165'
   local.style.pointerEvents='none'
-  const credit='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+  const credit='<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · '+
+    '© <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · '+
+    '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
   L.control.attribution({prefix:false,position:'bottomleft'}).addTo(map).addAttribution(credit)
   fetch('overview.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(geo=>{
     const draw=(shape,data,css,weight)=>{
@@ -99,24 +80,13 @@ function drawCity(map,city,onStatusChange){
     draw(L.polygon,geo.water,'mk-water',1)
     draw(L.polyline,geo.rivers,'mk-river',1.4)
     draw(L.polyline,geo.roads,'mk-road',1.6)
-  }).catch(()=>{if(!attached)info.textContent='כעת מוצגים סמנים בלבד. '+notice})
-  function setStreets(enable){
-    if(attached===enable)return
-    attached=enable
-    if(enable)tiles.addTo(map)
-    else {tiles.remove();issues.clear();failed=false}
-    toggle.textContent=enable?'הסתרת רחובות':'הצגת רחובות'
-    toggle.setAttribute('aria-pressed',String(enable))
-    info.textContent=enable?'שכבת הרחובות של OpenStreetMap פעילה בלשונית זו.':notice
-    updateStatus();drawLabels();onStatusChange?.()
-  }
-  toggle.disabled=false
-  toggle.onclick=()=>setStreets(!attached)
+  }).catch(()=>{overviewMissing=true;updateStatus()})
   return {
-    hideStreets:()=>setStreets(false),
+    reset:streets.reset,
+    theme:streets.refresh,
     paint(occupied,selected,unlocated){
       blocks=occupied;rows=selected;missing=unlocated
-
+      streets.refresh()
       updateStatus()
       drawLabels()
     }

@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const http=require('node:http')
 const root=path.join(__dirname,'../../pages-dist')
-const types={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',ttf:'font/ttf',woff2:'font/woff2'}
+const types={mjs:'text/javascript',html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',ttf:'font/ttf',woff2:'font/woff2'}
 const server=http.createServer((req,res)=>{
  let name=new URL(req.url,'http://localhost').pathname
  if(name.endsWith('/'))name+='index.html'
