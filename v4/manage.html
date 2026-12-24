@@ -1,0 +1,59 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="maon-build" content="5.1.0">
+<title>בקרת פרטי קשר · מעון קרוב</title>
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/manage.css?v=5.1.0">
+<script src="/review.js?v=5.1.0" defer></script>
+<script src="/manage.js?v=5.1.0" defer></script>
+</head>
+<body>
+<header><div><a href="/"><img width="42" height="42" src="/shared/icon.svg" alt="">מעון קרוב</a><span>גרסה 5.1.0</span></div></header>
+<main>
+<h1>בקרת פרטי קשר</h1>
+<p class="intro">חפשו מסגרת לפי שם, יישוב או סמל מהפנייה. כאן מכינים תיקון על סמך מקור פומבי. רק בעלי הרשאת כתיבה ב־GitHub יכולים לפרסם אותו.</p>
+<p role="status" id="load">טוען נתונים…</p>
+<section id="stats" aria-label="סינון מהיר"></section>
+<div class="layout">
+<section id="find" hidden>
+<label>חיפוש<input id="query" type="search" autocomplete="off" placeholder="למשל אשקלון או p12180"></label>
+<div class="pair">
+<label>סוג מסגרת<select id="kind"><option value="">כל המסגרות</option><option value="official">עם דיווח</option><option value="family">משפחתונים</option><option value="private">פרטיים</option><option value="other">נוספים</option></select></label>
+<label>מידע לבדיקה<select id="filter"><option value="">כל הכרטיסים</option><option value="phone">בלי טלפון</option><option value="url">בלי אתר או קישור מפעיל</option><option value="address">בלי כתובת עסקית</option><option value="municipal">קיים מקור עירוני</option><option value="changed">תיקונים שאושרו</option><option value="stale">אימות מעל 180 יום</option></select></label>
+</div>
+<div class="row"><b id="found" role="status"></b><button id="reset" class="link">איפוס</button></div>
+<div id="list"></div><button id="more" hidden>הצגת תוצאות נוספות</button>
+</section>
+<section id="editor" hidden>
+<div class="row"><span id="badge"></span><a id="view" target="_blank" rel="noopener noreferrer">פתיחת הכרטיס ↗</a></div>
+<h2 id="name" tabindex="-1"></h2>
+<p id="meta"></p><div class="notice" id="notice"></div>
+<form id="draft" autocomplete="off">
+<div class="pair"><label>טלפון משרדי<input id="phone" dir="ltr" maxlength="11" placeholder="03-1234567" type="tel"></label><label>למי מתקשרים<input id="label" maxlength="90" placeholder="משרד הרשת"></label></div>
+<label>קישור למקור שמאמת את הפרטים<input id="url" dir="ltr" type="url" maxlength="500" placeholder="https://" required></label>
+<label id="webRow">כותרת הקישור<input id="webLabel" maxlength="90" placeholder="אתר הרשת"></label>
+<label>שעות מענה של המשרד<input id="officeHours" maxlength="90" placeholder="א׳–ה׳ 08:00–16:00"></label>
+<label id="addressRow">כתובת עסקית מאומתת, ללא יישוב<input id="address" maxlength="75" placeholder="רחוב ומספר"></label>
+<label>מקור נוסף<input id="reference" type="url" maxlength="500" dir="ltr" placeholder="https://"></label>
+<label>תאריך אימות<input type="date" id="date" required></label>
+<button class="primary" type="submit">בדיקת התיקון והשוואה</button>
+</form>
+<p role="alert" id="error"></p>
+<section id="preview" hidden>
+<h3 tabindex="-1" id="title">לפני פרסום</h3>
+<div id="diff"></div>
+<label class="confirm"><input id="confirm" type="checkbox">בדקתי שהפרטים שייכים למסגרת או למפעיל, שהם פומביים ושהתיקון אינו כולל מידע אישי או כתובת בית.</label>
+<div id="handoff" hidden>
+<p>הקובץ ייפתח ב־GitHub. בדקו את השם ואת התוכן. אם העורך ריק, העתיקו אליו את התוכן שלמטה. לחצו על <bdi>Commit changes</bdi> ב־<bdi>main</bdi> כדי לפרסם. אם נוצרה בקשת מיזוג, יש לאשר אותה תחילה.</p>
+<a class="primary" id="publish" target="_blank" rel="noreferrer noopener">מעבר לאישור ב־GitHub ↗</a>
+<div class="row"><bdi id="filename"></bdi><button id="copy">העתקת תוכן</button></div>
+<textarea id="json" aria-label="תוכן התיקון" readonly rows="7" dir="ltr"></textarea><p id="copied" role="status"></p>
+</div></section>
+<h3>היסטוריית תיקונים</h3><div id="history"></div>
+<a href="#find" id="back">חזרה לרשימה ↑</a>
+</section></div>
+<footer>הכלי פתוח לעיון במידע ציבורי בלבד. טיוטות נשארות בדף עד מעבר ל־GitHub. אין להזין תוכן של פנייה פרטית.</footer>
+</main></body></html>
