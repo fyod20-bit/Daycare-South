@@ -166,3 +166,23 @@ body.dark #panel .leaflet-tile-pane{filter:invert(.91) hue-rotate(175deg) satura
   #panel .mv-legend .mv-places{column-gap:4px}
   #panel .mv-legend button{padding-inline:1px;gap:4px}
 }
+
+/* Shape carries framework type, fill retains the reported vacancy status. */
+#panel .mv-pin[class*="mv-type-"]{border-radius:15px;gap:3px;padding-inline:2px;font-size:13px}
+#panel .mv-pin[class*="mv-type-"]>svg{width:16px;height:16px;stroke-width:2.25}
+#panel .mv-pin.mv-group[class*="mv-type-"]{border-radius:15px 15px 15px 7px}
+#panel .mv-pin.mv-approx{border-style:dashed;border-width:2.5px}
+#panel .mv-pin.mv-mixed-precision{border-inline-start-style:dashed;border-inline-end-style:dashed;outline:2px dashed #774112}
+#panel .mv-legend b.mv-near-key{border:2px dashed var(--mv-ink);background:transparent;width:17px;height:17px}
+#panel .mv-preview{position:absolute;z-index:4;bottom:24px;right:50%;transform:translateX(50%);width:min(410px,calc(100% - 16px));max-height:calc(100% - 90px);overflow:auto;display:flex;align-items:center;gap:8px;background:var(--mv-control);color:var(--mv-ink);box-shadow:var(--mv-shadow);border:var(--mv-border);border-radius:18px;padding:10px;box-sizing:border-box;line-height:1.35}
+#panel .mv-preview[hidden],#panel .mv-previewing .mv-legend{display:none!important}
+#panel .mv-preview>div{min-width:0;flex:1;display:grid;gap:2px}
+#panel .mv-preview strong{font-size:1rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#panel .mv-preview span{font-size:.85rem;overflow-wrap:anywhere}
+#panel .mv-preview button{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:13px;background:var(--mv-group);color:white;font:650 .94rem/1.2 Heebo,Arial,sans-serif;min-height:44px;min-width:42px;padding:8px;cursor:pointer}
+#panel .mv-preview .mv-dismiss{font-size:24px;padding:0;background:none;color:var(--mv-ink)}
+#panel .mv-preview button:focus-visible{outline:3px solid var(--mv-accent);outline-offset:2px}
+@container(max-width:365px){
+ #panel .mv-preview{gap:4px;padding:6px}
+ #panel .mv-preview span{font-size:.8rem}
+}

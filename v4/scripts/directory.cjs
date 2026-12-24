@@ -36,10 +36,10 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='5.1.1'
+const version='5.4.0'
 const css = '/directory.css?v='+version
 const source5=require('../listings/sources.json')
-const detailAssets = ['providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
+const detailAssets = ['guide.css','guide.js','providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
   'unified-match.js','center-personal.js','community.js','center-community.js'].map(name=>name.endsWith('.css')?
   `<link rel="stylesheet" href="/${name}?v=${version}">`:`<script src="/${name}?v=${version}" defer></script>`).join('\n')
 const logo = `<img src="/shared/icon.svg" width="42" height="42" alt="">${brand}`
@@ -293,7 +293,7 @@ function centerPage(r,group,data,review) {
   const photos='<section class="box" id="photos" data-provider="'+r.id+'"><h2>תמונות המסגרת</h2>'+
     (same(g)?'<a class="pvExternal" target="_blank" rel="noopener noreferrer" href="'+h(g.url)+'">'+h(g.label)+'</a>':'<small>תמונות של נציג המסגרת יוצגו כאן לאחר אישור.</small>')+'</section>'
   const body=identity+jumps+`<div class="centerGrid">
-    <div>${availability}${photos}${community}${personal.panel(r,r.points)}</div>
+    <div>${availability}${require('../guide.js').panel(data.guides?.[r.id])}${photos}${community}${personal.panel(r,r.points)}</div>
     <div>${renderPractical(r)}${about}</div></div>${renderEvidence(r)}
     ${others}${reading(['first-call','visit','supervision'])}`
   return page({url,metricCenter:r.id,title,description,trail:[[urlFor('cities'),routes.cities],[cityUrl(r),r.city],[url,r.name]],body,entity})
@@ -343,6 +343,7 @@ function directoryIndex(dir,data) {
 }
 function addDirectory(entries,rows,archive,listings=[],sources={}) {
   const data=buildDirectory(rows)
+  data.guides=JSON.parse(entries.get('guides-data.json')||'{}')
   data.byFrame=new Map()
   function include(r,frame){
     const category=MaonCategories.id(r),proof=sources.owners?.[r.id]

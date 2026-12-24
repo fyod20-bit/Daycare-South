@@ -25,7 +25,7 @@ const placement = (r,family) => {
   if (r.level==='near') return 'המיקום משוער. קישורי הניווט פותחים חיפוש כתובת.'
   return ''
 }
-function page(r,version,contacts,municipal) {
+function page(r,version,contacts,municipal,guide) {
   const office=listingContact.lookup(r,contacts)
   const family = r.kind==='family'
   const id = r.id, label = MaonCategories.label(r), hint = MaonCategories.hint(r)
@@ -81,8 +81,8 @@ function page(r,version,contacts,municipal) {
 <meta property="og:image" content="https://maon-karov.pages.dev/shared/icon-512.png">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/shared/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-${['directory','center','providers'].map(file=>'<link rel="stylesheet" href="/'+file+'.css?v='+version+'">').join('\n')}
-${['directory','contact','care','listing-contact','providers'].map(file=>'<script src="/'+file+'.js?v='+version+'" defer></script>').join('\n')}
+${['directory','center','providers','guide'].map(file=>'<link rel="stylesheet" href="/'+file+'.css?v='+version+'">').join('\n')}
+${['directory','contact','care','listing-contact','providers','guide'].map(file=>'<script src="/'+file+'.js?v='+version+'" defer></script>').join('\n')}
 </head>
 <body><a class="skip" href="#main">דילוג לתוכן</a>
 <header><div class="wrap mast"><a class="brand" href="/"><img src="/shared/icon.svg" width="42" height="42" alt="">מעון קרוב</a>
@@ -102,7 +102,7 @@ ${links?'<div class="actions directions">'+links+'</div>':''}
 ${caution?'<p class="placeNote">'+h(caution)+'</p>':''}
 </div><img src="/shared/landscape.svg" width="260" height="170" alt=""></section>
 <nav class="jumpCenter" aria-label="מעבר בין חלקי עמוד המסגרת">
-<a href="#availability">זמינות ורישום</a><a href="#aboutCenter">פרטים ומקורות</a><a href="#photos">תמונות</a>
+<a href="#availability">זמינות ורישום</a><a href="#aboutCenter">פרטים ומקורות</a><a href="#photos">תמונות</a><a href="#careOpinions">חוות דעת</a>
 <a class="mapLink" href="${deep}">לכרטיס במפה</a></nav>
 <div class="centerGrid"><div>
 <section class="box" id="availability"><h2>זמינות ורישום</h2>
@@ -114,9 +114,13 @@ ${family?external('https://www.gov.il/he/service/nursery-registration','הנחי
 ${gallery?'<div class="actions">'+gallery+'</div><p class="muted">התמונות מתפרסמות באתר חיצוני. כדאי לוודא שהן עדכניות.</p>':'<p class="muted">תמונות ששלח נציג המסגרת יוצגו כאן לאחר אישור.</p>'}
 <noscript>לתמונות שאושרו באתר ולבקשת אימות נציג נדרש JavaScript.</noscript></section>
 </div><div>
+${require('../guide.js').panel(guide)}
 <section class="box" id="aboutCenter"><h2>פרטים ומקורות</h2><dl>${about}</dl>
 <p class="muted">${family?'הכותרת כוללת את שם המפעיל וסמל המשפחתון. הסמל אינו מעיד על פעילות או על רישוי עדכני. הקישור למפעיל עשוי לכלול עוד משפחתונים.':(r.kind==='other'?'לא ניתן לקבוע מהמקור אם זו מסגרת פרטית. ':'')+'המידע משקף את המקור במועד הבדיקה. לפני הרשמה כדאי לוודא את הרישוי ואת פרטי הפעילות מול המסגרת.'}</p>
 <a href="/info#contact/${id}">דיווח על טעות או בקשה להסרה</a></section>
+<section class="box" id="careOpinions"><h2>חוות דעת</h2>
+<p class="muted">טרם שויכו לכרטיס הזה חוות דעת חיצוניות שאומתו מול זהות המסגרת. כדאי לוודא את שם הסניף והיישוב כשקוראים ביקורות.</p>
+${!family&&!r.name.includes('· מוסד ')?external('https://www.google.com/search?q='+encodeURIComponent([r.name,r.city,'חוות דעת'].join(' ')),'חיפוש חוות דעת בגוגל'):''}</section>
 <section class="box center-personal"><h2>המעקב שלי</h2>
 <p>אפשר לתעד שיחה או ביקור במכשיר הזה. ההערות נשארות מחוץ לקישור השיתוף.</p>
 <div class="actions"><a class="soft" href="${deep}&amp;tab=track">עריכת מעקב וביקור</a><a class="soft" href="${deep}">מועדפים והשוואה</a></div></section>
@@ -124,12 +128,13 @@ ${gallery?'<div class="actions">'+gallery+'</div><p class="muted">התמונות
 <footer><div class="wrap"><nav aria-label="מידע ועזרה"><a href="/info#contact">יצירת קשר ותיקונים</a><a href="/info#privacy">פרטיות</a><a href="/info#accessibility">נגישות</a><a href="/info#terms">תנאי שימוש</a><a href="/info#sources">מקורות ורישיונות</a></nav><p>מעון קרוב · גרסה ${version}</p></div></footer></body></html>`
 }
 module.exports = (entries,rows,version,contacts,municipal) => {
+  const guides=JSON.parse(entries.get('guides-data.json')||'{}')
   assert(/^\d+\.\d+\.\d+$/.test(version))
   for (const r of rows) {
     assert(Object.hasOwn(ministries,r.kind) && (r.kind==='family'?/^f\d+$/:/^p\d+$/).test(r.id))
     const path='care/'+r.id+'/index.html'
     assert(!entries.has(path),'Duplicate listing '+r.id)
-    const html=page(r,version,contacts,municipal)
+    const html=page(r,version,contacts,municipal,guides[r.id])
     assert(!mobile.test(html),'Mobile number in generated page '+r.id)
     entries.set(path,html)
   }

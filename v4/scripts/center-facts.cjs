@@ -127,7 +127,7 @@ function renderEvidence(r) {
   }
   const channels = matched ? channelsFor(k) : ''
   const badges = [
-    reviews.length && 'חוות דעת', news.length && 'כתבות ודיווחים', posts.length && 'פוסטים וסרטונים',
+    reviews.length && 'חוות דעת ממקורות חיצוניים · '+new Set(reviews.map(r=>r.url)).size, news.length && 'כתבות ודיווחים', posts.length && 'פוסטים וסרטונים',
     policies.length && 'מידע מהרשת'
   ].filter(Boolean)
   const hasSources = stories.length || policies.length || links.size || channels
