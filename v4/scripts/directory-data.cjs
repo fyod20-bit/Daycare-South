@@ -77,6 +77,11 @@ function publicCenter(d) {
 
 // Exact legal owner labels can be abbreviated by the source. Do not merge
 // similar labels or infer a network from a name, domain or municipal location.
+function groupSlug(name,field,paths) {
+  return Object.hasOwn(paths,name) ? paths[name] :
+    field+'-'+createHash('sha256').update(name).digest('hex').slice(0,14)
+}
+
 function groupRows(centers, field, paths) {
   const byLabel = new Map()
   for (const row of centers) {
@@ -89,8 +94,7 @@ function groupRows(centers, field, paths) {
   for (const [name, rows] of byLabel) {
     if (operator && rows.length < 2) continue
     // New names get a stable path independent of list order and report date.
-    const slug = Object.hasOwn(paths, name) ? paths[name] :
-      field + '-' + createHash('sha256').update(name).digest('hex').slice(0,14)
+    const slug = groupSlug(name,field,paths)
     assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !used.has(slug), 'Invalid directory path: ' + slug)
     used.add(slug)
     for (const d of rows) d[operator ? 'networkSlug' : 'citySlug'] = slug
@@ -108,12 +112,33 @@ function groupRows(centers, field, paths) {
   return groups.sort(byName)
 }
 
-function buildDirectory(rows = snapshot) {
+function buildDirectory(rows = snapshot, additional = []) {
   const centers = validateVacancySnapshot([],rows).map(publicCenter).sort(byName)
   const cities = groupRows(centers,'city',cityPaths)
+  const reportingCities = cities.length
+  const byCity = new Map(cities.map(group => [group.name,group]))
+  for (const group of cities) group.frameCount = group.rows.length
+  const ids = new Set(rows.map(r => String(r.id || r.name)))
+  const codes = new Set(rows.map(r => r.moe).filter(Boolean).map(String))
+  for (const r of additional) {
+    const id = String(r.id || r.name)
+    const aliases = [r.moe,...(r.alsoMoe || [])].filter(Boolean).map(String)
+    if (ids.has(id) || aliases.some(code => codes.has(code))) continue
+    ids.add(id)
+    for (const code of aliases) codes.add(code)
+    if (!byCity.has(r.city)) {
+      const group = {name:r.city,slug:groupSlug(r.city,'city',cityPaths),rows:[],open:0,frameCount:0}
+      byCity.set(r.city,group)
+      cities.push(group)
+    }
+    // Keep additional cards out of public HTML, metadata and structured data.
+    byCity.get(r.city).frameCount++
+  }
+  assert.equal(new Set(cities.map(g => g.slug)).size,cities.length,'Duplicate city URL')
+  cities.sort(byName)
   const networks = groupRows(centers,'owner',operatorPaths)
   const date = centers.reduce((latest,d) => stamp(d.date) > stamp(latest) ? d.date : latest, '')
-  return {centers,cities,networks,date,labor:safeLink(registry.labor),edu:safeLink(registry.edu)}
+  return {centers,cities,reportingCities,networks,date,labor:safeLink(registry.labor),edu:safeLink(registry.edu)}
 }
 
 module.exports = {buildDirectory}

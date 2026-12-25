@@ -7,7 +7,7 @@ const {check,prepend} = require('../scripts/changelog.cjs')
 
 const read = name => fs.readFileSync(path.resolve(__dirname, '../..', name),'utf8')
 const log = read('CHANGELOG.md')
-const app = read('v4/index.html')
+const app = read('v4/home.html.in')
 const current = check(app)
 assert.equal(check(app), current)
 assert.equal(read('CHANGELOG.md'),log)

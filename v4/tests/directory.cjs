@@ -11,7 +11,6 @@ const rows = require('../snapshot.json')
 const timeline = require('../timeline.json')
 const Timeline = require('../timeline.js')
 const TrendView = require('../trend-view.js')
-const {centers,cities,networks} = buildDirectory(rows)
 const contact = require('../contact.js')
 const original = new Map(rows.map(row=>[row.id,row]))
 let lines=0, mobiles=0, noPhone=0, directions=0, websites=0
@@ -23,13 +22,32 @@ const origin = 'https://maon-karov.pages.dev'
 const dist = path.resolve(__dirname,'../../pages-dist')
 const read = file => fs.readFileSync(path.join(dist,file),'utf8')
 const fileFor = url => url === '/info' ? 'info.html' : url.slice(1)+'index.html'
+const additional = [...JSON.parse(read('listings.json')),...JSON.parse(read('supplement.json'))]
+const {centers,cities,networks,reportingCities} = buildDirectory(rows,additional)
+assert(cities.some(c => !c.rows.length))
+const extraTown = 'יישוב בדיקה'
+const sample = {id:'p-test',city:extraTown,moe:'extra-1',alsoMoe:['extra-2']}
+const repeated = buildDirectory(rows,[
+  sample, {...sample,id:'duplicate',moe:'extra-2'}, {...sample,moe:'extra-3'},
+  {id:rows[0].id,city:extraTown}, {id:'other',moe:rows.find(r=>r.moe).moe,city:extraTown}
+])
+const aggregate = repeated.cities.find(c => c.name===extraTown)
+assert.equal(aggregate.frameCount,1)
+assert.deepEqual(aggregate.rows,[])
+const ashkelon = cities.find(c => c.slug==='ashkelon')
+assert(ashkelon.frameCount > ashkelon.rows.length)
+const ashkelonHTML = read('cities/ashkelon/index.html')
+assert(ashkelonHTML.includes(ashkelon.frameCount+' מסגרות במאגר · '+ashkelon.rows.length+' מעונות עם דיווח זמינות'))
+assert(!read('index.html').includes('href="info.html#'))
+for(const legacy of ['/v4','/v4/','/v4/index.html'])assert(read('_redirects').split('\n').includes(legacy+' / 301'))
 const sections = {daycares:centers,cities,networks,guides}
 const expected = new Map([['/',null],['/info',null]])
 for (const [section,items] of Object.entries(sections)) {
   expected.set('/'+section+'/',null)
   for (const item of items) expected.set('/'+section+'/'+(item.slug || item.id)+'/',item)
 }
-assert.equal(cities.length,new Set(rows.map(r=>r.city)).size)
+assert.equal(reportingCities,new Set(rows.map(r=>r.city)).size)
+assert(cities.length >= reportingCities)
 const owners = new Map()
 for (const r of rows) if (r.owner) owners.set(r.owner,1+(owners.get(r.owner)||0))
 assert.equal(networks.length,[...owners.values()].filter(n=>n>1).length)
@@ -188,6 +206,10 @@ for (const url of reached) {
     const key = url.startsWith('/cities/') ? 'town' : 'owner'
     assert([...hrefs].some(href=>href.startsWith('/#') && new URLSearchParams(href.slice(2)).get(key)===item.name),
       'Missing map filter at '+url)
+    if (!item.rows.length) {
+      assert(!entity && !html.includes('/care/') && !html.includes('/#daycare=') && html.includes('אין דיווח זמינות ליישוב'),url)
+      continue
+    }
     assert.equal(entity['@type'],'ItemList')
     assert.equal(entity.numberOfItems,item.rows.length)
     const entries = new Set(entity.itemListElement.map(e=>e.url))

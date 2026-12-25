@@ -85,7 +85,7 @@ for(const dark of [false,true]){
  assert(layers.get('mk-small').minzoom>layers.get('mk-street').minzoom)
 }
 
-const html=read('index.html')
+const html=read('home.html.in')
 assert(!/הצגת רחובות|הסתרת רחובות|id=["']streets["']/.test(html),'street layer should not require a toggle')
 const scripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?]+)/g)].map(m=>m[1])
 for(const file of ['street-style.js','streets.js','map.js','mapview.js']){

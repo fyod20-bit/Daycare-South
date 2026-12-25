@@ -239,7 +239,7 @@ let areaIndex,regions
 let townList=[],owners=[],programs=[],licenses=[],directorySearch='',directoryOrder='size'
 const popular=['אשקלון','שדרות','ירושלים','תל אביב-יפו','חיפה','באר שבע']
 // Supplemental cards are available in the app, never in the official feed,
- // public counts, historical reporting, notification targets or static SEO pages.
+ // vacancy totals, historical reporting or notification targets. City pages use aggregate counts.
 let supplemental=[],reported=[]
 function withSupplement(rows){
  const ids=new Set(rows.map(key)),moes=new Set(rows.map(r=>r.moe).filter(Boolean).map(String))
@@ -1667,7 +1667,7 @@ function reconcile(){
 }
 async function asset(n){
  const dynamic=n==='snapshot'||n==='timeline'
- const r=await fetch(n+'.json?ui=5.8.1',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
+ const r=await fetch(n+'.json?ui=5.8.2',dynamic?{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(25000)}:{})
  if(!r.ok)throw Error(n)
  return r.json()
 }

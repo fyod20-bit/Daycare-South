@@ -24,6 +24,7 @@ const h = str => String(str ?? '').replaceAll('&','&amp;').replaceAll('"','&quot
 const format = new Intl.NumberFormat('he-IL')
 const num = n => format.format(n)
 const count = n => n===1 ? 'מעון אחד' : num(n)+' מעונות'
+const frameCount = n => n===1 ? 'מסגרת אחת' : num(n)+' מסגרות'
 const json = data => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`
 const href = (url,body,cls='') => `<a href="${h(url)}"${cls?` class="${cls}"`:''}>${body}</a>`
 const link = (url,label,cls) => href(url,h(label),cls)
@@ -36,7 +37,7 @@ const urlFor = (dir,slug='') => `/${dir}/${slug ? slug+'/' : ''}`
 const centerUrl = row => urlFor('daycares',row.id)
 const cityUrl = row => urlFor('cities',row.citySlug)
 const guideUrl = article => urlFor('guides',article.slug)
-const version='5.8.1'
+const version='5.8.2'
 const css = '/directory.css?v='+version
 const source5=require('../listings/sources.json')
 const detailAssets = ['guide.css','guide.js','providers.js','providers.css','insights.css','community.css','center.css','contact.js','center.js','shared/match.js',
@@ -174,7 +175,7 @@ function nearby(group,cities) {
   const distance = p => Math.hypot((p[0]-pt[0])*111,(p[1]-pt[1])*94)
   const close=cities.filter(c=>c!==group && towns[c.name] && distance(towns[c.name])<=25)
     .sort((a,b)=>distance(towns[a.name])-distance(towns[b.name])).slice(0,6)
-  return close.length ? `<section class="more"><h2>יישובים בסביבה</h2><p class="muted">לפי מרחק בקו אווירי בין מרכזי היישובים. כדאי לבדוק את מסלול הנסיעה בפועל.</p><div class="chips">${close.map(c=>link(urlFor('cities',c.slug),c.name+' · '+count(c.rows.length))).join('')}</div></section>`:''
+  return close.length ? `<section class="more"><h2>יישובים בסביבה</h2><p class="muted">לפי מרחק בקו אווירי בין מרכזי היישובים. כדאי לבדוק את מסלול הנסיעה בפועל.</p><div class="chips">${close.map(c=>link(urlFor('cities',c.slug),c.name+' · '+frameCount(c.frameCount))).join('')}</div></section>`:''
 }
 function moreFrames(data,town=''){
   const filters=data.byFrame.get(town)
@@ -193,11 +194,20 @@ function groupPage(group,dir,data) {
   const url = urlFor(dir,group.slug)
   const {rows,name,open}=group
   const title = city?'מעונות יום ב'+name:'מעונות יום של '+name
-  const a = count(rows.length)
+  const coverage = city ? frameCount(group.frameCount)+' במאגר · '+count(rows.length)+' עם דיווח זמינות' : ''
+  const a = coverage || count(rows.length)
   const lead = a+' · '+(!open ? 'ללא מקומות פנויים מדווחים' : rows.length===1 ? 'דווח על מקום פנוי' :
     open===1 ? 'במעון אחד דווח על מקום פנוי' : `ב־${open} מהם דווח על מקום פנוי`)
   const deep = city ? '/#town='+encodeURIComponent(name)+'&age=-1&free=0':'/#owner='+encodeURIComponent(name)
   const action = href(deep,icon('map')+'פתיחה במפה','primary')
+  if (city && !rows.length) {
+    const summary = frameCount(group.frameCount)+' במאגר · אין דיווח זמינות ליישוב'
+    return page({url,metricCity:name,title:title+' – מסגרות לגיל הרך בתשפ״ז',trail:guideTrail(dir,url,name),
+      description:title+' בתשפ״ז. '+summary+'. אפשר לפתוח את החיפוש במפה ולברר מקום פנוי ישירות מול המסגרת.',
+      collection:true,body:hero(year,title,h(summary),action+share)+
+        '<section class="box"><h2>בירור מקום פנוי</h2><p>המסגרות ביישוב מופיעות במפה. לקבלת מידע על מקום פנוי בקבוצת הגיל המבוקשת יש לפנות למסגרת.</p></section>'+
+        nearby(group,data.cities)+reading(['vacancies','first-call','visit'])})
+  }
   const policies = !city && group.policies?.length ? `<section class="more"><h2>מידע כללי מהמפעיל</h2><p>כדאי לוודא מה חל על הסניף שבחרתם.</p>${group.policies.map(p=>`<p>${h(p.text)} · ${external(p.url,p.by)}</p>`).join('')}</section>`:''
   const networks = city ? [...new Set(rows.map(r=>r.networkSlug).filter(Boolean))].map(slug=>data.networks.find(n=>n.slug===slug)) : []
   const more = networks.length ? `<section class="more"><h2>רשתות ומפעילים ב${h(name)}</h2><div class="chips">${networks.map(n=>link(urlFor('networks',n.slug),n.name)).join('')}</div></section>` : ''
@@ -323,8 +333,8 @@ function directoryIndex(dir,data) {
   const all=dir==='daycares', cities=dir==='cities',url=urlFor(dir)
   const groups=all?data.centers:data[dir]
   const title=all?'כל מעונות היום עם סמל לפי שם':cities?'מעונות יום לפי יישוב':'רשתות ומפעילי מעונות יום בישראל'
-  const lead=all?`${count(groups.length)} ב־${data.cities.length} יישובים. חפשו לפי שם, יישוב או סמל מעון.`:
-    cities?`בחרו מתוך ${groups.length} יישובים כדי לראות אילו מעונות דיווחו על מקום פנוי בכל קבוצת גיל.`:
+  const lead=all?`${count(groups.length)} ב־${data.reportingCities} יישובים. חפשו לפי שם, יישוב או סמל מעון.`:
+    cities?`בחרו מתוך ${groups.length} יישובים כדי לראות כמה מסגרות מופיעות במאגר ובאילו מעונות יש דיווח זמינות לפי גיל.`:
     `${groups.length} רשתות, רשויות ומפעילים שמופיעים במאגר עם שני מעונות לפחות. שמות המפעילים מוצגים כפי שדווחו במאגר.`
   const prompt = all?'שם, יישוב או סמל מעון':cities?'חיפוש יישוב':'חיפוש רשת או מפעיל'
   const buckets=new Map()
@@ -336,13 +346,14 @@ function directoryIndex(dir,data) {
   const sorted=[...buckets].sort(([a],[b])=>a.localeCompare(b,'he'))
   const alpha=`<nav aria-label="קפיצה לאות" class="alphabet">${sorted.map(([l],i)=>link('#letter-'+i,l)).join('')}</nav>`
   const section=sorted.map(([l,items],i)=>`<section class="bucket" id="letter-${i}"><div class="row"><h2>${l}</h2><a href="#main">למעלה ↑</a></div><div class="entries">${items.map(item=>
-    `<a data-row href="${all?centerUrl(item):urlFor(dir,item.slug)}"><b>${h(item.name)}</b><span>${all?h(item.city)+' · '+item.id:count(item.rows.length)}</span></a>`
+    `<a data-row href="${all?centerUrl(item):urlFor(dir,item.slug)}"><b>${h(item.name)}</b><span>${all?h(item.city)+' · '+item.id:cities?frameCount(item.frameCount):count(item.rows.length)}</span></a>`
   ).join('')}</div></section>`).join('')
   return page({url,title,description:title+' בתשפ״ז. '+lead,trail:[[url,routes[dir]]],collection:true,
     body:hero(year,title,h(lead))+(all||cities?moreFrames(data):'')+filters(prompt)+alpha+section})
 }
 function addDirectory(entries,rows,archive,listings=[],sources={}) {
-  const data=buildDirectory(rows)
+  const supplement=JSON.parse(entries.get('supplement.json')||'[]')
+  const data=buildDirectory(rows,[...listings,...supplement])
   data.guides=JSON.parse(entries.get('guides-data.json')||'{}')
   data.byFrame=new Map()
   function include(r,frame){
@@ -358,7 +369,7 @@ function addDirectory(entries,rows,archive,listings=[],sources={}) {
   for(const r of listings)include(r,r.kind)
   for(const r of rows)include(r,'official')
   // Match the map's precedence when a legacy listing joins the official feed.
-  for(const r of JSON.parse(entries.get('supplement.json')||'[]')){
+  for(const r of supplement){
     if(!rows.some(d=>String(d.id)===String(r.id)||r.moe&&String(d.moe)===String(r.moe)))include(r,'south')
   }
   for(const r of data.centers)r.points=Timeline.points(archive,r)
@@ -371,7 +382,7 @@ function addDirectory(entries,rows,archive,listings=[],sources={}) {
     urls.push(url)
   }
   entries.set('index.html',decorate(entries.get('index.html'),'/','מעון קרוב – חיפוש מעונות יום ומקומות פנויים לפי גיל | תשפ״ז',
-    `מעונות פרטיים, משפחתונים ומפה של ${count(rows.length)} עם סמל ב־${data.cities.length} יישובים לשנת 2026–2027. חפשו מעון קרוב לפי כתובת, בדקו זמינות לפי גיל והשוו בין מעונות.`))
+    `מעונות יום ומשפחתונים ב־${num(data.cities.length)} יישובים, כולל ${count(rows.length)} עם דיווח זמינות לשנת 2026–2027. חפשו מעון קרוב לפי כתובת, בדקו זמינות לפי גיל והשוו בין מעונות.`))
   entries.set('info.html',decorate(entries.get('info.html'),'/info','מידע ועזרה | מעון קרוב',
     'פרטיות, נגישות, תנאי שימוש ומקורות המידע של מעון קרוב. כאן אפשר לפנות למפעיל האתר ולבקש תיקון פרטים.'))
   const cityBySlug=new Map(data.cities.map(c=>[c.slug,c]))

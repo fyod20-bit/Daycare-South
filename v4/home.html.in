@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://maon-karov.pages.dev/">
+<meta name="maon-build" content="5.8.2">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4d1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>מעון קרוב | כל הארץ · V5.8.2 · תשפ״ז</title>
+<meta name="description" content="מעונות יום עם סמל, מעונות פרטיים ומשפחתונים בכל הארץ לשנת תשפ״ז, 2026–2027. בוחרים יישוב, בודקים מקום פנוי לפי גיל, משווים ומשתפים.">
+<meta property="og:title" content="מעון קרוב | כל הארץ · V5.8.2"><meta property="og:description" content="מוצאים מעונות עם מקום פנוי, משווים ומשתפים רשימה קצרה.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon.svg?ui=5.8.2" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png?ui=5.8.2">
+<link rel="preload" href="../rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../Heebo.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../leaflet.css?ui=5.8.2"><link rel="stylesheet" href="../style.css?ui=5.8.2"><link rel="stylesheet" href="mapview.css?ui=5.8.2">
+<link rel="stylesheet" href="../profile.css?ui=5.8.2"><link rel="stylesheet" href="../v3.css?ui=5.8.2"><link rel="stylesheet" href="../garden.css?ui=5.8.2">
+<link rel="stylesheet" href="v4.css?ui=5.8.2">
+<link rel="stylesheet" href="trend-view.css?ui=5.8.2">
+<link rel="stylesheet" href="alerts-ui.css?ui=5.8.2">
+<link rel="stylesheet" href="../family.css?ui=5.8.2">
+<link rel="stylesheet" href="transfer.css?ui=5.8.2">
+<link rel="stylesheet" href="unified.css?ui=5.8.2">
+<link rel="stylesheet" href="areas.css?ui=5.8.2">
+<noscript><style>
+.mast,.jumpTo,#myProfile,#personalize,.searchTools,#originPrivacy,#browse .resulthead,#browse.split #panel,#rows{display:none}
+.guideBar{margin-block:1.5rem 1rem}.backSearch{display:none}
+</style></noscript>
+<link rel="stylesheet" href="searches.css?ui=5.8.2">
+<link rel="stylesheet" href="insights.css?ui=5.8.2">
+<link rel="stylesheet" href="comfort.css?ui=5.8.2">
+<link rel="stylesheet" href="community.css?ui=5.8.2">
+<link rel="stylesheet" href="providers.css?ui=5.8.2">
+<link rel="stylesheet" href="guide.css?ui=5.8.2">
+<link rel="stylesheet" href="journey.css?ui=5.8.2">
+</head>
+<body>
+<button type="button" class="jumpTo" data-a="skip-main">דילוג לתוכן הראשי</button>
+<header class="mast">
+ <button class="brand" data-a="home"><img src="../icon.svg?ui=5.8.2" alt="" width="46" height="46"><span><strong>מעון קרוב</strong><small>כל הארץ · V5.8.2</small></span></button>
+ <nav id="nav" aria-label="ניווט ראשי"></nav>
+ <div class="actions">
+  <button id="refresh" class="refresh" data-a="refresh" disabled title="רענון נתוני הזמינות"><i data-i="refresh"></i><span>רענון <small id="asof">תשפ״ז</small></span></button>
+  <button class="ib" data-a="share" aria-label="שיתוף האתר" title="שיתוף האתר"><i data-i="share"></i></button>
+  <button class="ib" data-a="menu" title="תפריט" aria-label="תפריט, הגדרות ומידע" aria-haspopup="dialog" aria-controls="modal"><i data-i="more"></i></button>
+ </div>
+</header>
+<div id="network" hidden>אין חיבור לרשת · מוצגים הנתונים האחרונים שנשמרו</div>
+<main>
+ <section id="browse" class="split">
+  <section class="filters">
+   <div class="intro">
+     <div class="littleSky" aria-hidden="true">
+       <svg viewBox="0 0 600 140" fill="none" class="plane" focusable="false">
+        <path d="M8 93C109 175 246 -8 292 67C322 116 211 111 251 56C284 10 420 109 498 42" stroke="#c88643" opacity=".65" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 12"/>
+        <g transform="translate(492 40) rotate(-27)">
+         <path d="M0 -23L84 1 3 9 20-4z" fill="#f7a082"/><path d="M3 9l20 22 61-30z" fill="#cb604d"/><path d="M3 9l17-13 64 5z" fill="#ffdbac"/><path d="M84 1 3 9 50 46z" fill="#f17d62"/><path d="M23 31 3 9l23 17z" fill="#ad5145"/>
+        </g>
+       </svg>
+       <svg viewBox="0 0 118 48" class="cloud cloud1"><path d="M2 37Q3 25 18 25Q23 12 37 19Q49-3 67 5Q80 11 82 27Q94 15 105 29Q119 32 114 39Q94 44 13 42Q2 42 2 37" fill="white"/></svg>
+       <svg viewBox="0 0 118 48" class="cloud cloud2"><path d="M2 37Q3 25 18 25Q23 12 37 19Q49-3 67 5Q80 11 82 27Q94 15 105 29Q119 32 114 39Q94 44 13 42Q2 42 2 37" fill="white"/></svg>
+       <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+     </div>
+     <div class="introContent">
+      <div class="maincopy">
+       <span class="schoolYear">שנת הלימודים תשפ״ז &nbsp;·&nbsp; <bdi>2026–2027</bdi></span>
+       <h1 tabindex="-1">מוצאים מעון <em>שמרגיש כמו בית<svg viewBox="0 0 211 16" preserveAspectRatio="none" aria-hidden="true"><path d="M5 12Q85 -2 205 9" stroke="#ffb941" fill="none" stroke-linecap="round" stroke-width="6"/></svg></em></h1>
+       <button id="myProfile" data-a="areas" aria-haspopup="dialog" title="בחירת יישובים, מחוזות ומועצות אזוריות"><i data-i="pin"></i>יישובים ואזורים<i data-i="left"></i></button>
+       <small id="profileHint" hidden></small>
+      </div>
+      <img src="../lookout.webp?ui=5.8.2" class="bearArt" height="190" width="285" alt="" fetchpriority="high">
+     </div>
+   </div>
+   <div class="filterbody">
+    <div class="searchTools">
+     <form id="address">
+      <div class="inputbar">
+       <button aria-label="חיפוש כתובת או מעון" title="חיפוש" type="submit" class="ib lens"><i data-i="search"></i></button>
+       <input id="query" autocomplete="off" spellcheck="false" placeholder="יישוב, כתובת, שם מעון או סמל" aria-label="יישוב, כתובת, שם מעון או סמל" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options" aria-describedby="searchHelp">
+       <button type="button" class="ib" id="clear" data-a="clear" aria-label="ניקוי חיפוש" hidden><i data-i="close"></i></button>
+       <button type="button" class="ib gps" data-a="gps" aria-label="לידי · שימוש במיקום שלי" title="לידי · שימוש במיקום שלי"><i data-i="gps"></i><span>לידי</span></button>
+      </div>
+      <span id="searchHelp" class="assistText">לבחירת הצעה השתמשו בחצים מעלה ומטה ובמקש Enter. לסגירה השתמשו במקש Escape.</span>
+      <div id="options" role="listbox" aria-label="הצעות חיפוש" hidden></div>
+     </form>
+     <div class="quick">
+      <button class="field" data-a="agepicker" aria-haspopup="dialog"><i data-i="baby"></i><span id="dobCaption">כל הגילים</span><i data-i="down"></i></button>
+      <label class="toggle"><input type="checkbox" id="vacant"><span></span>רק פנויים</label>
+      <button data-a="filter" class="linkbtn" id="filterBtn"><i data-i="settings"></i>סינון</button>
+     </div>
+    </div>
+    <div class="framePicker" id="framePicker" role="group" aria-label="סוג המסגרת ומספר התוצאות בכל סוג לפי הסינון הנוכחי"></div>
+    <div class="frameFlags" id="frameFlags" role="group" aria-label="מסננים נוספים שאפשר לשלב">
+     <button type="button" data-a="only-private" aria-pressed="false">פרטי <b></b></button>
+     <button type="button" data-a="only-reported" aria-pressed="false">עם דיווח זמינות <b></b></button>
+    </div>
+    <p id="frameHint" role="status" hidden></p>
+    <div id="journey"></div>
+    <div class="searchPair"><button id="personalize" data-a="profile" aria-haspopup="dialog"><i data-i="spark"></i><span>התאמה אישית</span></button>
+    <button type="button" id="savedSearches" data-a="searches" aria-haspopup="dialog"><i data-i="search"></i><span>החיפושים שלי</span></button></div>
+    <div id="hint" role="status" hidden></div>
+    <div id="chips"></div><div id="news48" hidden></div>
+    <noscript><p>לחיפוש במפה ולסינון לפי גיל יש להפעיל JavaScript. אפשר לעיין במעונות ובמדריכים דרך הקישורים למטה.</p></noscript>
+   </div>
+  </section>
+  <div class="resulthead"><div class="resultText"><h2 tabindex="-1" id="count" aria-live="polite">טוענים מעונות…</h2><button data-a="sorter" class="sorting" aria-haspopup="dialog" title="שינוי סדר התוצאות"><i data-i="sort"></i><span id="sort"></span></button></div><div id="views"></div><button data-a="top" class="ib topsearch" title="חזרה לחיפוש" aria-label="חזרה לחיפוש"><i data-i="search"></i></button></div>
+  <button type="button" class="jumpTo jumpResults" data-a="skip-results">דילוג לתוצאות החיפוש</button>
+  <section id="panel" aria-label="מפת מעונות יום"><div id="mapCanvas"><div id="map" role="region" aria-label="מפת המעונות בארץ"></div></div></section>
+  <section id="rows" tabindex="-1" aria-label="תוצאות חיפוש"></section>
+ </section>
+ <footer class="guideBar" aria-label="קישורים שימושיים">
+  <nav class="directoryLinks" aria-label="מעונות ומדריכים">
+   <a href="https://maon-karov.pages.dev/daycares/" data-icon="list">כל המעונות</a>
+   <a href="https://maon-karov.pages.dev/cities/" data-icon="pin">לפי יישוב</a>
+   <a href="https://maon-karov.pages.dev/networks/" data-icon="networks" data-label="רשתות ומפעילים">רשתות</a>
+   <a href="https://maon-karov.pages.dev/guides/" data-icon="book">מדריכים להורים</a>
+  </nav>
+  <nav class="guideLinks" aria-label="מידע ועזרה">
+   <a href="/info#accessibility" data-label="הצהרת נגישות">נגישות</a>
+   <a href="/info#privacy" data-label="פרטיות ועוגיות">פרטיות</a>
+   <a href="/info#terms">תנאי שימוש</a>
+   <a href="/info#contact">יצירת קשר</a>
+  </nav>
+  <span id="originPrivacy">מרחק אווירי מחושב במכשיר. מסלול לפי דרכים דורש אישור בכל חישוב.</span>
+  <button class="soft backSearch" type="button" data-a="top">חזרה לחיפוש <span aria-hidden="true">↑</span></button>
+ </footer>
+ <section id="other" hidden></section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modalhead"><h2 tabindex="-1" id="modalTitle"></h2><button class="ib" data-a="close" aria-label="סגירה"><i data-i="close"></i></button></div><div id="modalBody"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="csv" accept=".csv,text/csv" hidden>
+<template id="aboutText">
+<p>במפה וברשימה אפשר לחפש מעונות, משפחתונים, גנים ופעוטונים. כשהזיהוי מבוסס על שם המסגרת בלבד, הכרטיס מסומן ״לפי השם״. הכינוי ״גן״ יכול להתייחס גם למעון לפעוטות. בררו את גיל הקבלה מול המסגרת. כרטיסי הדרום הוותיקים נשמרו כמידע משלים. הכיסוי משתנה בין יישובים וייתכן שחסרות מסגרות.</p>
+<p>המסנן ״פרטי״ כולל רק מסגרות שסיווגן מופיע במקור המפורט בכרטיס. חלקן מופיעות גם בדיווח הזמינות. במשפחתונים ובמוסדות הנוספים מוצג לכל היותר מרכז היישוב. <a href="/info#ownership">איך מאמתים נציג ומוסיפים תמונות?</a></p>
+<p><strong>זמינות לתשפ״ז · <span id="vdate"></span></strong><br>נתוני <a href="https://daycareclasssearch.labor.gov.il/" target="_blank" rel="noopener noreferrer">משרד העבודה</a> דרך <a href="https://opendata.hasadna.org.il/dataset/tamat-facilities" target="_blank" rel="noopener noreferrer">הסדנא לידע ציבורי</a>. האתר בודק מדי יום אם יש דיווח חדש. ההיסטוריה מציגה תאריכים של דיווחים בפועל. כברירת מחדל המכשיר בודק גם הוא את הפרסום האחרון בפתיחה הראשונה בכל יום לפי שעון ישראל. אפשר לרענן גם ידנית. ייתכן עיכוב בפרסום. יש לאמת את הזמינות ישירות עם המעון.</p>
+<p>המספר בכרטיס מציין מקומות פנויים בקבוצת הגיל שנבחרה. מקף מציין שאין דיווח על כיתה בקבוצה. רק מעונות עם מקום מדווח יופיעו בסינון ״רק פנויים״.</p>
+<p><strong>מיקום ומרחק</strong><br>המרחקים ברשימה נמדדים בקו אווירי. הנקודה יכולה לייצג את הכתובת המדווחת, מיקום משוער או את מרכז היישוב, כפי שמסומן בכרטיס. מעון ללא נקודה מופיע ברשימה ואינו נכלל בסינון לפי מרחק או אזור מפה. אפשר למיין מכל מקום בארץ בעזרת ״לידי״ או בבחירת נקודה במפה. אפשר להקליד רחוב, מספר בית ויישוב. יש נתונים על רחובות ב־465 יישובים. הכיסוי חלקי, ובכתובת חסרה אפשר לבחור נקודה במפה.</p>
+<p><strong>חיפוש לאורך הדרך</strong><br>בחרו שתי נקודות מדויקות במפה או בהעדפות. סינון בקו אווירי מתבצע במכשיר. חישוב נסיעה או הליכה לפי דרכים דורש אישור בכל בקשה. אפשר לסנן לפי מרחק מהמסלול ולבדוק בכרטיס את זמן ההגעה. רק מסגרות עם מיקום ברמת כתובת נכללות בחישוב. המסלול אינו נשמר בחיפושים או בהתראות.</p>
+<p>נתוני מעונות מעובדים לפי <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>. <a href="snapshot.json" download>הורדת מאגר המעונות</a>. מפת בסיס וכתובות © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a> דרך Geofabrik. כתובות נוספות מתוך ״מידע לעם״ ברישיון CC BY. מרכזי יישובים לפי הלמ״ס ו־Wikidata. <a href="/info#sources">כל המקורות והרישיונות</a>.</p>
+<p>התראות על מקומות שמתפנים מופעלות לפי בחירתכם במסך העדכונים או בכרטיס המעון. בהפעלה נשלחים לשירות כתובת ההתראות במכשיר, סמלי המעונות וקבוצות הגיל שבחרתם. המועדפים, המעקב האישי וההשוואה נשמרים בדפדפן. השלמת כתובת וחישוב מרחק אווירי מתבצעים במכשיר. בהצגת המפה נטענים רחובות אוטומטית מ־<bdi>OpenFreeMap</bdi>. השירות מקבל את כתובת ה־IP, אזור התצוגה ורמת הזום. <a href="/info#privacy">איך נשמרים הנתונים?</a></p>
+</template>
+<script defer src="../leaflet.js?ui=5.8.2"></script>
+<script defer src="../icons.js?ui=5.8.2"></script>
+<script defer src="../address.js?ui=5.8.2"></script>
+<script defer src="national-address.js?ui=5.8.2"></script>
+<script defer src="../age.js?ui=5.8.2"></script>
+<script defer src="feed.js?ui=5.8.2"></script>
+<script defer src="changes.js?ui=5.8.2"></script>
+<script defer src="street-style.js?ui=5.8.2"></script>
+<script defer src="streets.js?ui=5.8.2"></script>
+<script defer src="map.js?ui=5.8.2"></script>
+<script defer src="mapview.js?ui=5.8.2"></script>
+<script defer src="timeline.js?ui=5.8.2"></script>
+<script defer src="trend-view.js?ui=5.8.2"></script>
+<script defer src="alerts.js?ui=5.8.2"></script>
+<script defer src="watch-saved.js?ui=5.8.2"></script>
+<script defer src="alerts-ui.js?ui=5.8.2"></script>
+<script defer src="../match.js?ui=5.8.2"></script>
+<script defer src="../profile.js?ui=5.8.2"></script>
+<script defer src="unified-match.js?ui=5.8.2"></script>
+<script defer src="../family.js?ui=5.8.2"></script>
+<script defer src="transfer.js?ui=5.8.2"></script>
+<script defer src="offline.js?ui=5.8.2"></script>
+<script defer src="areas.js?ui=5.8.2"></script>
+<script defer src="registered.js?ui=5.8.2"></script>
+<script defer src="categories.js?ui=5.8.2"></script>
+<script defer src="guide.js?ui=5.8.2"></script>
+<script defer src="journey.js?ui=5.8.2"></script>
+<script defer src="searches.js?ui=5.8.2"></script>
+<script defer src="insights.js?ui=5.8.2"></script>
+<script defer src="comfort.js?ui=5.8.2"></script>
+<script defer src="metrics.js?ui=5.8.2"></script>
+<script defer src="community.js?ui=5.8.2"></script>
+<script defer src="contact.js?ui=5.8.2"></script>
+<script defer src="providers.js?ui=5.8.2"></script>
+<script defer src="listing-contact.js?ui=5.8.2"></script>
+<script defer src="listing-ui.js?ui=5.8.2"></script>
+<script defer src="app.js?ui=5.8.2"></script>
+</body></html>

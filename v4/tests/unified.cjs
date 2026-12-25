@@ -25,7 +25,7 @@ for(const d of supplemental){
  assert.equal(d.total,null)
  assert(!/^05/.test(d.phone||''))
 }
-const app=read('app.js'),html=read('index.html')
+const app=read('app.js'),html=read('home.html.in')
 const add=vm.runInNewContext('('+app.slice(app.indexOf('function withSupplement('),app.indexOf('function indexCenters('))+')',{key,supplemental})
 const current={...supplemental[0],supplemental:false,available:[0,0,1]}
 const out=add([current])
@@ -38,7 +38,7 @@ const bar=html.match(/<footer class="guideBar"[\s\S]*?<\/footer>/)[0]
 assert(html.indexOf(bar)>html.indexOf('id="rows"'))
 assert(!html.slice(html.indexOf('id="chips"'),html.indexOf('class="resulthead"')).includes('<nav'))
 const destinations=[...bar.matchAll(/<a href="([^"]+)"/g)].map(m=>new URL(m[1],'https://maon-karov.pages.dev/'))
-assert.deepEqual(destinations.map(u=>u.pathname+u.hash),['/daycares/','/cities/','/networks/','/guides/','/info.html#accessibility','/info.html#privacy','/info.html#terms','/info.html#contact'])
+assert.deepEqual(destinations.map(u=>u.pathname+u.hash),['/daycares/','/cities/','/networks/','/guides/','/info#accessibility','/info#privacy','/info#terms','/info#contact'])
 assert(destinations.every(u=>u.origin==='https://maon-karov.pages.dev'))
 assert(app.includes("menuLinks('.directoryLinks')")&&app.includes("menuLinks('.guideLinks')"))
 assert(app.includes('FamilyBoard')&&app.includes('SavedAlerts')&&app.includes('publicSnapshot'))

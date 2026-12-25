@@ -12,7 +12,7 @@ const israel = new Intl.DateTimeFormat('en-GB', {
 
 function versionOf(html) {
   const version = html.match(/<meta name="maon-build" content="(\d+\.\d+\.\d+)">/)?.[1]
-  assert(version, 'Missing maon-build version in v4/index.html')
+  assert(version, 'Missing maon-build version in v4/home.html.in')
   return version
 }
 
@@ -47,7 +47,7 @@ function prepend(html, log, title, changes, now = new Date()) {
 
 if (require.main === module) {
   const [action='check',title,...changes] = process.argv.slice(2)
-  const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8')
+  const html = fs.readFileSync(path.resolve(__dirname, '../home.html.in'), 'utf8')
   if (action === 'add') {
     const updated = prepend(html, fs.readFileSync(logPath, 'utf8'), title, changes)
     fs.writeFileSync(logPath, updated)
